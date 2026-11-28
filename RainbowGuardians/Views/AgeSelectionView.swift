@@ -165,7 +165,7 @@ struct AgeSelectionView: View {
                                 endPoint: .bottom
                             )
                             : LinearGradient(
-                                colors: [Color.white.opacity(0.68), Color(red: 0.92, green: 0.94, blue: 0.97).opacity(0.75)],
+                                colors: [Color.white.opacity(0.88), Color(red: 0.93, green: 0.95, blue: 0.98).opacity(0.92)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -188,10 +188,12 @@ struct AgeSelectionView: View {
                 VStack(spacing: 8) {
                     GuardianCharacterView(
                         hero: group.featuredGuardian,
-                        size: min(105, cardHeight * 0.42)
+                        size: min(132, cardHeight * 0.52)
                     )
-                    .opacity(isUnlocked ? 1.0 : 0.45)
-                    .saturation(isUnlocked ? 1.0 : 0.45)
+                    // Locked cards stay crisp: a gentle grey wash plus a lock badge reads as
+                    // "not yet open"; a heavy white veil just looked like a broken asset.
+                    .grayscale(isUnlocked ? 0.0 : 0.78)
+                    .opacity(isUnlocked ? 1.0 : 0.88)
 
                     Text(group.rawValue)
                         .font(.system(size: min(36, cardHeight * 0.16), weight: .heavy, design: .rounded))

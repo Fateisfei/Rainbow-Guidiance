@@ -33,11 +33,12 @@ struct GameStageView: View {
             VStack(spacing: 10) {
                 stageTopBar
 
-                stageContent
-                    .id(stageSessionId)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 16)
+                StageContentScaler {
+                    stageContent
+                        .id(stageSessionId)
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 12)
             }
 
             if isCompleted {
@@ -108,7 +109,7 @@ struct GameStageView: View {
 
             Spacer()
 
-            GuardianCharacterView(hero: currentLevel.guardian, size: 62)
+            GuardianCharacterView(hero: currentLevel.guardian, size: 104)
 
             Button {
                 narrator.speak(currentLevel.voicePrompt)
@@ -165,5 +166,47 @@ struct GameStageView: View {
         currentLevel = next
         stageSessionId = UUID()
         narrator.speak(next.voicePrompt)
+    }
+}
+
+/// Measures the stage's natural size and scales it up so toddler-sized cards fill an
+/// iPad landscape screen instead of floating in the middle surrounded by empty sky.
+private struct StageContentScaler<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    @State private var naturalSize: CGSize = .zero
+
+    var body: some View {
+        GeometryReader { proxy in
+            content
+                .fixedSize()
+                .background(
+                    GeometryReader { inner in
+                        Color.clear.preference(key: StageNaturalSizeKey.self, value: inner.size)
+                    }
+                )
+                .onPreferenceChange(StageNaturalSizeKey.self) { naturalSize = $0 }
+                .scaleEffect(scale(fitting: proxy.size), anchor: .center)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+    }
+
+    private func scale(fitting available: CGSize) -> CGFloat {
+        guard naturalSize.width > 1, naturalSize.height > 1 else { return 1 }
+        let fit = min(
+            available.width * 0.97 / naturalSize.width,
+            available.height * 0.97 / naturalSize.height
+        )
+        return min(1.6, max(0.72, fit))
+    }
+}
+
+private struct StageNaturalSizeKey: PreferenceKey {
+    static let defaultValue: CGSize = .zero
+    static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
+        let next = nextValue()
+        if next.width > value.width || next.height > value.height {
+            value = CGSize(width: max(value.width, next.width), height: max(value.height, next.height))
+        }
     }
 }

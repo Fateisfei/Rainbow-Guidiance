@@ -80,12 +80,20 @@ struct CelebrationOverlayView: View {
             .padding(.vertical, 28)
             .background(
                 RoundedRectangle(cornerRadius: 36, style: .continuous)
-                    .fill(Color.white.opacity(0.95))
+                    // Fully opaque: a translucent card let the level's question text and
+                    // answer tiles show through behind the celebration message.
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white, Color(red: 1.0, green: 0.975, blue: 0.99)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
                     .overlay(
                         RoundedRectangle(cornerRadius: 36, style: .continuous)
                             .stroke(RainbowPalette.rainbowLinearGradient, lineWidth: 5)
                     )
-                    .shadow(color: .black.opacity(0.18), radius: 22, y: 10)
+                    .shadow(color: .black.opacity(0.22), radius: 28, y: 12)
             )
         }
         .onAppear {

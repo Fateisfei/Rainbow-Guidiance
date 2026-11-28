@@ -20,13 +20,14 @@ struct LevelMapView: View {
 
                     ScrollViewReader { proxy in
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 22) {
+                            HStack(spacing: 18) {
                                 ForEach(IslandTheme.allCases) { island in
-                                    islandSection(island, cardHeight: geo.size.height * 0.68)
+                                    islandSection(island, metrics: gridMetrics(for: geo.size))
                                 }
                             }
-                            .padding(.horizontal, 28)
-                            .padding(.vertical, 8)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 6)
+                            .frame(maxHeight: .infinity)
                         }
                         .onAppear {
                             let targetId = progressManager.highestUnlockedLevel
@@ -96,7 +97,22 @@ struct LevelMapView: View {
         .padding(.horizontal, 24)
     }
 
-    private func islandSection(_ island: IslandTheme, cardHeight: CGFloat) -> some View {
+    /// Islands are laid out vertically in rows of 2 so several islands fit on one iPad
+    /// landscape screen (30 levels = 2 screens instead of 5 long swipes).
+    private struct IslandGridMetrics {
+        let tileHeight: CGFloat
+        let rows: Int
+    }
+
+    private func gridMetrics(for size: CGSize) -> IslandGridMetrics {
+        // ~96pt is spent on the island title, inner padding and row gaps.
+        let available = max(240, size.height * 0.66)
+        let rows = available >= 420 ? 3 : 2
+        let tileHeight = max(96, (available - 96) / CGFloat(rows))
+        return IslandGridMetrics(tileHeight: min(tileHeight, 190), rows: rows)
+    }
+
+    private func islandSection(_ island: IslandTheme, metrics: IslandGridMetrics) -> some View {
         let islandLevels = LevelCatalog.levels.filter { $0.island == island }
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
@@ -106,15 +122,16 @@ struct LevelMapView: View {
                 Text("第\(island.rawValue)岛 · \(island.title)")
                     .font(.system(size: 19, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(red: 0.22, green: 0.22, blue: 0.36))
+                    .lineLimit(1)
             }
             .padding(.horizontal, 12)
 
             LazyHGrid(
-                rows: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
+                rows: Array(repeating: GridItem(.flexible(), spacing: 14), count: metrics.rows),
                 spacing: 14
             ) {
                 ForEach(islandLevels) { level in
-                    levelTile(level, tileHeight: max(96, (cardHeight - 64) / 2))
+                    levelTile(level, tileHeight: metrics.tileHeight)
                         .id(level.id)
                 }
             }
