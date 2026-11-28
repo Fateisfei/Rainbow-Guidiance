@@ -9,6 +9,7 @@ struct LevelMapView: View {
 
     @State private var refreshToken = UUID()
     @State private var showParentSheet = false
+    @State private var showRestartConfirm = false
 
     var body: some View {
         GeometryReader { geo in
@@ -41,9 +42,98 @@ struct LevelMapView: View {
             }
             .id(refreshToken)
         }
+        .overlay {
+            if showRestartConfirm {
+                restartConfirmOverlay
+            }
+        }
         .sheet(isPresented: $showParentSheet) {
             parentToolsSheet
         }
+    }
+
+    /// In-app confirmation card: bigger touch targets and a far clearer "this erases
+    /// everything" message than the small system alert, which also re-laid out the map.
+    private var restartConfirmOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.38)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    withAnimation(.easeOut(duration: 0.18)) { showRestartConfirm = false }
+                }
+
+            VStack(spacing: 16) {
+                Image(systemName: "arrow.counterclockwise.circle.fill")
+                    .font(.system(size: 46))
+                    .foregroundStyle(Color(red: 0.94, green: 0.55, blue: 0.28))
+
+                Text("确定要重新开始吗？")
+                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color(red: 0.24, green: 0.20, blue: 0.36))
+
+                Text("重新开始会清除宝宝现在所有的过关记录和星星，彩虹护卫队要回到第 1 关重新出发。清空后没办法找回哦。")
+                    .font(.system(size: 19, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color(red: 0.34, green: 0.32, blue: 0.46))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 460)
+
+                HStack(spacing: 18) {
+                    Button {
+                        withAnimation(.easeOut(duration: 0.18)) {
+                            showRestartConfirm = false
+                        }
+                        narrator.speak("好呀，那我们继续玩现在这一关吧！")
+                    } label: {
+                        Text("再想想")
+                            .font(.system(size: 22, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .frame(width: 170, height: 60)
+                            .background(Capsule().fill(Color.blue.opacity(0.85)))
+                            .shadow(color: .blue.opacity(0.3), radius: 8, y: 4)
+                    }
+                    .buttonStyle(GlossyToyButtonStyle())
+
+                    Button {
+                        withAnimation(.easeOut(duration: 0.18)) {
+                            showRestartConfirm = false
+                        }
+                        restartFromScratch()
+                    } label: {
+                        Text("清空记录，从头开始")
+                            .font(.system(size: 22, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .frame(width: 250, height: 60)
+                            .background(Capsule().fill(Color(red: 0.93, green: 0.42, blue: 0.36)))
+                            .shadow(color: Color(red: 0.93, green: 0.42, blue: 0.36).opacity(0.32), radius: 8, y: 4)
+                    }
+                    .buttonStyle(GlossyToyButtonStyle())
+                }
+                .padding(.top, 4)
+            }
+            .padding(.horizontal, 44)
+            .padding(.vertical, 34)
+            .background(
+                RoundedRectangle(cornerRadius: 36, style: .continuous)
+                    .fill(Color.white)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 36, style: .continuous)
+                            .stroke(RainbowPalette.rainbowLinearGradient, lineWidth: 5)
+                    )
+                    .shadow(color: .black.opacity(0.22), radius: 26, y: 12)
+            )
+            .padding(40)
+        }
+        .transition(.opacity)
+    }
+
+    private func restartFromScratch() {
+        narrator.stopSpeaking()
+        progressManager.resetAllProgress()
+        refreshToken = UUID()
+        narrator.playSoftNudge()
+        narrator.speak("我们重新出发咯，从第 1 关开始新的冒险吧！")
     }
 
     private var topBar: some View {
@@ -82,6 +172,25 @@ struct LevelMapView: View {
             .padding(.vertical, 8)
             .background(Capsule().fill(Color.white.opacity(0.9)))
             .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
+
+            // Restart: one tap asks for confirmation, then wipes progress back to level 1
+            Button {
+                narrator.playSoftNudge()
+                narrator.speak("重新开始会把所有记录都清掉哦，小宝贝，确定要这样吗？")
+                showRestartConfirm = true
+            } label: {
+                Label("重新开始", systemImage: "arrow.counterclockwise")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color(red: 0.78, green: 0.32, blue: 0.24))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(Capsule().fill(Color.white.opacity(0.9)))
+                    .overlay(
+                        Capsule().stroke(Color(red: 0.95, green: 0.72, blue: 0.66), lineWidth: 1.5)
+                    )
+            }
+            .buttonStyle(GlossyToyButtonStyle())
+            .accessibilityHint("会清除所有过关记录并回到第1关，需要再次确认")
 
             // Parent gate button (long-press 1.2s so toddlers don't open settings by mistake)
             Label("家长", systemImage: "gearshape.fill")
@@ -158,7 +267,7 @@ struct LevelMapView: View {
                 onSelectLevel(level)
             } else {
                 narrator.playSoftNudge()
-                narrator.speak("先完成前面的关卡，就能解锁第\(level.id)关啦！")
+                narrator.speak("小勇士，先点亮前面的关卡，第\(level.id)关就会为你打开啦！")
             }
         } label: {
             VStack(spacing: 4) {
@@ -226,12 +335,14 @@ struct LevelMapView: View {
             .padding()
             .background(RoundedRectangle(cornerRadius: 16).fill(Color.gray.opacity(0.1)))
 
+            // Same guarded flow as the map button: close the sheet, then ask again
             Button(role: .destructive) {
-                progressManager.resetAllProgress()
-                refreshToken = UUID()
                 showParentSheet = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    showRestartConfirm = true
+                }
             } label: {
-                Text("重置所有通关进度")
+                Text("清空记录，从第 1 关重来")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .padding(.horizontal, 24)
                     .padding(.vertical, 12)
