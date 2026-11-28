@@ -1,0 +1,97 @@
+import SwiftUI
+
+/// Cheerful rainbow confetti & Guardian celebration overlay shown after clearing any level.
+struct CelebrationOverlayView: View {
+    let level: LevelDefinition
+    let onNextLevel: () -> Void
+    let onBackToMap: () -> Void
+
+    @State private var animateStars = false
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.32)
+                .ignoresSafeArea()
+
+            // Floating rainbow sparkles
+            ForEach(0..<14, id: \.self) { idx in
+                let angle = Double(idx) * (2.0 * .pi / 14.0)
+                Image(systemName: idx.isMultiple(of: 2) ? "star.fill" : "sparkle")
+                    .font(.system(size: idx.isMultiple(of: 3) ? 30 : 22))
+                    .foregroundStyle(RainbowPalette.rainbowSpectrum[idx % RainbowPalette.rainbowSpectrum.count])
+                    .offset(
+                        x: animateStars ? CGFloat(cos(angle)) * 260 : 0,
+                        y: animateStars ? CGFloat(sin(angle)) * 150 : 0
+                    )
+                    .opacity(animateStars ? 0.9 : 0.0)
+                    .scaleEffect(animateStars ? 1.15 : 0.3)
+            }
+
+            VStack(spacing: 18) {
+                HStack(spacing: 12) {
+                    ForEach(0..<3, id: \.self) { idx in
+                        Image(systemName: "star.fill")
+                            .font(.system(size: idx == 1 ? 56 : 44))
+                            .foregroundStyle(.yellow)
+                            .shadow(color: .orange.opacity(0.55), radius: 8, y: 4)
+                            .scaleEffect(animateStars ? 1.0 : 0.4)
+                    }
+                }
+
+                GuardianCharacterView(hero: level.guardian, size: 135, isCelebrating: true)
+
+                Text(level.id == 30 ? "🌈 全员集结！30关大通关！" : "太棒啦！过关成功！")
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color(red: 0.22, green: 0.18, blue: 0.36))
+
+                HStack(spacing: 24) {
+                    Button(action: onBackToMap) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "map.fill")
+                            Text("地图")
+                        }
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 28)
+                        .padding(.vertical, 16)
+                        .background(Capsule().fill(Color.blue.opacity(0.85)))
+                        .shadow(color: .blue.opacity(0.35), radius: 8, y: 4)
+                    }
+                    .buttonStyle(GlossyToyButtonStyle())
+
+                    if level.id < 30 {
+                        Button(action: onNextLevel) {
+                            HStack(spacing: 10) {
+                                Text("下一关")
+                                Image(systemName: "play.fill")
+                            }
+                            .font(.system(size: 24, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 36)
+                            .padding(.vertical, 16)
+                            .background(Capsule().fill(RainbowPalette.rainbowLinearGradient))
+                            .shadow(color: .pink.opacity(0.45), radius: 10, y: 5)
+                        }
+                        .buttonStyle(GlossyToyButtonStyle())
+                    }
+                }
+            }
+            .padding(.horizontal, 42)
+            .padding(.vertical, 28)
+            .background(
+                RoundedRectangle(cornerRadius: 36, style: .continuous)
+                    .fill(Color.white.opacity(0.95))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 36, style: .continuous)
+                            .stroke(RainbowPalette.rainbowLinearGradient, lineWidth: 5)
+                    )
+                    .shadow(color: .black.opacity(0.18), radius: 22, y: 10)
+            )
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.55, dampingFraction: 0.68)) {
+                animateStars = true
+            }
+        }
+    }
+}
