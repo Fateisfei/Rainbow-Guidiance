@@ -83,6 +83,9 @@ public enum GuardianHero: String, CaseIterable, Identifiable, Codable, Sendable 
         }
     }
 
+    /// Asset catalog image name for the 3D chibi character artwork.
+    public var assetName: String { "guardian_\(rawValue)" }
+
     public var primaryColor: RGBColor {
         switch self {
         case .redFlame: return RGBColor(red: 0.99, green: 0.45, blue: 0.50)
