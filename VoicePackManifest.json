@@ -1,0 +1,437 @@
+{
+ "voice_welcome": {
+  "text": "欢迎来到彩虹城堡！小宝贝，选好年龄，我们一起出发吧！",
+  "frames": 125619,
+  "sr": 22050
+ },
+ "voice_age_unlocked": {
+  "text": "小公主准备好了吗？跟我一起进入彩虹营，出发咯！",
+  "frames": 112317,
+  "sr": 22050
+ },
+ "voice_age_locked": {
+  "text": "这个城堡还在搭建中，暂时不能进去哦！先跟我去一到三岁的彩虹营玩吧！",
+  "frames": 146286,
+  "sr": 22050
+ },
+ "voice_map_continue": {
+  "text": "好呀，那我们继续玩现在这一关吧！",
+  "frames": 68692,
+  "sr": 22050
+ },
+ "voice_map_restart": {
+  "text": "我们重新出发咯，从第一关开始新的冒险吧！",
+  "frames": 90889,
+  "sr": 22050
+ },
+ "voice_map_confirm": {
+  "text": "重新开始会把所有记录都清掉哦，小宝贝，确定要这样吗？",
+  "frames": 126307,
+  "sr": 22050
+ },
+ "voice_pattern_bridge": {
+  "text": "彩虹桥修好啦！再点一点，收集十七颗魔法光珠，我们就成功咯！",
+  "frames": 148367,
+  "sr": 22050
+ },
+ "voice_celebration_default": {
+  "text": "太棒啦！彩虹能量满满，小公主真厉害！",
+  "frames": 92004,
+  "sr": 22050
+ },
+ "voice_celebration_final": {
+  "text": "哇！你通关了全部三十关，成为最闪亮的彩虹护卫队小英雄啦！",
+  "frames": 133600,
+  "sr": 22050
+ },
+ "voice_level_01": {
+  "text": "把圆圆的红宝石，轻轻放进圆形小框框里哦！",
+  "frames": 103981,
+  "sr": 22050
+ },
+ "voice_level_02": {
+  "text": "找一找圆形和正方形，送它们回到魔法家园吧！",
+  "frames": 101710,
+  "sr": 22050
+ },
+ "voice_level_03": {
+  "text": "尖尖的三角形在哪里呢？我们把三个形状都轻轻放好吧！",
+  "frames": 116200,
+  "sr": 22050
+ },
+ "voice_level_04": {
+  "text": "点一点，数出两颗亮晶晶的小星星，送给小勇士吧！",
+  "frames": 115029,
+  "sr": 22050
+ },
+ "voice_level_05": {
+  "text": "认一认闪亮的星形和爱心，把它们放进魔法小框框吧！",
+  "frames": 123261,
+  "sr": 22050
+ },
+ "voice_level_06": {
+  "text": "点一点红苹果，数一数一共有三个，真棒呀！",
+  "frames": 102420,
+  "sr": 22050
+ },
+ "voice_level_07": {
+  "text": "点一点四颗彩虹糖果，把它们装进魔法小罐子吧！",
+  "frames": 115331,
+  "sr": 22050
+ },
+ "voice_level_08": {
+  "text": "小蝴蝶飞来啦！点一点五只漂亮的小蝴蝶，跟它们打个招呼吧！",
+  "frames": 128722,
+  "sr": 22050
+ },
+ "voice_level_09": {
+  "text": "认识长方形和菱形啦！把四个魔法图形送回家吧！",
+  "frames": 109462,
+  "sr": 22050
+ },
+ "voice_level_10": {
+  "text": "草莓成熟啦！一起点一点，数出六颗甜甜的大草莓！",
+  "frames": 113313,
+  "sr": 22050
+ },
+ "voice_level_11": {
+  "text": "帮绿嫩芽小勇士点一点，收集八片幸运小叶子吧！",
+  "frames": 112284,
+  "sr": 22050
+ },
+ "voice_level_12": {
+  "text": "好厉害呀！把十颗彩虹宝石装满一整盒，亮晶晶的！",
+  "frames": 113282,
+  "sr": 22050
+ },
+ "voice_level_13": {
+  "text": "看一看，一个苹果加上一个苹果，合起来一共有几个呢？",
+  "frames": 116807,
+  "sr": 22050
+ },
+ "voice_level_14": {
+  "text": "两颗星星加上一颗星星，合在一起一共有几颗呀？",
+  "frames": 102975,
+  "sr": 22050
+ },
+ "voice_level_15": {
+  "text": "两块积木加上两块积木，变成几块啦？点出正确的那一组吧！",
+  "frames": 124486,
+  "sr": 22050
+ },
+ "voice_level_16": {
+  "text": "三只小鸭加上两只小鸭，游在一起一共有几只呢？",
+  "frames": 103334,
+  "sr": 22050
+ },
+ "voice_level_17": {
+  "text": "四颗糖果加上三颗糖果，一共有几颗彩虹糖呀？",
+  "frames": 109213,
+  "sr": 22050
+ },
+ "voice_level_18": {
+  "text": "五颗宝石加上四颗宝石，看看合起来一共有几颗能量宝石！",
+  "frames": 129235,
+  "sr": 22050
+ },
+ "voice_level_19": {
+  "text": "三个气球飞走了一个，还剩下几个气球呢？",
+  "frames": 88590,
+  "sr": 22050
+ },
+ "voice_level_20": {
+  "text": "五块小饼干被拿走了两块，还剩下几块小饼干呀？",
+  "frames": 103791,
+  "sr": 22050
+ },
+ "voice_level_21": {
+  "text": "七只蝴蝶飞走了三只，还剩下几只小蝴蝶呢？",
+  "frames": 91239,
+  "sr": 22050
+ },
+ "voice_level_22": {
+  "text": "九颗草莓吃掉了四颗，看看还剩下几颗甜甜的草莓！",
+  "frames": 113408,
+  "sr": 22050
+ },
+ "voice_level_23": {
+  "text": "一盒十颗星星，再加上两颗，一共有十二颗！找找哪一组是十二颗呀？",
+  "frames": 152127,
+  "sr": 22050
+ },
+ "voice_level_24": {
+  "text": "数一数十五个红苹果，一盘十个再加五个，装满一盘吧！",
+  "frames": 122451,
+  "sr": 22050
+ },
+ "voice_level_25": {
+  "text": "十颗宝石加上六颗宝石，一共有十六颗亮晶晶的能量宝石！",
+  "frames": 129330,
+  "sr": 22050
+ },
+ "voice_level_26": {
+  "text": "按规律补全彩虹桥，再准备十七颗魔法光珠，就快成功啦！",
+  "frames": 133361,
+  "sr": 22050
+ },
+ "voice_level_27": {
+  "text": "九颗星星加上九颗星星，合起来一共有十八颗，太棒啦！",
+  "frames": 122026,
+  "sr": 22050
+ },
+ "voice_level_28": {
+  "text": "十九个大泡泡破掉了四个，还剩下十五个泡泡，快找一找！",
+  "frames": 126782,
+  "sr": 22050
+ },
+ "voice_level_29": {
+  "text": "点亮两满盘二十颗彩虹宝石，我们一起启动护卫队飞船吧！",
+  "frames": 119741,
+  "sr": 22050
+ },
+ "voice_level_30": {
+  "text": "最后一关啦！一盒十颗加上一盒十颗，点亮二十颗超级彩虹能量！",
+  "frames": 140007,
+  "sr": 22050
+ },
+ "voice_num_01": {
+  "text": "一",
+  "frames": 8390,
+  "sr": 22050
+ },
+ "voice_num_02": {
+  "text": "二",
+  "frames": 8920,
+  "sr": 22050
+ },
+ "voice_num_03": {
+  "text": "三",
+  "frames": 10336,
+  "sr": 22050
+ },
+ "voice_num_04": {
+  "text": "四",
+  "frames": 9184,
+  "sr": 22050
+ },
+ "voice_num_05": {
+  "text": "五",
+  "frames": 7604,
+  "sr": 22050
+ },
+ "voice_num_06": {
+  "text": "六",
+  "frames": 8769,
+  "sr": 22050
+ },
+ "voice_num_07": {
+  "text": "七",
+  "frames": 7375,
+  "sr": 22050
+ },
+ "voice_num_08": {
+  "text": "八",
+  "frames": 8583,
+  "sr": 22050
+ },
+ "voice_num_09": {
+  "text": "九",
+  "frames": 8972,
+  "sr": 22050
+ },
+ "voice_num_10": {
+  "text": "十",
+  "frames": 8085,
+  "sr": 22050
+ },
+ "voice_num_11": {
+  "text": "十一",
+  "frames": 17628,
+  "sr": 22050
+ },
+ "voice_num_12": {
+  "text": "十二",
+  "frames": 16235,
+  "sr": 22050
+ },
+ "voice_num_13": {
+  "text": "十三",
+  "frames": 17204,
+  "sr": 22050
+ },
+ "voice_num_14": {
+  "text": "十四",
+  "frames": 17659,
+  "sr": 22050
+ },
+ "voice_num_15": {
+  "text": "十五",
+  "frames": 19579,
+  "sr": 22050
+ },
+ "voice_num_16": {
+  "text": "十六",
+  "frames": 17525,
+  "sr": 22050
+ },
+ "voice_num_17": {
+  "text": "十七",
+  "frames": 16553,
+  "sr": 22050
+ },
+ "voice_num_18": {
+  "text": "十八",
+  "frames": 16903,
+  "sr": 22050
+ },
+ "voice_num_19": {
+  "text": "十九",
+  "frames": 18704,
+  "sr": 22050
+ },
+ "voice_num_20": {
+  "text": "二十",
+  "frames": 16845,
+  "sr": 22050
+ },
+ "voice_shape_circle": {
+  "text": "圆形",
+  "frames": 18196,
+  "sr": 22050
+ },
+ "voice_shape_square": {
+  "text": "正方形",
+  "frames": 19867,
+  "sr": 22050
+ },
+ "voice_shape_triangle": {
+  "text": "三角形",
+  "frames": 23814,
+  "sr": 22050
+ },
+ "voice_shape_star": {
+  "text": "星形",
+  "frames": 17686,
+  "sr": 22050
+ },
+ "voice_shape_heart": {
+  "text": "爱心",
+  "frames": 16891,
+  "sr": 22050
+ },
+ "voice_shape_rectangle": {
+  "text": "长方形",
+  "frames": 24130,
+  "sr": 22050
+ },
+ "voice_shape_diamond": {
+  "text": "菱形",
+  "frames": 18116,
+  "sr": 22050
+ },
+ "voice_map_locked_pre": {
+  "text": "小公主，先点亮前面的关卡，第",
+  "frames": 68926,
+  "sr": 22050
+ },
+ "voice_map_locked_post": {
+  "text": "关就会为你打开啦！",
+  "frames": 42189,
+  "sr": 22050
+ },
+ "voice_opt_pre": {
+  "text": "这里有",
+  "frames": 19232,
+  "sr": 22050
+ },
+ "voice_opt_mid": {
+  "text": "个哦，再找找",
+  "frames": 34669,
+  "sr": 22050
+ },
+ "voice_opt_post": {
+  "text": "个的那一组吧！",
+  "frames": 34353,
+  "sr": 22050
+ },
+ "voice_shape_this_pre": {
+  "text": "这是",
+  "frames": 17338,
+  "sr": 22050
+ },
+ "voice_shape_this_post": {
+  "text": "哦",
+  "frames": 9399,
+  "sr": 22050
+ },
+ "voice_shape_pick_pre": {
+  "text": "先轻轻点一下下面的",
+  "frames": 49518,
+  "sr": 22050
+ },
+ "voice_shape_pick_post": {
+  "text": "吧！",
+  "frames": 11701,
+  "sr": 22050
+ },
+ "voice_shape_match_pre": {
+  "text": "这个是",
+  "frames": 21357,
+  "sr": 22050
+ },
+ "voice_shape_match_post": {
+  "text": "，再找一找和它一样的形状哦！",
+  "frames": 59142,
+  "sr": 22050
+ },
+ "voice_num_21": {
+  "text": "二十一",
+  "frames": 18298,
+  "sr": 22050
+ },
+ "voice_num_22": {
+  "text": "二十二",
+  "frames": 19772,
+  "sr": 22050
+ },
+ "voice_num_23": {
+  "text": "二十三",
+  "frames": 20781,
+  "sr": 22050
+ },
+ "voice_num_24": {
+  "text": "二十四",
+  "frames": 20421,
+  "sr": 22050
+ },
+ "voice_num_25": {
+  "text": "二十五",
+  "frames": 22320,
+  "sr": 22050
+ },
+ "voice_num_26": {
+  "text": "二十六",
+  "frames": 19128,
+  "sr": 22050
+ },
+ "voice_num_27": {
+  "text": "二十七",
+  "frames": 21256,
+  "sr": 22050
+ },
+ "voice_num_28": {
+  "text": "二十八",
+  "frames": 17696,
+  "sr": 22050
+ },
+ "voice_num_29": {
+  "text": "二十九",
+  "frames": 21903,
+  "sr": 22050
+ },
+ "voice_num_30": {
+  "text": "三十",
+  "frames": 17088,
+  "sr": 22050
+ }
+}

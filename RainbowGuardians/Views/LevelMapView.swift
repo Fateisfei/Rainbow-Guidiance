@@ -84,7 +84,7 @@ struct LevelMapView: View {
                         withAnimation(.easeOut(duration: 0.18)) {
                             showRestartConfirm = false
                         }
-                        narrator.speak("好呀，那我们继续玩现在这一关吧！")
+                        narrator.speakMapContinue()
                     } label: {
                         Text("再想想")
                             .font(.system(size: 22, weight: .heavy, design: .rounded))
@@ -133,7 +133,7 @@ struct LevelMapView: View {
         progressManager.resetAllProgress()
         refreshToken = UUID()
         narrator.playSoftNudge()
-        narrator.speak("我们重新出发咯，从第 1 关开始新的冒险吧！")
+        narrator.speakMapRestart()
     }
 
     private var topBar: some View {
@@ -176,7 +176,7 @@ struct LevelMapView: View {
             // Restart: one tap asks for confirmation, then wipes progress back to level 1
             Button {
                 narrator.playSoftNudge()
-                narrator.speak("重新开始会把所有记录都清掉哦，小宝贝，确定要这样吗？")
+                narrator.speakMapConfirm()
                 showRestartConfirm = true
             } label: {
                 Label("重新开始", systemImage: "arrow.counterclockwise")
@@ -267,7 +267,7 @@ struct LevelMapView: View {
                 onSelectLevel(level)
             } else {
                 narrator.playSoftNudge()
-                narrator.speak("小勇士，先点亮前面的关卡，第\(level.id)关就会为你打开啦！")
+                narrator.speakLockedLevel(level.id)
             }
         } label: {
             VStack(spacing: 4) {

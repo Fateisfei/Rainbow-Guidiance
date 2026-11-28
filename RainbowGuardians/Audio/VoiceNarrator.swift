@@ -18,6 +18,9 @@ final class VoiceNarrator: ObservableObject {
             .first
     }()
 
+    /// Player for the bundled open-source female voice clips.
+    private let clipPlayer = VoiceClipPlayer()
+
     @Published var isMuted: Bool = false
 
     private init() {
@@ -46,12 +49,10 @@ final class VoiceNarrator: ObservableObject {
         }
     }
 
-    /// Speaks a short Mandarin prompt gently paced for ages 1-3.
+    /// Fallback system speech, used only for text that has no bundled clip.
     func speak(_ text: String, interrupt: Bool = true) {
         guard !isMuted, !text.isEmpty else { return }
-        if interrupt, synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
-        }
+        if interrupt { stopSpeaking() }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = preferredVoice ?? AVSpeechSynthesisVoice(language: "zh-CN")
         utterance.rate = 0.40
@@ -61,9 +62,81 @@ final class VoiceNarrator: ObservableObject {
     }
 
     func stopSpeaking() {
+        clipPlayer.stop()
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
+    }
+
+    // MARK: - Bundled clip playback (Xiao Ya female voice)
+
+    private func numKey(_ number: Int) -> String {
+        String(format: "voice_num_%02d", max(1, min(30, number)))
+    }
+
+    private func shapeKey(_ shape: ShapeKind) -> String {
+        "voice_shape_\(shape.rawValue)"
+    }
+
+    private func playClips(_ keys: [String]) {
+        guard !isMuted else { return }
+        clipPlayer.play(keys)
+    }
+
+    func speakWelcome() {
+        playClips(["voice_welcome"])
+    }
+
+    func speakAgePrompt(unlocked: Bool) {
+        playClips([unlocked ? "voice_age_unlocked" : "voice_age_locked"])
+    }
+
+    func speakMapContinue() {
+        playClips(["voice_map_continue"])
+    }
+
+    func speakMapRestart() {
+        playClips(["voice_map_restart"])
+    }
+
+    func speakMapConfirm() {
+        playClips(["voice_map_confirm"])
+    }
+
+    func speakPatternBridge() {
+        playClips(["voice_pattern_bridge"])
+    }
+
+    func speakLockedLevel(_ id: Int) {
+        playClips(["voice_map_locked_pre", numKey(id), "voice_map_locked_post"])
+    }
+
+    func speakLevelPrompt(levelId: Int) {
+        playClips([String(format: "voice_level_%02d", levelId)])
+    }
+
+    func speakCelebration(isFinal: Bool) {
+        playClips([isFinal ? "voice_celebration_final" : "voice_celebration_default"])
+    }
+
+    func speakOptionHint(option: Int, answer: Int) {
+        playClips(["voice_opt_pre", numKey(option), "voice_opt_mid", numKey(answer), "voice_opt_post"])
+    }
+
+    func speakShapeName(_ shape: ShapeKind) {
+        playClips(["voice_shape_this_pre", shapeKey(shape), "voice_shape_this_post"])
+    }
+
+    func speakShapePick(_ shape: ShapeKind) {
+        playClips(["voice_shape_pick_pre", shapeKey(shape), "voice_shape_pick_post"])
+    }
+
+    func speakShapeMatch(_ shape: ShapeKind) {
+        playClips(["voice_shape_match_pre", shapeKey(shape), "voice_shape_match_post"])
+    }
+
+    func speakCount(_ step: Int) {
+        playClips([numKey(step)])
     }
 
     /// Plays an ascending musical pop when counting items 1...20.

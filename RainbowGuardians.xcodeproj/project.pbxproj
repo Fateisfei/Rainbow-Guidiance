@@ -21,6 +21,8 @@
 		6B42CD560A861AA80C4D23C5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4C7A051DDF226759BCBD85F6 /* Assets.xcassets */; };
 		CA838F5658AE4A919D3C611E /* BackgroundMusicPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 805AE107B5504B7596C79021 /* BackgroundMusicPlayer.swift */; };
 		E6A4382B7B4542B3BD184A97 /* bgm_theme.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 000F925CEC514F82A801F1BD /* bgm_theme.m4a */; };
+		483285BB259F479D8C689F14 /* VoiceClipPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */; };
+		BC2DE5E6CC3A4AC5B4D200F4 /* Voice in Resources */ = {isa = PBXBuildFile; fileRef = 41FE58B6E9AF4638A119360E /* Voice */; };
 		800376D7FF830454ACC20146 /* RainbowGuardiansApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 681A23C55F6A3C206147F490 /* RainbowGuardiansApp.swift */; };
 		849E731267EA7EF013EC6804 /* OptionTrayCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61787732AA08E32F09306C5B /* OptionTrayCardsView.swift */; };
 		92429275113AC1B2C0866C29 /* LevelMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9047B1115BA8C3266E09B7 /* LevelMapView.swift */; };
@@ -43,6 +45,8 @@
 		4C7A051DDF226759BCBD85F6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = RainbowGuardians/Resources/Assets.xcassets; };
 		805AE107B5504B7596C79021 /* BackgroundMusicPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BackgroundMusicPlayer.swift; path = RainbowGuardians/Audio/BackgroundMusicPlayer.swift; sourceTree = "<group>"; };
 		000F925CEC514F82A801F1BD /* bgm_theme.m4a */ = {isa = PBXFileReference; lastKnownFileType = audio.m4a; name = bgm_theme.m4a; path = RainbowGuardians/Resources/bgm_theme.m4a; sourceTree = "<group>"; };
+		7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceClipPlayer.swift; path = RainbowGuardians/Audio/VoiceClipPlayer.swift; sourceTree = "<group>"; };
+		41FE58B6E9AF4638A119360E /* Voice */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Voice; path = RainbowGuardians/Resources/Voice; sourceTree = "<group>"; };
 		4D8443511E195BEC5BC4F371 /* ShapeKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShapeKind.swift; path = RainbowGuardians/Models/ShapeKind.swift; sourceTree = "<group>"; };
 		517EE2C0DFBF416520D1F63D /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProgressStore.swift; path = RainbowGuardians/Models/ProgressStore.swift; sourceTree = "<group>"; };
 		52AE3FE767A2431C0CB42CD5 /* AgeSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgeSelectionView.swift; path = RainbowGuardians/Views/AgeSelectionView.swift; sourceTree = "<group>"; };
@@ -103,6 +107,8 @@
 				4C7A051DDF226759BCBD85F6 /* Assets.xcassets */,
 				805AE107B5504B7596C79021 /* BackgroundMusicPlayer.swift */,
 				000F925CEC514F82A801F1BD /* bgm_theme.m4a */,
+				7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */,
+				41FE58B6E9AF4638A119360E /* Voice */,
 				AD7DCF4D35B22C99771B510E /* Info.plist */,
 			);
 			name = RainbowGuardians;
@@ -185,6 +191,7 @@
 			files = (
 				6B42CD560A861AA80C4D23C5 /* Assets.xcassets in Resources */,
 				E6A4382B7B4542B3BD184A97 /* bgm_theme.m4a in Resources */,
+				BC2DE5E6CC3A4AC5B4D200F4 /* Voice in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -197,6 +204,7 @@
 			files = (
 				800376D7FF830454ACC20146 /* RainbowGuardiansApp.swift in Sources */,
 				3102DB0C55976EA59D11BC3B /* VoiceNarrator.swift in Sources */,
+				483285BB259F479D8C689F14 /* VoiceClipPlayer.swift in Sources */,
 				CA838F5658AE4A919D3C611E /* BackgroundMusicPlayer.swift in Sources */,
 				204659F03AD262824437F71A /* AgeGroup.swift in Sources */,
 				236F9616A1FC4690210B08B2 /* GuardianHero.swift in Sources */,

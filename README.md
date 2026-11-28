@@ -10,7 +10,14 @@
   - 第 3 岛（13–18 关）：可视化个位数加法（1+1 到 5+4）
   - 第 4 岛（19–24 关）：可视化减法与 11–15 认识
   - 第 5 岛（25–30 关）：16–20 大数、规律图形桥与 10+10=20 终极庆典
-- **零文字幼儿友好设计**：中文温柔语音播报（`AVSpeechSynthesizer`）+ 交互音效 + 错题轻晃提示不惩罚 + 长按返回防误触 + 长按「家长」可预览全部 30 关或重置进度。
+- **零文字幼儿友好设计**：公主口吻中文女声引导 + 交互音效 + 错题轻晃提示不惩罚 + 长按返回防误触 + 长按「家长」可预览全部 30 关或重置进度。
+
+## 音频资源
+- **背景音乐**：`Resources/bgm_theme.m4a`，循环播放，跟随静音开关；由 `Audio/BackgroundMusicPlayer.swift` 管理。
+- **引导配音包**：`Resources/Voice/` 内 87 条预渲染女声片段（欢迎语、30 关提示、1–30 数字、7 种形状名及动态拼接短句），由 `Audio/VoiceClipPlayer.swift` 顺序播放；素材清单见根目录 `VoicePackManifest.json`。
+- **回退机制**：未收录进配音包的文本仍由 `AVSpeechSynthesizer` 系统语音合成兜底（`Audio/VoiceNarrator.swift` 的 `speak(_:)`）。
+
+> **授权提示**：当前女声（Piper 小雅，`zh_CN-xiao_ya-medium`）基于 DataBaker 语料，协议为**非商业使用**，仅适合原型与内部演示；正式上架或商用前需更换为可商用音色，或取得对应语料/模型授权。
 
 ## 运行方式
 1. 在 Mac 上打开 [RainbowGuardians.xcodeproj](RainbowGuardians.xcodeproj)。

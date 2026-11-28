@@ -44,7 +44,7 @@ struct PatternBuildStageView: View {
                                 withAnimation(.spring()) {
                                     patternSolved = true
                                 }
-                                narrator.speak("彩虹桥修好啦！再点一点，收集十七颗魔法光珠，我们就成功咯！")
+                                narrator.speakPatternBridge()
                             } else {
                                 narrator.playSoftNudge()
                                 wrongShape = choice

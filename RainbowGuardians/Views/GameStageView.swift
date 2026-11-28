@@ -51,7 +51,7 @@ struct GameStageView: View {
             }
         }
         .onAppear {
-            narrator.speak(currentLevel.voicePrompt)
+            narrator.speakLevelPrompt(levelId: currentLevel.id)
         }
     }
 
@@ -112,7 +112,7 @@ struct GameStageView: View {
             GuardianCharacterView(hero: currentLevel.guardian, size: 104)
 
             Button {
-                narrator.speak(currentLevel.voicePrompt)
+                narrator.speakLevelPrompt(levelId: currentLevel.id)
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "speaker.wave.2.fill")
@@ -151,7 +151,7 @@ struct GameStageView: View {
         guard !isCompleted else { return }
         progressManager.completeLevel(currentLevel.id, starsEarned: 3)
         narrator.playCelebrationFanfare()
-        narrator.speak(currentLevel.celebrationVoice)
+        narrator.speakCelebration(isFinal: currentLevel.id == 30)
         withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
             isCompleted = true
         }
@@ -165,7 +165,7 @@ struct GameStageView: View {
         isCompleted = false
         currentLevel = next
         stageSessionId = UUID()
-        narrator.speak(next.voicePrompt)
+        narrator.speakLevelPrompt(levelId: next.id)
     }
 }
 

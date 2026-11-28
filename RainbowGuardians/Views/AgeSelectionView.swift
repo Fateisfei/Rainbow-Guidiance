@@ -55,7 +55,7 @@ struct AgeSelectionView: View {
             }
         }
         .onAppear {
-            narrator.speak("欢迎来到彩虹城堡！小宝贝，选好年龄，我们一起出发吧！")
+            narrator.speakWelcome()
         }
     }
 
@@ -136,11 +136,11 @@ struct AgeSelectionView: View {
         return Button {
             if isUnlocked {
                 narrator.playMatchChime()
-                narrator.speak(group.selectionVoicePrompt)
+                narrator.speakAgePrompt(unlocked: true)
                 onSelectAgeOneToThree()
             } else {
                 narrator.playSoftNudge()
-                narrator.speak(group.selectionVoicePrompt)
+                narrator.speakAgePrompt(unlocked: false)
                 withAnimation(.default) {
                     lockedShakeGroup = group
                     lockedBannerMessage = "\(group.rawValue) 岁暂时未开放，先来玩 1-3 岁吧！"

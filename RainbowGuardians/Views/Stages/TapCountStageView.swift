@@ -104,7 +104,7 @@ struct TapCountStageView: View {
         }
         let step = tappedIndices.count
         narrator.playCountPop(step: step)
-        narrator.speak("\(step)")
+        narrator.speakCount(step)
 
         if step == level.targetCount {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {

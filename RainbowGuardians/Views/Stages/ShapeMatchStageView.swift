@@ -109,13 +109,13 @@ struct ShapeMatchStageView: View {
         }
         selectedShape = shape
         narrator.playCountPop(step: 1)
-        narrator.speak("这是\(shape.chineseName)哦")
+        narrator.speakShapeName(shape)
     }
 
     private func handleSlotTap(targetShape: ShapeKind) {
         // If nothing is selected yet, gently prompt; if single shape matches, allow direct tap
         guard let picked = selectedShape else {
-            narrator.speak("先轻轻点一下下面的\(targetShape.chineseName)吧！")
+            narrator.speakShapePick(targetShape)
             return
         }
 
@@ -123,7 +123,7 @@ struct ShapeMatchStageView: View {
             completeMatch(for: targetShape)
         } else {
             narrator.playSoftNudge()
-            narrator.speak("这个是\(targetShape.chineseName)，再找一找和它一样的形状哦！")
+            narrator.speakShapeMatch(targetShape)
             shakeShape = picked
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 shakeShape = nil
