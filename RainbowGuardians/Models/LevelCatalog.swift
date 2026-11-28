@@ -10,7 +10,7 @@ public enum LevelCatalog {
             guardian: .redFlame,
             template: .shapeMatch,
             itemKind: .gem,
-            voicePrompt: "把圆圆的红宝石放进圆形框框里吧！",
+            voicePrompt: "把圆圆的红宝石，轻轻放进圆形小框框里哦！",
             targetShapes: [.circle],
             distractorShapes: [],
             targetCount: 1
@@ -21,7 +21,7 @@ public enum LevelCatalog {
             guardian: .orangeMonkey,
             template: .shapeMatch,
             itemKind: .gem,
-            voicePrompt: "找一找圆形和正方形，送它们回家吧！",
+            voicePrompt: "找一找圆形和正方形，送它们回到魔法家园吧！",
             targetShapes: [.circle, .square],
             distractorShapes: [],
             targetCount: 2
@@ -32,7 +32,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .shapeMatch,
             itemKind: .gem,
-            voicePrompt: "尖尖的三角形在哪里呀？把三个形状都放好吧！",
+            voicePrompt: "尖尖的三角形在哪里呢？我们把三个形状都轻轻放好吧！",
             targetShapes: [.circle, .square, .triangle],
             distractorShapes: [],
             targetCount: 3
@@ -43,7 +43,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .tapCount,
             itemKind: .star,
-            voicePrompt: "点一点，数出两颗亮晶晶的星星送给小超人！",
+            voicePrompt: "点一点，数出两颗亮晶晶的小星星，送给小勇士吧！",
             targetCount: 2
         ),
         LevelDefinition(
@@ -52,7 +52,7 @@ public enum LevelCatalog {
             guardian: .pinkBunny,
             template: .shapeMatch,
             itemKind: .gem,
-            voicePrompt: "认一认闪亮的星形和爱心，把它们放进魔法框！",
+            voicePrompt: "认一认闪亮的星形和爱心，把它们放进魔法小框框吧！",
             targetShapes: [.star, .heart, .triangle],
             distractorShapes: [.circle],
             targetCount: 3
@@ -63,7 +63,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .tapCount,
             itemKind: .apple,
-            voicePrompt: "点一点苹果，数一数一共有三个红苹果！",
+            voicePrompt: "点一点红苹果，数一数一共有三个，真棒呀！",
             targetCount: 3
         ),
 
@@ -74,7 +74,7 @@ public enum LevelCatalog {
             guardian: .orangeMonkey,
             template: .tapCount,
             itemKind: .candy,
-            voicePrompt: "点一点四颗彩虹糖果，把它们装进罐子里！",
+            voicePrompt: "点一点四颗彩虹糖果，把它们装进魔法小罐子吧！",
             targetCount: 4
         ),
         LevelDefinition(
@@ -83,7 +83,7 @@ public enum LevelCatalog {
             guardian: .cyanWolf,
             template: .tapCount,
             itemKind: .butterfly,
-            voicePrompt: "小蝴蝶飞来啦！点一点五只漂亮的小蝴蝶！",
+            voicePrompt: "小蝴蝶飞来啦！点一点五只漂亮的小蝴蝶，跟它们打个招呼吧！",
             targetCount: 5
         ),
         LevelDefinition(
@@ -92,7 +92,7 @@ public enum LevelCatalog {
             guardian: .bluePony,
             template: .shapeMatch,
             itemKind: .block,
-            voicePrompt: "认识长方形和菱形！把四个魔法图形送回家！",
+            voicePrompt: "认识长方形和菱形啦！把四个魔法图形送回家吧！",
             targetShapes: [.rectangle, .diamond, .circle, .star],
             distractorShapes: [],
             targetCount: 4
@@ -103,7 +103,7 @@ public enum LevelCatalog {
             guardian: .redFlame,
             template: .tapCount,
             itemKind: .strawberry,
-            voicePrompt: "草莓成熟啦！一起点一点，数出六颗大草莓！",
+            voicePrompt: "草莓成熟啦！一起点一点，数出六颗甜甜的大草莓！",
             targetCount: 6
         ),
         LevelDefinition(
@@ -112,7 +112,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .tapCount,
             itemKind: .leaf,
-            voicePrompt: "帮绿嫩芽超人点一点，收集八片幸运小叶子！",
+            voicePrompt: "帮绿嫩芽小勇士点一点，收集八片幸运小叶子吧！",
             targetCount: 8
         ),
         LevelDefinition(
@@ -121,7 +121,7 @@ public enum LevelCatalog {
             guardian: .pinkBunny,
             template: .tapCount,
             itemKind: .gem,
-            voicePrompt: "好厉害！把十颗彩虹宝石装满一整盒吧！",
+            voicePrompt: "好厉害呀！把十颗彩虹宝石装满一整盒，亮晶晶的！",
             targetCount: 10
         ),
 
@@ -132,7 +132,7 @@ public enum LevelCatalog {
             guardian: .redFlame,
             template: .visualAdd,
             itemKind: .apple,
-            voicePrompt: "看一看，一个苹果加一个苹果，合起来有几个呀？",
+            voicePrompt: "看一看，一个苹果加上一个苹果，合起来一共有几个呢？",
             leftOperand: 1,
             rightOperand: 1,
             answerOptions: [1, 2, 3]
@@ -143,7 +143,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .visualAdd,
             itemKind: .star,
-            voicePrompt: "两颗星星加上一颗星星，合在一起一共有几颗？",
+            voicePrompt: "两颗星星加上一颗星星，合在一起一共有几颗呀？",
             leftOperand: 2,
             rightOperand: 1,
             answerOptions: [2, 3, 4]
@@ -154,7 +154,7 @@ public enum LevelCatalog {
             guardian: .orangeMonkey,
             template: .visualAdd,
             itemKind: .block,
-            voicePrompt: "两块积木加两块积木，变成几块啦？点出对的那一组！",
+            voicePrompt: "两块积木加上两块积木，变成几块啦？点出正确的那一组吧！",
             leftOperand: 2,
             rightOperand: 2,
             answerOptions: [3, 4, 5]
@@ -165,7 +165,7 @@ public enum LevelCatalog {
             guardian: .cyanWolf,
             template: .visualAdd,
             itemKind: .duck,
-            voicePrompt: "三只小鸭加上两只小鸭，游在一起共有几只？",
+            voicePrompt: "三只小鸭加上两只小鸭，游在一起一共有几只呢？",
             leftOperand: 3,
             rightOperand: 2,
             answerOptions: [4, 5, 6]
@@ -176,7 +176,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .visualAdd,
             itemKind: .candy,
-            voicePrompt: "四颗糖果加三颗糖果，一共有几颗彩虹糖？",
+            voicePrompt: "四颗糖果加上三颗糖果，一共有几颗彩虹糖呀？",
             leftOperand: 4,
             rightOperand: 3,
             answerOptions: [6, 7, 8]
@@ -187,7 +187,7 @@ public enum LevelCatalog {
             guardian: .bluePony,
             template: .visualAdd,
             itemKind: .gem,
-            voicePrompt: "五颗宝石加四颗宝石，看看合起来一共有几颗！",
+            voicePrompt: "五颗宝石加上四颗宝石，看看合起来一共有几颗能量宝石！",
             leftOperand: 5,
             rightOperand: 4,
             answerOptions: [8, 9, 10]
@@ -200,7 +200,7 @@ public enum LevelCatalog {
             guardian: .cyanWolf,
             template: .visualSubtract,
             itemKind: .balloon,
-            voicePrompt: "三个气球飞走了一个，还剩下几个气球呀？",
+            voicePrompt: "三个气球飞走了一个，还剩下几个气球呢？",
             leftOperand: 3,
             rightOperand: 1,
             answerOptions: [1, 2, 3]
@@ -211,7 +211,7 @@ public enum LevelCatalog {
             guardian: .orangeMonkey,
             template: .visualSubtract,
             itemKind: .cookie,
-            voicePrompt: "五块小饼干被拿走了两块，还剩几块饼干？",
+            voicePrompt: "五块小饼干被拿走了两块，还剩下几块小饼干呀？",
             leftOperand: 5,
             rightOperand: 2,
             answerOptions: [2, 3, 4]
@@ -222,7 +222,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .visualSubtract,
             itemKind: .butterfly,
-            voicePrompt: "七只蝴蝶飞走了三只，还剩下几只小蝴蝶？",
+            voicePrompt: "七只蝴蝶飞走了三只，还剩下几只小蝴蝶呢？",
             leftOperand: 7,
             rightOperand: 3,
             answerOptions: [3, 4, 5]
@@ -233,7 +233,7 @@ public enum LevelCatalog {
             guardian: .redFlame,
             template: .visualSubtract,
             itemKind: .strawberry,
-            voicePrompt: "九颗草莓吃掉了四颗，看看还剩下几颗！",
+            voicePrompt: "九颗草莓吃掉了四颗，看看还剩下几颗甜甜的草莓！",
             leftOperand: 9,
             rightOperand: 4,
             answerOptions: [4, 5, 6]
@@ -244,7 +244,7 @@ public enum LevelCatalog {
             guardian: .bluePony,
             template: .visualAdd,
             itemKind: .star,
-            voicePrompt: "一盒有十颗星星，再加上两颗，一共有十二颗！找找哪一组是十二颗？",
+            voicePrompt: "一盒十颗星星，再加上两颗，一共有十二颗！找找哪一组是十二颗呀？",
             leftOperand: 10,
             rightOperand: 2,
             answerOptions: [10, 12, 14]
@@ -255,7 +255,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .tapCount,
             itemKind: .apple,
-            voicePrompt: "数一数十五个红苹果，装满一盘十个再加五个！",
+            voicePrompt: "数一数十五个红苹果，一盘十个再加五个，装满一盘吧！",
             targetCount: 15
         ),
 
@@ -266,7 +266,7 @@ public enum LevelCatalog {
             guardian: .pinkBunny,
             template: .visualAdd,
             itemKind: .gem,
-            voicePrompt: "十颗宝石加上六颗宝石，一共有十六颗能量宝石！",
+            voicePrompt: "十颗宝石加上六颗宝石，一共有十六颗亮晶晶的能量宝石！",
             leftOperand: 10,
             rightOperand: 6,
             answerOptions: [14, 16, 18]
@@ -277,7 +277,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .patternBuild,
             itemKind: .gem,
-            voicePrompt: "按规律补全彩虹桥，还要准备十七颗魔法光珠哦！",
+            voicePrompt: "按规律补全彩虹桥，再准备十七颗魔法光珠，就快成功啦！",
             patternSequence: [.circle, .square, .circle, .square],
             missingPatternIndex: 3,
             targetCount: 17
@@ -288,7 +288,7 @@ public enum LevelCatalog {
             guardian: .cyanWolf,
             template: .visualAdd,
             itemKind: .star,
-            voicePrompt: "九颗星星加九颗星星，合起来一共有十八颗啦！",
+            voicePrompt: "九颗星星加上九颗星星，合起来一共有十八颗，太棒啦！",
             leftOperand: 9,
             rightOperand: 9,
             answerOptions: [16, 18, 20]
@@ -299,7 +299,7 @@ public enum LevelCatalog {
             guardian: .bluePony,
             template: .visualSubtract,
             itemKind: .bubble,
-            voicePrompt: "十九个大泡泡破掉了四个，还剩下十五个泡泡！找一找！",
+            voicePrompt: "十九个大泡泡破掉了四个，还剩下十五个泡泡，快找一找！",
             leftOperand: 19,
             rightOperand: 4,
             answerOptions: [13, 15, 17]
@@ -310,7 +310,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .tapCount,
             itemKind: .gem,
-            voicePrompt: "点亮两满盘二十颗彩虹宝石，准备启动护卫队飞船！",
+            voicePrompt: "点亮两满盘二十颗彩虹宝石，我们一起启动护卫队飞船吧！",
             targetCount: 20
         ),
         LevelDefinition(
@@ -319,8 +319,8 @@ public enum LevelCatalog {
             guardian: .pinkBunny,
             template: .visualAdd,
             itemKind: .gem,
-            voicePrompt: "最后一关！一盒十颗加一盒十颗，点亮二十颗超级彩虹能量！",
-            celebrationVoice: "哇！你通关了全部三十关，成为真正的彩虹护卫队小英雄啦！",
+            voicePrompt: "最后一关啦！一盒十颗加上一盒十颗，点亮二十颗超级彩虹能量！",
+            celebrationVoice: "哇！你通关了全部三十关，成为最闪亮的彩虹护卫队小英雄啦！",
             leftOperand: 10,
             rightOperand: 10,
             answerOptions: [18, 19, 20]

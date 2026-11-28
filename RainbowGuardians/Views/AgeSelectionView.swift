@@ -55,7 +55,7 @@ struct AgeSelectionView: View {
             }
         }
         .onAppear {
-            narrator.speak("欢迎来到彩虹护卫队！请选择你的年龄吧！")
+            narrator.speak("欢迎来到彩虹城堡！小宝贝，选好年龄，我们一起出发吧！")
         }
     }
 

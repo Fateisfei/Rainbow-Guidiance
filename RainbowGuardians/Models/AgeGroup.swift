@@ -31,9 +31,9 @@ public enum AgeGroup: String, CaseIterable, Identifiable, Codable, Sendable {
     public var selectionVoicePrompt: String {
         switch self {
         case .oneToThree:
-            return "欢迎来到彩虹护卫队！准备好了吗，我们出发啦！"
+            return "小公主准备好了吗？跟我一起进入彩虹营，出发咯！"
         case .fourToSix, .sixToTwelve, .twelvePlus:
-            return "\(rawValue)岁城堡正在建设中，暂时未开放哦！我们先去玩1到3岁的彩虹营吧！"
+            return "这个城堡还在搭建中，暂时不能进去哦！先跟我去1到3岁的彩虹营玩吧！"
         }
     }
 

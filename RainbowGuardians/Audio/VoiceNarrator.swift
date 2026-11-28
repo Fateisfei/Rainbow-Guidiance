@@ -11,6 +11,13 @@ final class VoiceNarrator: ObservableObject {
     private let playerNode = AVAudioPlayerNode()
     private var isAudioEngineReady = false
 
+    /// Warmest available Mandarin voice, preferred once at launch.
+    private lazy var preferredVoice: AVSpeechSynthesisVoice? = {
+        AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language == "zh-CN" }
+            .first
+    }()
+
     @Published var isMuted: Bool = false
 
     private init() {
@@ -46,9 +53,9 @@ final class VoiceNarrator: ObservableObject {
             synthesizer.stopSpeaking(at: .immediate)
         }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
-        utterance.rate = 0.44
-        utterance.pitchMultiplier = 1.15
+        utterance.voice = preferredVoice ?? AVSpeechSynthesisVoice(language: "zh-CN")
+        utterance.rate = 0.40
+        utterance.pitchMultiplier = 1.28
         utterance.volume = 0.95
         synthesizer.speak(utterance)
     }

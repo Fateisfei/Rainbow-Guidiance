@@ -20,6 +20,7 @@ struct RainbowGuardiansApp: App {
     #endif
 
     @StateObject private var narrator = VoiceNarrator.shared
+    @StateObject private var backgroundMusic = BackgroundMusicPlayer.shared
     private let progressManager = ProgressManager()
 
     @State private var route: AppRoute = .ageSelection
@@ -72,6 +73,12 @@ struct RainbowGuardiansApp: App {
             }
             .preferredColorScheme(.light)
             .statusBarHidden(true)
+            .onAppear {
+                backgroundMusic.play()
+            }
+            .onReceive(narrator.$isMuted) { muted in
+                backgroundMusic.setMuted(muted)
+            }
         }
     }
 }

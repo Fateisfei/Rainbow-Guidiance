@@ -27,7 +27,7 @@ struct OptionTrayCardsView: View {
                         }
                     } else {
                         narrator.playSoftNudge()
-                        narrator.speak("数一数这里有\(option)个，再找找\(correctAnswer)个的那一组吧！")
+                        narrator.speak("这里有\(option)个哦，再找找\(correctAnswer)个的那一组吧！")
                         wrongOption = option
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                             wrongOption = nil

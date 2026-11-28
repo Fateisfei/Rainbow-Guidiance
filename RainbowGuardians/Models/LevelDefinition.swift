@@ -151,7 +151,7 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         template: StageTemplate,
         itemKind: VisualItemKind = .gem,
         voicePrompt: String,
-        celebrationVoice: String = "太棒啦！彩虹能量满格啦！",
+        celebrationVoice: String = "太棒啦！彩虹能量满满，小公主真厉害！",
         targetShapes: [ShapeKind] = [],
         distractorShapes: [ShapeKind] = [],
         patternSequence: [ShapeKind] = [],
