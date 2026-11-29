@@ -11,56 +11,56 @@ public enum CurriculumData {
             title: "准备课",
             knowledgePoints: "数一数（1~10 点数、一一对应）；比多少（一一对应比较）",
             difficulty: 1, band: .l1, template: .tapCount,
-            questionIDs: ["g1v1u1-q1", "g1v1u1-q2", "g1v1u1-q3"]
+            questionIDs: ["g1v1u1-q1", "g1v1u1-q2", "g1v1u1-q3", "g1v1u1-q4", "g1v1u1-q5", "g1v1u1-q6"]
         ),
         CurriculumUnit(
             id: "g1v1u2", grade: 1, volume: 1, position: 2,
             title: "位置",
             knowledgePoints: "上/下、前/后、左/右；用方位词描述物体位置",
-            difficulty: 1, band: .l1, template: .quiz,
-            questionIDs: ["g1v1u2-q1", "g1v1u2-q2", "g1v1u2-q3"]
+            difficulty: 1, band: .l1, template: .spatialPlace,
+            questionIDs: ["g1v1u2-q1", "g1v1u2-q2", "g1v1u2-q3", "g1v1u2-q4", "g1v1u2-q5", "g1v1u2-q6"]
         ),
         CurriculumUnit(
             id: "g1v1u3", grade: 1, volume: 1, position: 3,
             title: "5以内数的认识和加减法",
             knowledgePoints: "1~5 的认识与书写；加减法的含义；0 的认识",
             difficulty: 2, band: .l2, template: .visualAdd,
-            questionIDs: ["g1v1u3-q1", "g1v1u3-q2", "g1v1u3-q3"]
+            questionIDs: ["g1v1u3-q1", "g1v1u3-q2", "g1v1u3-q3", "g1v1u3-q4", "g1v1u3-q5", "g1v1u3-q6"]
         ),
         CurriculumUnit(
             id: "g1v1u4", grade: 1, volume: 1, position: 4,
             title: "认识图形（一）",
             knowledgePoints: "长方体、正方体、圆柱、球；按形状分类",
-            difficulty: 1, band: .l1, template: .quiz,
-            questionIDs: ["g1v1u4-q1", "g1v1u4-q2", "g1v1u4-q3"]
+            difficulty: 1, band: .l1, template: .solidShape,
+            questionIDs: ["g1v1u4-q1", "g1v1u4-q2", "g1v1u4-q3", "g1v1u4-q4", "g1v1u4-q5", "g1v1u4-q6"]
         ),
         CurriculumUnit(
             id: "g1v1u5", grade: 1, volume: 1, position: 5,
             title: "6~10的认识和加减法",
             knowledgePoints: "6~10 的认识；10 以内加减法；连加连减",
             difficulty: 2, band: .l2, template: .tapCount,
-            questionIDs: ["g1v1u5-q1", "g1v1u5-q2", "g1v1u5-q3"]
+            questionIDs: ["g1v1u5-q1", "g1v1u5-q2", "g1v1u5-q3", "g1v1u5-q4", "g1v1u5-q5", "g1v1u5-q6"]
         ),
         CurriculumUnit(
             id: "g1v1u6", grade: 1, volume: 1, position: 6,
             title: "11~20各数的认识",
             knowledgePoints: "数位（十位/个位）；11~20 读写；10 加几",
             difficulty: 2, band: .l2, template: .tapCount,
-            questionIDs: ["g1v1u6-q1", "g1v1u6-q2", "g1v1u6-q3"]
+            questionIDs: ["g1v1u6-q1", "g1v1u6-q2", "g1v1u6-q3", "g1v1u6-q4", "g1v1u6-q5", "g1v1u6-q6"]
         ),
         CurriculumUnit(
             id: "g1v1u7", grade: 1, volume: 1, position: 7,
             title: "认识钟表",
             knowledgePoints: "认识整时；时针与分针",
-            difficulty: 1, band: .l1, template: .quiz,
-            questionIDs: ["g1v1u7-q1", "g1v1u7-q2", "g1v1u7-q3"]
+            difficulty: 1, band: .l1, template: .clockRead,
+            questionIDs: ["g1v1u7-q1", "g1v1u7-q2", "g1v1u7-q3", "g1v1u7-q4", "g1v1u7-q5", "g1v1u7-q6"]
         ),
         CurriculumUnit(
             id: "g1v1u8", grade: 1, volume: 1, position: 8,
             title: "20以内的进位加法",
             knowledgePoints: "凑十法；9、8、7、6 加几",
             difficulty: 3, band: .l3, template: .visualAdd,
-            questionIDs: ["g1v1u8-q1", "g1v1u8-q2", "g1v1u8-q3"]
+            questionIDs: ["g1v1u8-q1", "g1v1u8-q2", "g1v1u8-q3", "g1v1u8-q4", "g1v1u8-q5", "g1v1u8-q6"]
         ),
         CurriculumUnit(
             id: "g1v1u9", grade: 1, volume: 1, position: 9,
@@ -764,32 +764,56 @@ public enum CurriculumData {
         ),
     ]
 
-    /// 每个单元 3 道具体题目：题干、选项、答案、可视化描述。
+    /// 每个单元的题目（一年级上册 6 道，其余 3 道）：题干、选项、答案、可视化描述。
     public static let questions: [QuizQuestion] = [
         QuizQuestion(id: "g1v1u1-q1", unitID: "g1v1u1", stem: "图中有 3 颗星星，一共有几颗？", options: ["2", "3", "4"], answerIndex: 1, visualNote: "屏幕显示 3 颗彩色星星，选项为数字卡", difficulty: 1),
         QuizQuestion(id: "g1v1u1-q2", unitID: "g1v1u1", stem: "第一排 5 颗糖，第二排 4 颗糖，哪一排多？", options: ["第一排", "第二排", "一样多"], answerIndex: 0, visualNote: "上下两排糖果一一对应排列，多余的糖高亮", difficulty: 1),
         QuizQuestion(id: "g1v1u1-q3", unitID: "g1v1u1", stem: "数一数，图中有几只小鸭子？", options: ["5", "6", "7"], answerIndex: 1, visualNote: "6 只小鸭子错落排列，点一只消失一只", difficulty: 1),
+        QuizQuestion(id: "g1v1u1-q4", unitID: "g1v1u1", stem: "5 个苹果和 3 个梨，哪种水果多？", options: ["苹果", "梨", "一样多"], answerIndex: 0, visualNote: "两行水果一一对应摆放，苹果那一行多出 2 个", difficulty: 1),
+        QuizQuestion(id: "g1v1u1-q5", unitID: "g1v1u1", stem: "数一数，图中有几朵小花？", options: ["7", "8", "9"], answerIndex: 1, visualNote: "8 朵小花散落在草地上，点一朵变暗一朵", difficulty: 1),
+        QuizQuestion(id: "g1v1u1-q6", unitID: "g1v1u1", stem: "小熊排第 3，小兔排第 5，谁排得更靠前？", options: ["小熊", "小兔", "一样靠前"], answerIndex: 0, visualNote: "五个小动物从左到右排队，标出第 3 和第 5", difficulty: 1),
         QuizQuestion(id: "g1v1u2-q1", unitID: "g1v1u2", stem: "小超人站在树的哪个位置？", options: ["上面", "下面", "旁边"], answerIndex: 0, visualNote: "小超人站在树顶，树在画面中央", difficulty: 1),
         QuizQuestion(id: "g1v1u2-q2", unitID: "g1v1u2", stem: "小猫在小狗后面，谁在前面？", options: ["小猫", "小狗", "一样"], answerIndex: 1, visualNote: "小狗在前、小猫在后排成一列", difficulty: 1),
         QuizQuestion(id: "g1v1u2-q3", unitID: "g1v1u2", stem: "从左边数，苹果排第几个？", options: ["1", "2", "3"], answerIndex: 1, visualNote: "三个水果横排，苹果居中", difficulty: 1),
+        QuizQuestion(id: "g1v1u2-q4", unitID: "g1v1u2", stem: "小兔子藏在盒子的下面，小兔子在盒子的哪一边？", options: ["上面", "下面", "里面"], answerIndex: 1, visualNote: "盒子在上、小兔子在下，虚线标出位置", difficulty: 1),
+        QuizQuestion(id: "g1v1u2-q5", unitID: "g1v1u2", stem: "小红站在小刚的左边，谁站在右边？", options: ["小红", "小刚", "没有人"], answerIndex: 1, visualNote: "两个小朋友并排站，左边标小红", difficulty: 1),
+        QuizQuestion(id: "g1v1u2-q6", unitID: "g1v1u2", stem: "小鸟在树的上面，小蚂蚁在树的下面，谁的位置更低？", options: ["小鸟", "小蚂蚁", "一样高"], answerIndex: 1, visualNote: "树顶一只小鸟，树根一只蚂蚁", difficulty: 1),
         QuizQuestion(id: "g1v1u3-q1", unitID: "g1v1u3", stem: "3 + 2 = ？", options: ["4", "5", "6"], answerIndex: 1, visualNote: "两堆彩虹球合并，3 颗加 2 颗", difficulty: 2),
         QuizQuestion(id: "g1v1u3-q2", unitID: "g1v1u3", stem: "5 - 3 = ？", options: ["1", "2", "3"], answerIndex: 1, visualNote: "5 颗糖划掉 3 颗，剩几颗", difficulty: 2),
         QuizQuestion(id: "g1v1u3-q3", unitID: "g1v1u3", stem: "0 表示什么？", options: ["一个也没有", "有一个", "有十个"], answerIndex: 0, visualNote: "空盘子画面，盘子里没有任何东西", difficulty: 2),
+        QuizQuestion(id: "g1v1u3-q4", unitID: "g1v1u3", stem: "4 + 1 = ？", options: ["4", "5", "6"], answerIndex: 1, visualNote: "4 颗彩虹球再飞来 1 颗", difficulty: 2),
+        QuizQuestion(id: "g1v1u3-q5", unitID: "g1v1u3", stem: "5 - 2 = ？", options: ["2", "3", "4"], answerIndex: 1, visualNote: "5 个苹果拿走 2 个，剩下的高亮", difficulty: 2),
+        QuizQuestion(id: "g1v1u3-q6", unitID: "g1v1u3", stem: "小明有 2 颗糖，妈妈又给他 3 颗，一共有几颗？", options: ["4", "5", "6"], answerIndex: 1, visualNote: "两堆糖合并，2 颗加 3 颗", difficulty: 2),
         QuizQuestion(id: "g1v1u4-q1", unitID: "g1v1u4", stem: "皮球是什么形状？", options: ["球", "正方体", "长方体"], answerIndex: 0, visualNote: "皮球 3D 模型可旋转", difficulty: 1),
         QuizQuestion(id: "g1v1u4-q2", unitID: "g1v1u4", stem: "魔方（正方体）有几个面？", options: ["4", "6", "8"], answerIndex: 1, visualNote: "魔方展开图逐面高亮", difficulty: 1),
         QuizQuestion(id: "g1v1u4-q3", unitID: "g1v1u4", stem: "易拉罐像哪种立体图形？", options: ["圆柱", "球", "正方体"], answerIndex: 0, visualNote: "易拉罐 3D 模型与三种立体图形对照", difficulty: 1),
+        QuizQuestion(id: "g1v1u4-q4", unitID: "g1v1u4", stem: "正方体的每个面是什么形状？", options: ["正方形", "三角形", "圆"], answerIndex: 0, visualNote: "正方体旋转，逐个面高亮成正方形", difficulty: 1),
+        QuizQuestion(id: "g1v1u4-q5", unitID: "g1v1u4", stem: "圆柱的上下两个面一样大吗？", options: ["一样大", "上面大", "下面大"], answerIndex: 0, visualNote: "圆柱上下底面同时高亮，叠在一起比较", difficulty: 1),
+        QuizQuestion(id: "g1v1u4-q6", unitID: "g1v1u4", stem: "哪个立体图形能到处滚动，而且没有平平的面？", options: ["球", "长方体", "圆柱"], answerIndex: 0, visualNote: "三个图形依次在斜坡上滚动，球滚得最远", difficulty: 1),
         QuizQuestion(id: "g1v1u5-q1", unitID: "g1v1u5", stem: "7 + 3 = ？", options: ["9", "10", "11"], answerIndex: 1, visualNote: "十格阵先摆 7 颗，再补 3 颗", difficulty: 2),
         QuizQuestion(id: "g1v1u5-q2", unitID: "g1v1u5", stem: "10 - 4 = ？", options: ["5", "6", "7"], answerIndex: 1, visualNote: "十格阵中划掉 4 颗", difficulty: 2),
         QuizQuestion(id: "g1v1u5-q3", unitID: "g1v1u5", stem: "2 + 3 + 4 = ？", options: ["8", "9", "10"], answerIndex: 1, visualNote: "三组彩虹球依次合并", difficulty: 2),
+        QuizQuestion(id: "g1v1u5-q4", unitID: "g1v1u5", stem: "6 + 4 = ？", options: ["9", "10", "11"], answerIndex: 1, visualNote: "6 颗宝石加 4 颗，凑成十", difficulty: 2),
+        QuizQuestion(id: "g1v1u5-q5", unitID: "g1v1u5", stem: "9 - 5 = ？", options: ["3", "4", "5"], answerIndex: 1, visualNote: "9 个气球飘走 5 个", difficulty: 2),
+        QuizQuestion(id: "g1v1u5-q6", unitID: "g1v1u5", stem: "10 - 3 - 2 = ？", options: ["4", "5", "6"], answerIndex: 1, visualNote: "10 颗糖先拿走 3 颗再拿走 2 颗", difficulty: 2),
         QuizQuestion(id: "g1v1u6-q1", unitID: "g1v1u6", stem: "13 里面有几个十和几个一？", options: ["1 个十 3 个一", "3 个十 1 个一", "13 个一"], answerIndex: 0, visualNote: "十格阵整排 10 颗 + 单颗 3 颗", difficulty: 2),
         QuizQuestion(id: "g1v1u6-q2", unitID: "g1v1u6", stem: "10 + 5 = ？", options: ["14", "15", "16"], answerIndex: 1, visualNote: "一整排 10 颗加 5 颗", difficulty: 2),
         QuizQuestion(id: "g1v1u6-q3", unitID: "g1v1u6", stem: "16 的前面一个数是几？", options: ["15", "17", "16"], answerIndex: 0, visualNote: "数轴片段高亮 16 左侧", difficulty: 2),
+        QuizQuestion(id: "g1v1u6-q4", unitID: "g1v1u6", stem: "18 是由几个十和几个一组成的？", options: ["1 个十 8 个一", "8 个十 1 个一", "18 个十"], answerIndex: 0, visualNote: "十位格 1 个圆片、个位格 8 个圆片", difficulty: 2),
+        QuizQuestion(id: "g1v1u6-q5", unitID: "g1v1u6", stem: "12 后面一个数是几？", options: ["11", "13", "14"], answerIndex: 1, visualNote: "数轴 10 到 15，12 的右边高亮", difficulty: 2),
+        QuizQuestion(id: "g1v1u6-q6", unitID: "g1v1u6", stem: "10 + 7 = ？", options: ["16", "17", "18"], answerIndex: 1, visualNote: "一捆十根小棒加 7 根单根", difficulty: 2),
         QuizQuestion(id: "g1v1u7-q1", unitID: "g1v1u7", stem: "钟面上时针指向 3，分针指向 12，是几点？", options: ["3 时", "12 时", "6 时"], answerIndex: 0, visualNote: "钟面模型，时针在 3、分针在 12", difficulty: 1),
         QuizQuestion(id: "g1v1u7-q2", unitID: "g1v1u7", stem: "整点时，分针指向哪里？", options: ["12", "8", "6"], answerIndex: 0, visualNote: "整点钟面示范", difficulty: 1),
         QuizQuestion(id: "g1v1u7-q3", unitID: "g1v1u7", stem: "时针一天要转几圈？", options: ["1 圈", "2 圈", "3 圈"], answerIndex: 1, visualNote: "一天 24 小时 = 两圈动画", difficulty: 1),
+        QuizQuestion(id: "g1v1u7-q4", unitID: "g1v1u7", stem: "半时的时候，分针指向哪里？", options: ["6", "12", "3"], answerIndex: 0, visualNote: "表盘分针指向 6，时针在两个数字之间", difficulty: 1),
+        QuizQuestion(id: "g1v1u7-q5", unitID: "g1v1u7", stem: "时针指向 9，分针指向 12，是几点？", options: ["9 时", "12 时", "6 时"], answerIndex: 0, visualNote: "表盘显示 9:00", difficulty: 1),
+        QuizQuestion(id: "g1v1u7-q6", unitID: "g1v1u7", stem: "下面哪个时刻，分针正好指着 12？", options: ["3 时", "3 时半", "6 时半"], answerIndex: 1, visualNote: "三个表盘并排，分针位置逐个高亮", difficulty: 1),
         QuizQuestion(id: "g1v1u8-q1", unitID: "g1v1u8", stem: "9 + 5 = ？", options: ["13", "14", "15"], answerIndex: 1, visualNote: "拆 5 成 1+4，1 补进十格阵", difficulty: 3),
         QuizQuestion(id: "g1v1u8-q2", unitID: "g1v1u8", stem: "8 + 7 = ？", options: ["14", "15", "16"], answerIndex: 1, visualNote: "拆 7 成 2+5，2 补进十格阵", difficulty: 3),
         QuizQuestion(id: "g1v1u8-q3", unitID: "g1v1u8", stem: "算 9 + 6 时，把 6 分成 1 和几？", options: ["5", "6", "4"], answerIndex: 0, visualNote: "凑十动画高亮拆分数", difficulty: 3),
+        QuizQuestion(id: "g1v1u8-q4", unitID: "g1v1u8", stem: "7 + 5 = ？", options: ["11", "12", "13"], answerIndex: 1, visualNote: "7 颗星星凑十，先拿 3 颗", difficulty: 3),
+        QuizQuestion(id: "g1v1u8-q5", unitID: "g1v1u8", stem: "9 + 9 = ？", options: ["17", "18", "19"], answerIndex: 1, visualNote: "两盒各 9 颗宝石合并", difficulty: 3),
+        QuizQuestion(id: "g1v1u8-q6", unitID: "g1v1u8", stem: "算 8 + 6 时，把 6 分成 2 和几？", options: ["3", "4", "5"], answerIndex: 1, visualNote: "8 补 2 凑十，6 拆成 2 和 4", difficulty: 3),
         QuizQuestion(id: "g1v1u9-q1", unitID: "g1v1u9", stem: "4 + 5 = ？", options: ["8", "9", "10"], answerIndex: 1, visualNote: "彩虹乐园综合关：两组球合并", difficulty: 2),
         QuizQuestion(id: "g1v1u9-q2", unitID: "g1v1u9", stem: "12 - 2 = ？", options: ["9", "10", "11"], answerIndex: 1, visualNote: "综合关：12 颗划掉 2 颗", difficulty: 2),
         QuizQuestion(id: "g1v1u9-q3", unitID: "g1v1u9", stem: "8 + 8 = ？", options: ["15", "16", "17"], answerIndex: 1, visualNote: "综合关：两组 8 颗合并", difficulty: 2),

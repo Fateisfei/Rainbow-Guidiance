@@ -417,7 +417,7 @@ public enum LevelRoadmap {
                 itemKind: .gem,
                 voicePrompt: "\(unit.gradeTitle)\(unit.volumeTitle)第 \(unit.position) 单元，\(unit.title)。看题，选出正确答案。",
                 targetCount: 0,
-                roundCount: max(1, questions.count),
+                roundCount: min(3, max(1, questions.count)),
                 showsOptionNumberBadge: false,
                 ordinalIndex: offset + 1,
                 questions: questions,

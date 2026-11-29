@@ -11,7 +11,7 @@
 | `q1.json` … `q6.json` | 题目库，一行一道题，7 元组：年级、册(1/2)、册内单元序号、题干、选项、正确答案下标、可视化描述 |
 | `gen_curriculum.py` | 把上面两类 JSON 合成 Swift 源文件 |
 
-合计 108 个单元、324 道题（每单元 3 题）。
+合计 108 个单元、348 道题（一年级上册 8 个单元各 6 题，供 6-12 岁抽题；其余单元各 3 题）。
 
 ## 重新生成
 
@@ -21,11 +21,11 @@ python3 Tools/CurriculumData/gen_curriculum.py RainbowGuardians/Models/Curriculu
 
 脚本有几条固定规则，改数据时必须遵守，否则会被 `CurriculumCatalogTests` 拦下：
 
-- 每个 `(年级, 册)` 的题目按「每 3 条一个单元」顺序排列，单元顺序必须与单元清单一致；
+- 题目优先按行里的「册内单元序号」归单元，允许每单元 3–6 题；标注不可靠的册退回「每 3 条一个单元」的老办法；
 - 脚本会按文件顺序给单元重新编号 `g{年级}v{册}u{序号}`，题目 id 为 `g{..}u{n}-q{1..3}`；
 - `answerIndex` 从 0 开始，选项不得重复；
 - 一年级上册 8 个单元挂到原生幼儿引擎（`tapCount` / `visualAdd` / `visualSubtract` / `spatialPlace` / `solidShape` / `clockRead`），其余单元默认 `.quiz`；
-- 题组关每次进关会从单元题池里抽 3 题并打乱选项（`QuizQuestion.shuffled()`），所以 `answerIndex` 手写成第一个不影响玩家体验；但同一单元的 3 题不要写成同一道题的三种说法。
+- 题组关每次进关会从单元题池里抽 3 题并打乱选项（`QuizQuestion.shuffled()`），所以 `answerIndex` 手写成第一个不影响玩家体验；但同一单元内的题目不要写成同一道题的三种说法。
 
 ## 手写题时注意
 

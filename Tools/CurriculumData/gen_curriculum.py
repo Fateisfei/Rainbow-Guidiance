@@ -14,19 +14,27 @@ questions = []
 for f in ["q1.json", "q2.json", "q3.json", "q4.json", "q5.json", "q6.json"]:
     questions += json.load(open(os.path.join(BASE, f)))
 
-# 五下第 9、10 组（折线统计图 / 找次品）在原稿里顺序写反了，这里换回教材顺序
-def fix_q5(rows):
-    blocks = [rows[i:i+3] for i in range(0, len(rows), 3)]
-    out = []
-    for b in blocks:
-        out.append(b)
-    return out
-
-# 按 (grade, volume) 分组，按文件内出现顺序每 3 条归一个单元，并重新编号
-grouped = OrderedDict()
+# 五下第 9、10 单元（折线统计图 / 找次品）在原稿里单元序号写反了，先按教材顺序纠正
 for row in questions:
-    g, v = row[0], row[1]
-    grouped.setdefault((g, v), []).append(row)
+    if row[0] == 5 and row[1] == 2 and row[2] in (9, 10):
+        row[2] = 11 - row[2]
+
+# 题目按 (年级, 册) 分组后切成单元。优先按行里的「册内单元序号」分组（支持每单元可变题数），
+# 原始标注不可靠的册（如二下把两个单元并标成 1）退回「每 3 条一单元」的老办法。
+def blocks_for(g, v, us):
+    rows = [r for r in questions if r[0] == g and r[1] == v]
+    by_index = OrderedDict()
+    for r in rows:
+        by_index.setdefault(r[2], []).append(r)
+    if (sorted(by_index.keys()) == list(range(1, len(us) + 1))
+            and all(len(by_index[i]) >= 3 for i in range(1, len(us) + 1))):
+        return [by_index[i] for i in range(1, len(us) + 1)]
+    blocks = [rows[i:i + 3] for i in range(0, len(rows), 3)]
+    # 五下原来做题顺序把两个单元写反了，退回切块法时仍需换回教材顺序
+    if (g, v) == (5, 2) and len(blocks) >= 10:
+        blocks[-2], blocks[-1] = blocks[-1], blocks[-2]
+    assert len(blocks) == len(us), ((g, v), len(blocks), len(us))
+    return blocks
 
 unit_lookup = {}
 for u in units:
@@ -37,27 +45,28 @@ for u in units:
 
 subjects = []
 qrows = []
-for (g, v), rows in grouped.items():
-    blocks = [rows[i:i+3] for i in range(0, len(rows), 3)]
-    if (g, v) == (5, 2) and len(blocks) >= 10:
-        blocks[-2], blocks[-1] = blocks[-1], blocks[-2]
-    us = unit_lookup[(g, v)]
-    assert len(blocks) == len(us), ((g, v), len(blocks), len(us))
-    for i, (u, block) in enumerate(zip(us, blocks), start=1):
+for (g, v), us in unit_lookup.items():
+    for i, (u, block) in enumerate(zip(us, blocks_for(g, v, us)), start=1):
+        assert len(block) >= 3, ((g, v, i), len(block))
         uid = f"g{g}v{v}u{i}"
         subjects.append((g, v, i, u[4], u[5], int(u[6]), uid, len(block)))
         for n, row in enumerate(block, start=1):
             qrows.append((f"{uid}-q{n}", uid, row[3], row[4], int(row[5]), row[6], int(u[6])))
 
+assert len(qrows) == len(questions), (len(qrows), len(questions))
+
 print("units", len(subjects), "questions", len(qrows))
 print(Counter((s[0], s[1]) for s in subjects))
 
-# 可玩模板映射（仅一年级上册 5 个可用现有引擎的单元；其余走 quiz）
+# 可玩模板映射（一年级上册 8 个单元各用对应引擎；其余单元走 quiz）
 TODDLER_TEMPLATE = {
     "g1v1u1": "tapCount",
+    "g1v1u2": "spatialPlace",
     "g1v1u3": "visualAdd",
+    "g1v1u4": "solidShape",
     "g1v1u5": "tapCount",
     "g1v1u6": "tapCount",
+    "g1v1u7": "clockRead",
     "g1v1u8": "visualAdd",
 }
 
@@ -85,7 +94,7 @@ for (g, v, i, title, kp, diff, uid, qcount) in subjects:
     out.append("        ),")
 out.append("    ]")
 out.append("")
-out.append("    /// 每个单元 3 道具体题目：题干、选项、答案、可视化描述。")
+out.append("    /// 每个单元的题目（一年级上册 6 道，其余 3 道）：题干、选项、答案、可视化描述。")
 out.append("    public static let questions: [QuizQuestion] = [")
 for (qid, uid, stem, opts, ans, vis, diff) in qrows:
     opt_lit = ", ".join(f"\"{esc(o)}\"" for o in opts)

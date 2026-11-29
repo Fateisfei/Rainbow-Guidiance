@@ -27,8 +27,8 @@
 
 ### 4-6 岁 / 6-12 岁两条新线的同类规则
 
-- **题组关（6-12 岁）每次进关重抽题目**：`variant(round: 0)` 从该单元题池里抽 `roundCount` 道新题，关内第 1/2/3 题沿用同一组，不会答到一半换题。
-- **所有选项位置随机**：题组选项由 `QuizQuestion.shuffled()` 打乱并重算 `answerIndex`；钟表关三个读法、立体图形关的候选图形同样每次进关重新洗牌。题库里人工标注的 `answerIndex` 偏向第一个选项（324 题中 228 题在 A），由运行时洗牌兜住，孩子在界面上看到的正确答案位置始终是随机的。
+- **题组关（6-12 岁）每次进关重抽题目**：一年级上册 8 个单元各有 6 道题，`variant(round: 0)` 从题池里随机抽 3 道（每关仍是 3 题），关内第 1/2/3 题沿用同一组，不会答到一半换题；其余单元暂为 3 道。
+- **所有选项位置随机**：题组选项由 `QuizQuestion.shuffled()` 打乱并重算 `answerIndex`；钟表关三个读法、立体图形关的候选图形同样每次进关重新洗牌。题库里人工标注的 `answerIndex` 偏向第一个选项（348 题中 228 题在 A），由运行时洗牌兜住，孩子在界面上看到的正确答案位置始终是随机的。
 - **方位关提示语跟随画面**：参照物每次进关轮换时，语音按「参照物 + 方位」重新生成（如"把小超人放到书架的右边"），不再念关卡里写死的"大树"。虚线框不再标注方位文字，只留空框，避免认字的孩子直接读标签。
 - **立体图形关轮换干扰项**：目标图形固定（那是本关要教的内容），另外两个候选每次从剩余三种里随机抽，并打乱位置。
 
@@ -44,7 +44,7 @@
 | 4-6 岁 | 101–131 | 31 | 一年级上册 8 个单元 × 3–5 关 | `tapCount` / `visualAdd` / `visualSubtract` / `spatialPlace` / `solidShape` / `clockRead` |
 | 6-12 岁 | 201–308 | 108 | 一个教材单元一关，共 12 册 | `.quiz` 文字四选一，每关 3 题 |
 
-- 数据模型：`Models/CurriculumCatalog.swift`（`CurriculumUnit` / `QuizQuestion` / `LevelBand` / `LevelGroup` / `LevelRoadmap`）+ `Models/CurriculumData.swift`（108 单元、324 题，由脚本生成，勿手改）。
+- 数据模型：`Models/CurriculumCatalog.swift`（`CurriculumUnit` / `QuizQuestion` / `LevelBand` / `LevelGroup` / `LevelRoadmap`）+ `Models/CurriculumData.swift`（108 单元、348 题，由脚本生成，勿手改）。
 - 难度标尺沿用教材对照表的 L1 感知 → L5 抽象综合，`CurriculumUnit.band` 与 `difficulty` 一致。
 - 存档隔离：`ProgressManager` 增加 `levelIDBase` 与 `keyPrefix`，三个学段各存各的，1-3 岁沿用旧 key 所以历史进度不丢。
 - 地图分组：1-3 岁按岛、4-6 岁按单元、6-12 岁按年级册，全部由 `LevelRoadmap.groups(for:)` 给 `LevelMapView`。

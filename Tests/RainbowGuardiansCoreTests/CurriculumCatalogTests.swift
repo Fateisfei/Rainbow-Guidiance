@@ -1,7 +1,7 @@
 import Testing
 @testable import RainbowGuardiansCore
 
-@Suite("教材单元与关卡映射（108 单元 / 324 题）")
+@Suite("教材单元与关卡映射（108 单元 / 348 题）")
 struct CurriculumCatalogTests {
 
     @Test("108 个单元覆盖 1-6 年级上下册，且单元 id 唯一")
@@ -20,14 +20,18 @@ struct CurriculumCatalogTests {
         }
     }
 
-    @Test("每个单元恰好 3 道题，题目 id 与答案索引合法")
-    func everyUnitHasThreeValidQuestions() {
-        #expect(CurriculumCatalog.questions.count == 324)
-        #expect(Set(CurriculumCatalog.questions.map(\.id)).count == 324)
+    @Test("每个单元至少 3 道题（一年级上册每单元 6 道），题目 id 与答案索引合法")
+    func everyUnitHasEnoughValidQuestions() {
+        #expect(CurriculumCatalog.questions.count == 348)
+        #expect(Set(CurriculumCatalog.questions.map(\.id)).count == 348)
 
         for unit in CurriculumCatalog.units {
             let questions = unit.questions
-            #expect(questions.count == 3)
+            #expect(questions.count >= 3)
+            // 一年级上册承担 6-12 岁的抽题池，必须比一关 3 题更多
+            if unit.grade == 1 && unit.volume == 1 && unit.position <= 8 {
+                #expect(questions.count == 6)
+            }
             for question in questions {
                 #expect(question.unitID == unit.id)
                 #expect(!question.stem.isEmpty)
@@ -53,7 +57,7 @@ struct CurriculumCatalogTests {
     func everyUnitHasTemplate() {
         for unit in CurriculumCatalog.units {
             #expect(!unit.knowledgePoints.isEmpty)
-            #expect(unit.questionIDs.count == 3)
+            #expect(unit.questionIDs.count >= 3)
             if unit.hasNativeToddlerStage {
                 #expect(unit.template != .quiz)
             }
@@ -143,7 +147,7 @@ struct CurriculumCatalogTests {
             #expect(LevelRoadmap.ordinal(of: level) == offset + 1)
             #expect(level.template == .quiz)
             #expect(level.roundCount == 3)
-            #expect(level.questions.count == 3)
+            #expect(level.questions.count >= level.roundCount)
             #expect(level.curriculumUnitID != nil)
             #expect(CurriculumCatalog.unit(id: level.curriculumUnitID ?? "") != nil)
         }
@@ -207,14 +211,16 @@ struct CurriculumCatalogTests {
         #expect(junior.totalStarsEarned == 0)
     }
 
-    @Test("题组关的 variant 会保留题目，不会清空题库")
+    @Test("题组关关内轮次保留进关时抽到的那一组题，不会清空题库")
     func quizVariantKeepsQuestions() {
         guard let level = LevelRoadmap.level(id: 201) else {
             Issue.record("level 201 missing")
             return
         }
-        let variant = LevelCatalog.variant(of: level, round: 1)
-        #expect(variant.questions.count == 3)
+        let entered = LevelCatalog.variant(of: level, round: 0)
+        let variant = LevelCatalog.variant(of: entered, round: 1)
+        #expect(variant.questions.count == entered.questions.count)
+        #expect(variant.questions.count == level.roundCount)
         #expect(variant.template == .quiz)
         #expect(variant.ordinalIndex == 1)
     }
@@ -226,9 +232,10 @@ struct CurriculumCatalogTests {
             return
         }
         let poolIDs = Set(CurriculumCatalog.questions(unitID: level.curriculumUnitID ?? "").map(\.id))
-        #expect(poolIDs.count >= 3)
+        // 题池必须比一关 3 题更多，否则「抽题」只是换顺序
+        #expect(poolIDs.count > level.roundCount)
 
-        var questionSets = Set<[String]>()
+        var questionSets = Set<String>()
         var answerPositions = Set<Int>()
         for _ in 0..<40 {
             let variant = LevelCatalog.variant(of: level, round: 0)
@@ -237,10 +244,10 @@ struct CurriculumCatalogTests {
             #expect(variant.questions.allSatisfy { poolIDs.contains($0.id) })
             let everyOptionValid = variant.questions.allSatisfy { $0.optionsAreValid }
             #expect(everyOptionValid)
-            questionSets.insert(variant.questions.map(\.id))
+            questionSets.insert(variant.questions.map(\.id).sorted().joined(separator: ","))
             if let first = variant.questions.first { answerPositions.insert(first.answerIndex) }
         }
-        // 40 次进关必须出现过不止一组题，且第一题的正确答案不止一个位置。
+        // 40 次进关必须出现过不止一组（内容不同，不只是顺序不同），且第一题答案位置不止一个。
         #expect(questionSets.count >= 2)
         #expect(answerPositions.count >= 2)
     }
