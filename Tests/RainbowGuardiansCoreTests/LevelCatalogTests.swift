@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import RainbowGuardiansCore
 
@@ -210,5 +211,136 @@ struct LevelCatalogTests {
         #expect(manager.highestUnlockedLevel == 1)
         #expect(!manager.isLevelUnlocked(30))
         #expect(manager.totalStarsEarned == 0)
+    }
+
+    @Test("加减语音跟着当前操作数走，并且不说得出数")
+    func arithmeticPromptsFollowOperands() {
+        let tenPlusOne = SpokenPrompt.addition(item: .star, left: 10, right: 1)
+        #expect(tenPlusOne.contains("十颗星星"))
+        #expect(tenPlusOne.contains("一颗星星"))
+        #expect(tenPlusOne.contains("一共有几颗呢"))
+        #expect(!tenPlusOne.contains("十一"))
+
+        let bubbles = SpokenPrompt.subtraction(item: .bubble, left: 19, right: 4)
+        #expect(bubbles.contains("十九"))
+        #expect(bubbles.contains("四个"))
+        #expect(bubbles.contains("还剩下几个"))
+        #expect(!bubbles.contains("十五"))
+
+        let arithmetic = (LevelCatalog.levels + LevelRoadmap.levels(for: .fourToSix))
+            .filter { $0.template == .visualAdd || $0.template == .visualSubtract }
+
+        for level in arithmetic {
+            expectResultHidden(
+                level.voicePrompt,
+                answer: level.expectedNumericAnswer,
+                operands: [level.leftOperand, level.rightOperand],
+                unit: level.itemKind.measureWord
+            )
+            if level.id <= 30 {
+                #expect(level.voicePrompt == SpokenPrompt.arithmetic(for: level))
+            }
+            for round in 0..<level.roundCount {
+                for _ in 0..<12 {
+                    let variant = LevelCatalog.variant(of: level, round: round, previousAnswer: level.expectedNumericAnswer)
+                    #expect(variant.voicePrompt == SpokenPrompt.arithmetic(for: variant))
+                    #expect(variant.voicePrompt.contains(SpokenPrompt.chineseCount(variant.leftOperand)))
+                    #expect(variant.voicePrompt.contains(SpokenPrompt.chineseCount(variant.rightOperand)))
+                    expectResultHidden(
+                        variant.voicePrompt,
+                        answer: variant.expectedNumericAnswer,
+                        operands: [variant.leftOperand, variant.rightOperand],
+                        unit: variant.itemKind.measureWord
+                    )
+                }
+            }
+        }
+    }
+
+    @Test("点数语音不报出要数的个数")
+    func countingPromptsHideTheTotal() {
+        #expect(SpokenPrompt.counting(item: .strawberry) == "把草莓都点一点，数一数有几颗！")
+
+        let counting = (LevelCatalog.levels + LevelRoadmap.levels(for: .fourToSix))
+            .filter { $0.template == .tapCount }
+        #expect(!counting.isEmpty)
+
+        for level in counting {
+            expectCountHidden(level.voicePrompt, count: level.targetCount, unit: level.itemKind.measureWord)
+            let variant = LevelCatalog.variant(of: level, round: 0)
+            #expect(variant.voicePrompt == level.voicePrompt)
+            #expect(variant.targetCount == level.targetCount)
+            expectCountHidden(variant.voicePrompt, count: variant.targetCount, unit: variant.itemKind.measureWord)
+            if level.id <= 30 {
+                #expect(level.voicePrompt == SpokenPrompt.counting(item: level.itemKind))
+            }
+        }
+
+        let bridge = LevelCatalog.level(id: 26)
+        #expect(bridge?.template == .patternBuild)
+        #expect(bridge?.voicePrompt.contains("数一数有几颗") == true)
+        #expect(bridge?.voicePrompt.contains("十七") == false)
+        #expect(bridge?.voicePrompt.contains("17") == false)
+    }
+
+    @Test("改写后的提示不会再对上旧语音片段")
+    func rewrittenPromptDoesNotReuseOldClip() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("VoicePackManifest.json")
+        let data = try Data(contentsOf: url)
+        let raw = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var transcripts: [String: String] = [:]
+        for (key, value) in raw {
+            guard let object = value as? [String: Any], let text = object["text"] as? String else { continue }
+            transcripts[key] = text
+        }
+
+        #expect(VoiceClipMatch.key(matching: "", transcripts: transcripts) == nil)
+        #expect(VoiceClipMatch.key(matching: "  \(transcripts["voice_level_01"]!)  ", transcripts: transcripts) == "voice_level_01")
+
+        for level in LevelCatalog.levels {
+            let key = String(format: "voice_level_%02d", level.id)
+            let matched = VoiceClipMatch.key(matching: level.voicePrompt, transcripts: transcripts)
+            if transcripts[key] == level.voicePrompt {
+                #expect(matched == key)
+            } else {
+                #expect(matched != key)
+                if let matched {
+                    #expect(transcripts[matched] == level.voicePrompt)
+                }
+            }
+        }
+
+        #expect(VoiceClipMatch.key(matching: LevelCatalog.level(id: 1)!.voicePrompt, transcripts: transcripts) == "voice_level_01")
+        #expect(VoiceClipMatch.key(matching: LevelCatalog.level(id: 4)!.voicePrompt, transcripts: transcripts) == nil)
+        #expect(VoiceClipMatch.key(matching: LevelCatalog.level(id: 23)!.voicePrompt, transcripts: transcripts) == nil)
+        #expect(VoiceClipMatch.key(matching: SpokenPrompt.addition(item: .star, left: 10, right: 1), transcripts: transcripts) == nil)
+    }
+
+    private func expectResultHidden(_ prompt: String, answer: Int, operands: [Int], unit: String) {
+        let word = SpokenPrompt.chineseCount(answer)
+        let phrase = word + unit
+        let operandPhrases = Set(operands.map { SpokenPrompt.chineseCount($0) + unit })
+        if !operandPhrases.contains(phrase) {
+            #expect(!prompt.contains(phrase), "\(prompt) states \(phrase)")
+        }
+        #expect(!prompt.contains("一共有\(word)"), "\(prompt)")
+        #expect(!prompt.contains("还剩下\(word)"), "\(prompt)")
+        #expect(!prompt.contains("还剩\(word)"), "\(prompt)")
+        #expect(prompt.range(of: "(?<!\\d)\(answer)(?!\\d)", options: .regularExpression) == nil, "\(prompt)")
+        #expect(prompt.contains("几"))
+    }
+
+    private func expectCountHidden(_ prompt: String, count: Int, unit: String) {
+        let word = SpokenPrompt.chineseCount(count)
+        if word != "一" {
+            #expect(!prompt.contains(word), "\(prompt) names \(word)")
+        }
+        #expect(!prompt.contains(word + unit), "\(prompt)")
+        #expect(prompt.range(of: "(?<!\\d)\(count)(?!\\d)", options: .regularExpression) == nil, "\(prompt)")
+        #expect(prompt.contains("几"))
     }
 }

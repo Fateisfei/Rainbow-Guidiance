@@ -69,7 +69,7 @@ struct CurriculumCatalogTests {
         #expect(!LevelRoadmap.levels(for: .fourToSix).isEmpty)
     }
 
-    @Test("4-6 岁 30 关全部来自一年级上册，难度不超过 20")
+    @Test("4-6 岁 31 关全部来自一年级上册，难度不超过 20")
     func toddlerTrack() {
         let levels = LevelRoadmap.levels(for: .fourToSix)
         #expect(levels.count == 31)
@@ -363,5 +363,55 @@ struct CurriculumCatalogTests {
         #expect(shuffled.visual == question.visual)
         #expect(shuffled.options.sorted() == question.options.sorted())
         #expect(shuffled.correctOption == question.correctOption)
+    }
+
+    @Test("准备课第一题不把颗数写进题干，图仍然是 3 颗星星")
+    func prepLessonDoesNotStateTheCount() {
+        guard let question = CurriculumCatalog.question(id: "g1v1u1-q1") else {
+            Issue.record("g1v1u1-q1 missing")
+            return
+        }
+        #expect(question.stem == "数一数，图中有几颗星星？")
+        #expect(!question.stem.contains("3"))
+        #expect(!question.visualNote.contains("3"))
+        #expect(question.correctOption == "3")
+        #expect(question.visual?.rows.first?.items.count == 3)
+
+        for id in ["g1v1u1-q3", "g1v1u1-q5"] {
+            guard let counted = CurriculumCatalog.question(id: id) else {
+                Issue.record("\(id) missing")
+                continue
+            }
+            #expect(!counted.stem.contains(counted.correctOption))
+            #expect(!counted.visualNote.contains(counted.correctOption))
+        }
+    }
+
+    @Test("分针指向 12 的时刻是整点 3 时")
+    func minuteHandOnTwelveIsTheHour() {
+        guard let question = CurriculumCatalog.question(id: "g1v1u7-q6") else {
+            Issue.record("clock question missing")
+            return
+        }
+        #expect(question.stem == "下面哪个时刻，分针正好指着 12？")
+        #expect(question.options == ["3 时", "3 时半", "6 时半"])
+        #expect(question.answerIndex == 0)
+        #expect(question.correctOption == "3 时")
+    }
+
+    @Test("抽查到的错题和题干泄答案已经改掉")
+    func spottedCurriculumFixes() {
+        let counters = CurriculumCatalog.question(id: "g1v2u8-q3")
+        #expect(counters?.stem.contains("用 2 个圆片") == true)
+        #expect(counters?.correctOption == "3 种")
+
+        let boiling = CurriculumCatalog.question(id: "g4v1u9-q2")
+        #expect(boiling?.options == ["11 分钟", "8 分钟", "9 分钟"])
+        #expect(boiling?.correctOption == "9 分钟")
+
+        let division = CurriculumCatalog.question(id: "g2v2u2-q3")
+        #expect(division?.stem == "18 ÷ 6，每份是多少？")
+        #expect(division?.correctOption == "3 个")
+        #expect(division?.visualNote.contains("6 堆") == false)
     }
 }

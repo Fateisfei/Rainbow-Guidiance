@@ -33,6 +33,7 @@
 		7A1C0E21B34D4F6A9C8D011 /* bgm_ending.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E22B34D4F6A9C8D012 /* bgm_ending.m4a */; };
 		483285BB259F479D8C689F14 /* VoiceClipPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */; };
 		BC2DE5E6CC3A4AC5B4D200F4 /* Voice in Resources */ = {isa = PBXBuildFile; fileRef = 41FE58B6E9AF4638A119360E /* Voice */; };
+		C0FFEE001122334455667788 /* VoicePackManifest.json in Resources */ = {isa = PBXBuildFile; fileRef = D0FFEE001122334455667799 /* VoicePackManifest.json */; };
 		800376D7FF830454ACC20146 /* RainbowGuardiansApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 681A23C55F6A3C206147F490 /* RainbowGuardiansApp.swift */; };
 		849E731267EA7EF013EC6804 /* OptionTrayCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61787732AA08E32F09306C5B /* OptionTrayCardsView.swift */; };
 		92429275113AC1B2C0866C29 /* LevelMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9047B1115BA8C3266E09B7 /* LevelMapView.swift */; };
@@ -68,6 +69,7 @@
 		7A1C0E22B34D4F6A9C8D012 /* bgm_ending.m4a */ = {isa = PBXFileReference; lastKnownFileType = audio.m4a; name = bgm_ending.m4a; path = RainbowGuardians/Resources/bgm_ending.m4a; sourceTree = "<group>"; };
 		7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceClipPlayer.swift; path = RainbowGuardians/Audio/VoiceClipPlayer.swift; sourceTree = "<group>"; };
 		41FE58B6E9AF4638A119360E /* Voice */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Voice; path = RainbowGuardians/Resources/Voice; sourceTree = "<group>"; };
+		D0FFEE001122334455667799 /* VoicePackManifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = VoicePackManifest.json; sourceTree = "<group>"; };
 		4D8443511E195BEC5BC4F371 /* ShapeKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShapeKind.swift; path = RainbowGuardians/Models/ShapeKind.swift; sourceTree = "<group>"; };
 		517EE2C0DFBF416520D1F63D /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProgressStore.swift; path = RainbowGuardians/Models/ProgressStore.swift; sourceTree = "<group>"; };
 		52AE3FE767A2431C0CB42CD5 /* AgeSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgeSelectionView.swift; path = RainbowGuardians/Views/AgeSelectionView.swift; sourceTree = "<group>"; };
@@ -141,6 +143,7 @@
 				000F925CEC514F82A801F1BD /* bgm_theme.m4a */,
 				7A1C0E22B34D4F6A9C8D012 /* bgm_ending.m4a */,
 				7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */,
+				D0FFEE001122334455667799 /* VoicePackManifest.json */,
 				41FE58B6E9AF4638A119360E /* Voice */,
 				AD7DCF4D35B22C99771B510E /* Info.plist */,
 			);
@@ -226,6 +229,7 @@
 				E6A4382B7B4542B3BD184A97 /* bgm_theme.m4a in Resources */,
 				7A1C0E21B34D4F6A9C8D011 /* bgm_ending.m4a in Resources */,
 				BC2DE5E6CC3A4AC5B4D200F4 /* Voice in Resources */,
+				C0FFEE001122334455667788 /* VoicePackManifest.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

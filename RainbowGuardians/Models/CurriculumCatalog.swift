@@ -426,7 +426,7 @@ public enum LevelRoadmap {
         .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几只蝴蝶？", itemKind: .butterfly, targetCount: 7, extras: 1),
         .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几片小叶子？", itemKind: .leaf, targetCount: 8, extras: 1),
         .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几个泡泡？", itemKind: .bubble, targetCount: 9, extras: 2),
-        .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，十颗宝石都在这里吗？", itemKind: .gem, targetCount: 10, extras: 2),
+        .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，宝石一共有几颗？", itemKind: .gem, targetCount: 10, extras: 2),
 
         // 第 6 单元 11-20 的认识（4 关）
         .init(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几颗糖？", itemKind: .candy, targetCount: 11),

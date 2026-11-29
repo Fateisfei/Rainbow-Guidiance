@@ -211,6 +211,9 @@ struct GameStageView: View {
             )
             stageSessionId = UUID()
             narrator.playMatchChime()
+            if currentLevel.template != .quiz {
+                narrator.speakLevelPrompt(levelId: currentLevel.id, text: promptText(for: currentLevel))
+            }
             return
         }
 
@@ -239,14 +242,14 @@ struct GameStageView: View {
         mistakes = 0
         earnedStars = 3
         stageSessionId = UUID()
-        if next.template != .quiz {
-            narrator.speakLevelPrompt(levelId: next.id, text: promptText(for: next))
+        if currentLevel.template != .quiz {
+            narrator.speakLevelPrompt(levelId: currentLevel.id, text: promptText(for: currentLevel))
         }
     }
 
-    /// 1-3 岁用预渲染语音片段；新增学段没有片段，退回系统朗读的文本。
-    private func promptText(for level: LevelDefinition) -> String? {
-        if level.id <= 30 { return nil }
+    /// 当前这句提示。朗读器只在语音包里有逐字相同的片段时才播片段，否则用系统语音，
+    /// 避免加减法换了数字以后仍播出旧片段。
+    private func promptText(for level: LevelDefinition) -> String {
         // 方位关的参照物每次进关会换，提示语必须跟着画面生成，不能念关卡里写死的那句。
         if level.template == .spatialPlace, let relation = level.spatialRelation {
             return "把小超人放到\(level.spatialAnchor.name)的\(relation.title)！"

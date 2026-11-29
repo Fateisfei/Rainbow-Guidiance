@@ -49,7 +49,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .tapCount,
             itemKind: .star,
-            voicePrompt: "点一点，数出两颗亮晶晶的小星星，送给小勇士吧！",
+            voicePrompt: SpokenPrompt.counting(item: .star),
             targetCount: 2,
             trayExtraKinds: [.gem],
             trayExtraCount: 2
@@ -71,7 +71,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .tapCount,
             itemKind: .apple,
-            voicePrompt: "点一点红苹果，数一数一共有三个，真棒呀！",
+            voicePrompt: SpokenPrompt.counting(item: .apple),
             targetCount: 3,
             trayExtraKinds: [.leaf],
             trayExtraCount: 2
@@ -84,7 +84,7 @@ public enum LevelCatalog {
             guardian: .orangeMonkey,
             template: .tapCount,
             itemKind: .candy,
-            voicePrompt: "点一点四颗彩虹糖果，把它们装进魔法小罐子吧！",
+            voicePrompt: SpokenPrompt.counting(item: .candy),
             targetCount: 4,
             trayExtraKinds: [.gem, .star],
             trayExtraCount: 3
@@ -95,7 +95,7 @@ public enum LevelCatalog {
             guardian: .cyanWolf,
             template: .tapCount,
             itemKind: .butterfly,
-            voicePrompt: "小蝴蝶飞来啦！点一点五只漂亮的小蝴蝶，跟它们打个招呼吧！",
+            voicePrompt: SpokenPrompt.counting(item: .butterfly),
             targetCount: 5,
             trayExtraKinds: [.leaf],
             trayExtraCount: 3
@@ -117,7 +117,7 @@ public enum LevelCatalog {
             guardian: .redFlame,
             template: .tapCount,
             itemKind: .strawberry,
-            voicePrompt: "草莓成熟啦！一起点一点，数出六颗甜甜的大草莓！",
+            voicePrompt: SpokenPrompt.counting(item: .strawberry),
             targetCount: 6,
             trayExtraKinds: [.apple],
             trayExtraCount: 3
@@ -128,7 +128,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .tapCount,
             itemKind: .leaf,
-            voicePrompt: "帮绿嫩芽小勇士点一点，收集八片幸运小叶子吧！",
+            voicePrompt: SpokenPrompt.counting(item: .leaf),
             targetCount: 8,
             trayExtraKinds: [.butterfly],
             trayExtraCount: 4
@@ -139,7 +139,7 @@ public enum LevelCatalog {
             guardian: .pinkBunny,
             template: .tapCount,
             itemKind: .gem,
-            voicePrompt: "好厉害呀！把十颗彩虹宝石装满一整盒，亮晶晶的！",
+            voicePrompt: SpokenPrompt.counting(item: .gem),
             targetCount: 10,
             trayExtraKinds: [.candy, .star],
             trayExtraCount: 4
@@ -152,7 +152,7 @@ public enum LevelCatalog {
             guardian: .redFlame,
             template: .visualAdd,
             itemKind: .apple,
-            voicePrompt: "看一看，一个苹果加上一个苹果，合起来一共有几个呢？",
+            voicePrompt: SpokenPrompt.addition(item: .apple, left: 1, right: 1),
             leftOperand: 1,
             rightOperand: 1,
             answerOptions: [1, 2, 3],
@@ -165,7 +165,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .visualAdd,
             itemKind: .star,
-            voicePrompt: "两颗星星加上一颗星星，合在一起一共有几颗呀？",
+            voicePrompt: SpokenPrompt.addition(item: .star, left: 2, right: 1),
             leftOperand: 2,
             rightOperand: 1,
             answerOptions: [1, 3, 4],
@@ -178,7 +178,7 @@ public enum LevelCatalog {
             guardian: .orangeMonkey,
             template: .visualAdd,
             itemKind: .block,
-            voicePrompt: "两块积木加上两块积木，变成几块啦？点出正确的那一组吧！",
+            voicePrompt: SpokenPrompt.addition(item: .block, left: 2, right: 2),
             leftOperand: 2,
             rightOperand: 2,
             answerOptions: [3, 4, 5],
@@ -191,7 +191,7 @@ public enum LevelCatalog {
             guardian: .cyanWolf,
             template: .visualAdd,
             itemKind: .duck,
-            voicePrompt: "三只小鸭加上两只小鸭，游在一起一共有几只呢？",
+            voicePrompt: SpokenPrompt.addition(item: .duck, left: 3, right: 2),
             leftOperand: 3,
             rightOperand: 2,
             answerOptions: [4, 5, 7],
@@ -204,7 +204,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .visualAdd,
             itemKind: .candy,
-            voicePrompt: "四颗糖果加上三颗糖果，一共有几颗彩虹糖呀？",
+            voicePrompt: SpokenPrompt.addition(item: .candy, left: 4, right: 3),
             leftOperand: 4,
             rightOperand: 3,
             answerOptions: [5, 7, 8],
@@ -217,7 +217,7 @@ public enum LevelCatalog {
             guardian: .bluePony,
             template: .visualAdd,
             itemKind: .gem,
-            voicePrompt: "五颗宝石加上四颗宝石，看看合起来一共有几颗能量宝石！",
+            voicePrompt: SpokenPrompt.addition(item: .gem, left: 5, right: 4),
             leftOperand: 5,
             rightOperand: 4,
             answerOptions: [7, 9, 11],
@@ -232,7 +232,7 @@ public enum LevelCatalog {
             guardian: .cyanWolf,
             template: .visualSubtract,
             itemKind: .balloon,
-            voicePrompt: "三个气球飞走了一个，还剩下几个气球呢？",
+            voicePrompt: SpokenPrompt.subtraction(item: .balloon, left: 3, right: 1),
             leftOperand: 3,
             rightOperand: 1,
             answerOptions: [1, 2, 3],
@@ -245,7 +245,7 @@ public enum LevelCatalog {
             guardian: .orangeMonkey,
             template: .visualSubtract,
             itemKind: .cookie,
-            voicePrompt: "五块小饼干被拿走了两块，还剩下几块小饼干呀？",
+            voicePrompt: SpokenPrompt.subtraction(item: .cookie, left: 5, right: 2),
             leftOperand: 5,
             rightOperand: 2,
             answerOptions: [2, 3, 5],
@@ -258,7 +258,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .visualSubtract,
             itemKind: .butterfly,
-            voicePrompt: "七只蝴蝶飞走了三只，还剩下几只小蝴蝶呢？",
+            voicePrompt: SpokenPrompt.subtraction(item: .butterfly, left: 7, right: 3),
             leftOperand: 7,
             rightOperand: 3,
             answerOptions: [2, 4, 5],
@@ -271,7 +271,7 @@ public enum LevelCatalog {
             guardian: .redFlame,
             template: .visualSubtract,
             itemKind: .strawberry,
-            voicePrompt: "九颗草莓吃掉了四颗，看看还剩下几颗甜甜的草莓！",
+            voicePrompt: SpokenPrompt.subtraction(item: .strawberry, left: 9, right: 4),
             leftOperand: 9,
             rightOperand: 4,
             answerOptions: [4, 5, 7],
@@ -284,7 +284,7 @@ public enum LevelCatalog {
             guardian: .bluePony,
             template: .visualAdd,
             itemKind: .star,
-            voicePrompt: "一盒十颗星星，再加上两颗，一共有十二颗！找找哪一组是十二颗呀？",
+            voicePrompt: SpokenPrompt.addition(item: .star, left: 10, right: 2),
             leftOperand: 10,
             rightOperand: 2,
             answerOptions: [10, 12, 14],
@@ -297,7 +297,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .tapCount,
             itemKind: .apple,
-            voicePrompt: "数一数十五个红苹果，一盘十个再加五个，装满一盘吧！",
+            voicePrompt: SpokenPrompt.counting(item: .apple),
             targetCount: 15,
             trayExtraKinds: [.star, .gem],
             trayExtraCount: 5
@@ -310,7 +310,7 @@ public enum LevelCatalog {
             guardian: .pinkBunny,
             template: .visualAdd,
             itemKind: .gem,
-            voicePrompt: "十颗宝石加上六颗宝石，一共有十六颗亮晶晶的能量宝石！",
+            voicePrompt: SpokenPrompt.addition(item: .gem, left: 10, right: 6),
             leftOperand: 10,
             rightOperand: 6,
             answerOptions: [14, 16, 18],
@@ -323,7 +323,7 @@ public enum LevelCatalog {
             guardian: .yellowChick,
             template: .patternBuild,
             itemKind: .gem,
-            voicePrompt: "按规律补全彩虹桥，再准备十七颗魔法光珠，就快成功啦！",
+            voicePrompt: "按规律补全彩虹桥，再把魔法光珠都点一点，数一数有几颗！",
             patternSequence: [.circle, .square, .circle, .square, .circle],
             missingPatternIndex: 4,
             targetCount: 17,
@@ -336,7 +336,7 @@ public enum LevelCatalog {
             guardian: .cyanWolf,
             template: .visualAdd,
             itemKind: .star,
-            voicePrompt: "九颗星星加上九颗星星，合起来一共有十八颗，太棒啦！",
+            voicePrompt: SpokenPrompt.addition(item: .star, left: 9, right: 9),
             leftOperand: 9,
             rightOperand: 9,
             answerOptions: [16, 18, 20],
@@ -349,7 +349,7 @@ public enum LevelCatalog {
             guardian: .bluePony,
             template: .visualSubtract,
             itemKind: .bubble,
-            voicePrompt: "十九个大泡泡破掉了四个，还剩下十五个泡泡，快找一找！",
+            voicePrompt: SpokenPrompt.subtraction(item: .bubble, left: 19, right: 4),
             leftOperand: 19,
             rightOperand: 4,
             answerOptions: [13, 15, 17],
@@ -362,7 +362,7 @@ public enum LevelCatalog {
             guardian: .greenLamb,
             template: .tapCount,
             itemKind: .gem,
-            voicePrompt: "点亮两满盘二十颗彩虹宝石，我们一起启动护卫队飞船吧！",
+            voicePrompt: SpokenPrompt.counting(item: .gem),
             targetCount: 20,
             trayExtraKinds: [.candy, .star],
             trayExtraCount: 4
@@ -373,7 +373,7 @@ public enum LevelCatalog {
             guardian: .pinkBunny,
             template: .visualAdd,
             itemKind: .gem,
-            voicePrompt: "最后一关啦！一盒十颗加上一盒十颗，点亮二十颗超级彩虹能量！",
+            voicePrompt: SpokenPrompt.addition(item: .gem, left: 10, right: 10),
             celebrationVoice: "哇！你通关了全部三十关，成为最闪亮的彩虹护卫队小英雄啦！",
             leftOperand: 10,
             rightOperand: 10,
@@ -429,9 +429,9 @@ public enum LevelCatalog {
             return rebuild(level, left: left, right: left - diff, answer: diff)
 
         case .tapCount:
-            // Count stays the same (the spoken prompt names it); the mixed-in distractors rotate.
-            // The numeral answer cards are only revealed once every target item has been tapped,
-            // so the tray itself can never hand the answer over before the child counts.
+            // The target count stays fixed. Speech no longer names that count — it only asks
+            // the child to tap every target and say how many — so a fresh visit only rotates
+            // the mixed-in distractors. Numeral cards stay hidden until every target is tapped.
             let pool: [VisualItemKind] = [.gem, .apple, .star, .candy, .leaf, .butterfly, .cookie]
                 .filter { $0 != level.itemKind }
             let kinds = Array(pool.shuffled().prefix(Int.random(in: 1...2)))
@@ -500,7 +500,16 @@ public enum LevelCatalog {
         // Spread the distractors away from the answer so the cards stop being a consecutive run.
         let candidates = [answer - 3, answer - 2, answer - 1, answer + 1, answer + 2, answer + 3]
             .filter { $0 >= 1 && $0 <= 20 && $0 != answer }
-        return copy(level, left: left, right: right, answerOptions: shuffledOptions(answer: answer, distractors: candidates))
+        let prompt = level.template == .visualSubtract
+            ? SpokenPrompt.subtraction(item: level.itemKind, left: left, right: right)
+            : SpokenPrompt.addition(item: level.itemKind, left: left, right: right)
+        return copy(
+            level,
+            left: left,
+            right: right,
+            answerOptions: shuffledOptions(answer: answer, distractors: candidates),
+            voicePrompt: prompt
+        )
     }
 
     /// Numeral cards for a counting round: the right count plus two close neighbours, so a
@@ -527,6 +536,7 @@ public enum LevelCatalog {
         left: Int? = nil,
         right: Int? = nil,
         answerOptions: [Int]? = nil,
+        voicePrompt: String? = nil,
         distractorShapes: [ShapeKind]? = nil,
         trayExtraKinds: [VisualItemKind]? = nil,
         trayExtraCount: Int? = nil,
@@ -542,7 +552,7 @@ public enum LevelCatalog {
             guardian: level.guardian,
             template: level.template,
             itemKind: level.itemKind,
-            voicePrompt: level.voicePrompt,
+            voicePrompt: voicePrompt ?? level.voicePrompt,
             celebrationVoice: level.celebrationVoice,
             targetShapes: level.targetShapes,
             distractorShapes: distractorShapes ?? level.distractorShapes,
@@ -566,5 +576,119 @@ public enum LevelCatalog {
             solidShapeTarget: solidShapeTarget ?? level.solidShapeTarget,
             solidShapeOptions: solidShapeOptions ?? level.solidShapeOptions
         )
+    }
+}
+
+/// Question-style Mandarin for counting and arithmetic.
+/// The line names what the child can already see and asks「几」, so it never
+/// speaks the sum, the difference, or the hidden target count.
+public enum SpokenPrompt {
+    public static func counting(item: VisualItemKind) -> String {
+        "把\(item.spokenNoun)都点一点，数一数有几\(item.measureWord)！"
+    }
+
+    public static func addition(item: VisualItemKind, left: Int, right: Int) -> String {
+        let unit = item.measureWord
+        let name = item.spokenNoun
+        return "看一看，\(quantity(left, unit: unit, name: name))加上\(quantity(right, unit: unit, name: name))，合起来一共有几\(unit)呢？"
+    }
+
+    public static func subtraction(item: VisualItemKind, left: Int, right: Int) -> String {
+        let unit = item.measureWord
+        let name = item.spokenNoun
+        return "\(quantity(left, unit: unit, name: name))\(item.removalVerb)\(chineseCount(right))\(unit)，还剩下几\(unit)\(name)呢？"
+    }
+
+    /// Prompt that matches `level`'s current operands. Counting lines ignore the total.
+    public static func arithmetic(for level: LevelDefinition) -> String {
+        switch level.template {
+        case .visualAdd:
+            return addition(item: level.itemKind, left: level.leftOperand, right: level.rightOperand)
+        case .visualSubtract:
+            return subtraction(item: level.itemKind, left: level.leftOperand, right: level.rightOperand)
+        case .tapCount:
+            return counting(item: level.itemKind)
+        default:
+            return level.voicePrompt
+        }
+    }
+
+    /// Spoken quantity used with a measure word: 1 → 一, 2 → 两, 12 → 十二.
+    public static func chineseCount(_ n: Int) -> String {
+        switch n {
+        case 0: return "零"
+        case 1: return "一"
+        case 2: return "两"
+        case 3: return "三"
+        case 4: return "四"
+        case 5: return "五"
+        case 6: return "六"
+        case 7: return "七"
+        case 8: return "八"
+        case 9: return "九"
+        case 10: return "十"
+        case 11...19:
+            let ones = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
+            return "十" + ones[n - 10]
+        case 20: return "二十"
+        default:
+            return String(n)
+        }
+    }
+
+    private static func quantity(_ count: Int, unit: String, name: String) -> String {
+        "\(chineseCount(count))\(unit)\(name)"
+    }
+}
+
+extension VisualItemKind {
+    var spokenNoun: String {
+        switch self {
+        case .gem: return "宝石"
+        case .apple: return "苹果"
+        case .star: return "星星"
+        case .duck: return "小鸭"
+        case .strawberry: return "草莓"
+        case .candy: return "糖果"
+        case .butterfly: return "蝴蝶"
+        case .leaf: return "叶子"
+        case .balloon: return "气球"
+        case .cookie: return "饼干"
+        case .bubble: return "泡泡"
+        case .block: return "积木"
+        }
+    }
+
+    var measureWord: String {
+        switch self {
+        case .gem, .star, .strawberry, .candy: return "颗"
+        case .apple, .balloon, .bubble: return "个"
+        case .duck, .butterfly: return "只"
+        case .leaf: return "片"
+        case .cookie, .block: return "块"
+        }
+    }
+
+    /// How items leave in a subtraction sentence. The result itself is never spoken.
+    var removalVerb: String {
+        switch self {
+        case .balloon, .butterfly, .bubble: return "飞走了"
+        case .strawberry, .apple, .candy, .cookie: return "吃掉了"
+        default: return "拿走了"
+        }
+    }
+}
+
+/// Matches a spoken line to a pre-rendered clip only when the transcript is identical.
+/// A rewritten prompt must not resolve to an older clip that says something else.
+public enum VoiceClipMatch {
+    public static func key(matching text: String, transcripts: [String: String]) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return transcripts
+            .filter { $0.value == trimmed }
+            .map(\.key)
+            .sorted()
+            .first
     }
 }

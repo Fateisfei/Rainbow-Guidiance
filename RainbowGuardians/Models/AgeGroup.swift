@@ -17,7 +17,7 @@ public enum AgeGroup: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    /// 各学段实际关卡数：1-3 岁 30 关，4-6 岁 30 关，6-12 岁按教材单元 1 单元 1 关。
+    /// 各学段实际关卡数：1-3 岁 30 关，4-6 岁 31 关（101–131），6-12 岁按教材单元 1 单元 1 关。
     public var plannedLevelCount: Int { LevelRoadmap.totalLevels(for: self) }
 
     /// Short Chinese label shown beneath the age badge.
