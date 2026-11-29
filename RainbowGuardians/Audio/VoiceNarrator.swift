@@ -142,10 +142,6 @@ final class VoiceNarrator: ObservableObject {
         playClips(["voice_shape_match_pre", shapeKey(shape), "voice_shape_match_post"])
     }
 
-    func speakCount(_ step: Int) {
-        playClips([numKey(step)])
-    }
-
     /// Plays an ascending musical pop when counting items 1...20.
     func playCountPop(step: Int) {
         let scale: [Double] = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50]

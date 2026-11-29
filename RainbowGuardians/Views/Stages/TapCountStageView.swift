@@ -225,8 +225,8 @@ struct TapCountStageView: View {
             _ = tappedIndices.insert(index)
         }
         let step = targetTappedCount
+        // 只给音高递增的"叮"声：以前这里还会把数字念出来，念到最后一个就等于把答案报给孩子了。
         narrator.playCountPop(step: step)
-        narrator.speakCount(step)
 
         if step == level.targetCount {
             // No auto-complete any more: the child still has to pick the count.

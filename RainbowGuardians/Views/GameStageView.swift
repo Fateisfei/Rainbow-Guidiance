@@ -245,13 +245,11 @@ struct GameStageView: View {
     }
 
     /// 1-3 岁用预渲染语音片段；新增学段没有片段，退回系统朗读的文本。
+    /// 4-6 岁的题面会被 `variant()` 换过，文本一律取 `level.spokenPrompt`
+    /// （由当前数字 / 时刻 / 参照物现算），不能再念题库里写死的那句。
     private func promptText(for level: LevelDefinition) -> String? {
         if level.id <= 30 { return nil }
-        // 方位关的参照物每次进关会换，提示语必须跟着画面生成，不能念关卡里写死的那句。
-        if level.template == .spatialPlace, let relation = level.spatialRelation {
-            return "把小超人放到\(level.spatialAnchor.name)的\(relation.title)！"
-        }
-        return level.voicePrompt
+        return level.spokenPrompt
     }
 
     private func replayPrompt() {

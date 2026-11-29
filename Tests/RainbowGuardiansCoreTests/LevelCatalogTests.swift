@@ -186,6 +186,82 @@ struct LevelCatalogTests {
         }
     }
 
+    // MARK: 4-6 岁语音提示（必须跟屏幕上的题面一致，且不能把答案念出来）
+
+    private func hasDigit(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (48...57).contains($0.value) }
+    }
+
+    /// 1...20 的中文写法（题库里老的泄题题干用的是"十颗""五个"这种中文数字）。
+    private func chineseNumber(_ n: Int) -> String? {
+        let digits = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
+        switch n {
+        case 1...9: return digits[n]
+        case 10: return "十"
+        case 11...19: return "十" + digits[n - 10]
+        case 20: return "二十"
+        default: return nil
+        }
+    }
+
+    /// 这句话里有没有把这个数量说出来（阿拉伯数字或中文数字都算）。
+    private func mentionsAmount(_ n: Int, in text: String) -> Bool {
+        if text.contains("\(n)") { return true }
+        if let chinese = chineseNumber(n), text.contains(chinese) { return true }
+        return false
+    }
+
+    @Test("4-6 岁每关的语音都是按当前题面现算的，数数和钟表关不报答案")
+    func toddlerPromptsMatchOnScreenQuestion() {
+        let toddler = LevelRoadmap.levels(for: .fourToSix)
+        #expect(toddler.count == 31)
+
+        for level in toddler {
+            let spoken = level.spokenPrompt
+            #expect(!spoken.isEmpty, "第 \(level.id) 关没有语音提示")
+
+            switch level.template {
+            case .tapCount:
+                // 数数关一旦念出"几颗/几个"，孩子就不用数了。
+                #expect(!hasDigit(spoken), "第 \(level.id) 关的语音里还带着数字：\(spoken)")
+                #expect(!mentionsAmount(level.targetCount, in: spoken),
+                        "第 \(level.id) 关的语音把答案念出来了：\(spoken)")
+            case .clockRead:
+                // 钟表关念出时针刻度就等于报出时刻。
+                #expect(!hasDigit(spoken), "第 \(level.id) 关的语音里还带着数字：\(spoken)")
+                #expect(!mentionsAmount(level.clockTime.hour, in: spoken),
+                        "第 \(level.id) 关的语音把时刻念出来了：\(spoken)")
+            case .visualAdd, .visualSubtract:
+                // 算术关必须念屏幕上这组数，不能念题库里写死的老数字。
+                #expect(spoken.contains("\(level.leftOperand)"), "第 \(level.id) 关：\(spoken)")
+                #expect(spoken.contains("\(level.rightOperand)"), "第 \(level.id) 关：\(spoken)")
+            case .spatialPlace:
+                // 参照物每关会轮换，提示语里的参照物和方位必须跟画面一致。
+                #expect(spoken.contains(level.spatialAnchor.name), "第 \(level.id) 关：\(spoken)")
+                if let relation = level.spatialRelation {
+                    #expect(spoken.contains(relation.title), "第 \(level.id) 关：\(spoken)")
+                }
+            case .shapeMatch, .patternBuild, .solidShape, .quiz:
+                #expect(spoken == level.voicePrompt)
+            }
+        }
+    }
+
+    @Test("算术关每次重抽题目，语音念的数字跟着变")
+    func arithmeticPromptFollowsVariant() {
+        let arithmetic = LevelRoadmap.levels(for: .fourToSix)
+            .filter { $0.template == .visualAdd || $0.template == .visualSubtract }
+        #expect(arithmetic.count > 4)
+
+        for level in arithmetic {
+            for round in 0..<4 {
+                let variant = LevelCatalog.variant(of: level, round: round)
+                #expect(variant.spokenPrompt.contains("\(variant.leftOperand)"))
+                #expect(variant.spokenPrompt.contains("\(variant.rightOperand)"))
+            }
+        }
+    }
+
     @Test("ProgressManager unlocks levels sequentially and caps stars at 3")
     func progressManagerUnlocking() {
         let storage = InMemoryProgressStorage()
