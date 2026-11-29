@@ -10,11 +10,20 @@ struct SpatialPlaceStageView: View {
 
     @State private var dragOffset: CGSize = .zero
     @State private var slotFrames: [SpatialRelation: CGRect] = [:]
+    @State private var hoveredSlot: SpatialRelation?
     @State private var wrongSlot: SpatialRelation?
     @State private var isSolved = false
 
     private var relation: SpatialRelation { level.spatialRelation ?? .above }
     private var anchor: SpatialAnchor { level.spatialAnchor }
+
+    private enum Metrics {
+        static let sceneSize = CGSize(width: 640, height: 300)
+        static let slotSize = CGSize(width: 118, height: 74)
+        /// 落位判定向外放宽的距离：小朋友的小手不需要精确压线。
+        static let dropTolerance: CGFloat = 20
+        static let space = "spatialScene"
+    }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -67,8 +76,8 @@ struct SpatialPlaceStageView: View {
                     y: startPosition(for: relation).height + dragOffset.height
                 )
         }
-        .frame(width: 640, height: 300)
-        .coordinateSpace(name: "spatialScene")
+        .frame(width: Metrics.sceneSize.width, height: Metrics.sceneSize.height)
+        .coordinateSpace(.named(Metrics.space))
         .onPreferenceChange(SlotFramePreferenceKey.self) { slotFrames = $0 }
     }
 
@@ -108,6 +117,7 @@ struct SpatialPlaceStageView: View {
 
     private func slotView(_ slot: SpatialRelation) -> some View {
         let isWrong = wrongSlot == slot
+        let isHovered = hoveredSlot == slot
         return Button {
             judge(slot)
         } label: {
@@ -117,32 +127,45 @@ struct SpatialPlaceStageView: View {
                 Image(systemName: "plus")
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(
-                        isWrong ? Color(red: 0.86, green: 0.32, blue: 0.32) : Color.black.opacity(0.18)
+                        isWrong ? Color(red: 0.86, green: 0.32, blue: 0.32)
+                            : (isHovered ? slotColor(slot) : Color.black.opacity(0.18))
                     )
             }
-            .frame(width: 118, height: 74)
+            .frame(width: Metrics.slotSize.width, height: Metrics.slotSize.height)
             .background(
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .fill(isWrong ? Color(red: 1.0, green: 0.92, blue: 0.92) : slotColor(slot).opacity(0.10))
+                    .fill(
+                        isWrong ? Color(red: 1.0, green: 0.92, blue: 0.92)
+                            : slotColor(slot).opacity(isHovered ? 0.30 : 0.10)
+                    )
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
                     .strokeBorder(
-                        isWrong ? Color(red: 0.90, green: 0.45, blue: 0.45) : slotColor(slot).opacity(0.75),
-                        style: StrokeStyle(lineWidth: 3, dash: [8, 6])
+                        isWrong ? Color(red: 0.90, green: 0.45, blue: 0.45)
+                            : slotColor(slot).opacity(isHovered ? 1.0 : 0.75),
+                        style: StrokeStyle(lineWidth: isHovered ? 4 : 3, dash: [8, 6])
                     )
             )
-            .offset(x: slotPosition(for: slot).width, y: slotPosition(for: slot).height)
-            .background(
-                GeometryReader { proxy in
-                    Color.clear.preference(
-                        key: SlotFramePreferenceKey.self,
-                        value: [slot: proxy.frame(in: .named("spatialScene"))]
-                    )
-                }
+            .shadow(
+                color: slotColor(slot).opacity(isHovered ? 0.35 : 0),
+                radius: isHovered ? 12 : 0,
+                y: isHovered ? 4 : 0
             )
+            .scaleEffect(isHovered ? 1.05 : 1.0)
         }
         .buttonStyle(GlossyToyButtonStyle())
+        // 量的是「没偏移」的按钮本体，量完再把整个按钮挪到方位上，
+        // 这样量到的框才和画面里的虚线框重合（顺序反过来会量到场景中央）。
+        .background(
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: SlotFramePreferenceKey.self,
+                    value: [slot: proxy.frame(in: .named(Metrics.space))]
+                )
+            }
+        )
+        .offset(x: slotPosition(for: slot).width, y: slotPosition(for: slot).height)
         .accessibilityLabel("放到\(slot.title)")
     }
 
@@ -173,35 +196,104 @@ struct SpatialPlaceStageView: View {
                 .stroke(level.guardian.capeSwiftUIColor.opacity(0.6), lineWidth: 2.5)
         )
         .scaleEffect(dragOffset == .zero ? 1 : 1.06)
-        .animation(.easeOut(duration: 0.15), value: dragOffset)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: dragOffset == .zero)
         .gesture(
-            DragGesture(minimumDistance: 4, coordinateSpace: .named("spatialScene"))
+            DragGesture(minimumDistance: 4, coordinateSpace: .named(Metrics.space))
                 .onChanged { value in
                     guard !isSolved else { return }
                     dragOffset = value.translation
+                    updateHover(finger: value.location, translation: value.translation)
                 }
                 .onEnded { value in
                     guard !isSolved else { return }
-                    dragOffset = .zero
-                    if let hit = slotFrames.first(where: { $0.value.contains(value.location) })?.key {
+                    let finger = value.location
+                    let center = heroCenterPoint(translation: value.translation)
+                    if let hit = hitSlot(finger: finger, heroCenter: center) {
                         judge(hit)
                     } else {
-                        narrator.speak("放到虚线框里试试看。")
+                        hoveredSlot = nil
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                            dragOffset = .zero
+                        }
+                        narrator.speak("再靠近虚线框一点点，把小超人放进去。")
                     }
                 }
         )
     }
 
+    // MARK: - 落位判定
+
+    /// 场景（640×300）中心的坐标：小超人现在站在哪里。
+    private func heroCenterPoint(translation: CGSize) -> CGPoint {
+        let start = startPosition(for: relation)
+        return CGPoint(
+            x: Metrics.sceneSize.width / 2 + start.width + translation.width,
+            y: Metrics.sceneSize.height / 2 + start.height + translation.height
+        )
+    }
+
+    /// 画面里虚线框的真实位置；测量没拿到时按固定版式算，保证拖拽永远不会因为测量失败而失灵。
+    private func slotFrame(_ slot: SpatialRelation) -> CGRect {
+        if let measured = slotFrames[slot] { return measured }
+        let p = slotPosition(for: slot)
+        return CGRect(
+            x: Metrics.sceneSize.width / 2 + p.width - Metrics.slotSize.width / 2,
+            y: Metrics.sceneSize.height / 2 + p.height - Metrics.slotSize.height / 2,
+            width: Metrics.slotSize.width,
+            height: Metrics.slotSize.height
+        )
+    }
+
+    /// 手指和小超人本体任意一个落在（放宽后的）虚线框里都算命中；重叠时取更近的那个框。
+    private func hitSlot(finger: CGPoint, heroCenter: CGPoint) -> SpatialRelation? {
+        let candidates = SpatialRelation.allCases.compactMap { slot -> (slot: SpatialRelation, distance: CGFloat)? in
+            let frame = slotFrame(slot).insetBy(dx: -Metrics.dropTolerance, dy: -Metrics.dropTolerance)
+            let fingerInside = frame.contains(finger)
+            let heroInside = frame.contains(heroCenter)
+            guard fingerInside || heroInside else { return nil }
+            let distances = [(fingerInside ? finger : nil), (heroInside ? heroCenter : nil)]
+                .compactMap { $0 }
+                .map { hypot($0.x - frame.midX, $0.y - frame.midY) }
+            return (slot, distances.min() ?? .greatestFiniteMagnitude)
+        }
+        return candidates.min { $0.distance < $1.distance }?.slot
+    }
+
+    private func updateHover(finger: CGPoint, translation: CGSize) {
+        let slot = hitSlot(finger: finger, heroCenter: heroCenterPoint(translation: translation))
+        guard slot != hoveredSlot else { return }
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.7)) {
+            hoveredSlot = slot
+        }
+    }
+
+    /// 把角色吸到虚线框正中需要的位移（相对出生点）。
+    private func snapOffset(for slot: SpatialRelation) -> CGSize {
+        let start = startPosition(for: relation)
+        let target = slotPosition(for: slot)
+        return CGSize(width: target.width - start.width, height: target.height - start.height)
+    }
+
     private func judge(_ slot: SpatialRelation) {
         guard !isSolved else { return }
+        hoveredSlot = nil
         if slot == relation {
             isSolved = true
             narrator.playMatchChime()
-            onComplete()
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.72)) {
+                dragOffset = snapOffset(for: slot)
+            }
+            // 先播完吸附动画，再把过关交给关卡推进。
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.34) {
+                onComplete()
+            }
         } else {
             wrongSlot = slot
             onMistake()
             narrator.speak("这里不是\(relation.title)哦，再找一找。")
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                dragOffset = .zero
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 wrongSlot = nil
             }
