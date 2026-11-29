@@ -13,6 +13,15 @@
 		3102DB0C55976EA59D11BC3B /* VoiceNarrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AD91F3326351DAE0BDF2A9 /* VoiceNarrator.swift */; };
 		33E2340354AFAB9CD6E7306B /* VisualSubtractStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 620447BCD8BE8D931A0D5AD2 /* VisualSubtractStageView.swift */; };
 		35A69639BDA6CF0955F91E99 /* LevelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 009B65BCC43426B8E4EB7F92 /* LevelCatalog.swift */; };
+		B18F8435F6A6393815715AE9 /* CurriculumCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6323EFA0666B3663E54548F /* CurriculumCatalog.swift */; };
+		B7D0BB70A125EB7CC882F786 /* SpatialRelation.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4769F3FABC083098D51C1A /* SpatialRelation.swift */; };
+		B65DE45F44FCE517A95CDE9B /* ClockReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95F5AC4A212F5B3827BF9AF /* ClockReading.swift */; };
+		BDACC392BB9981FD7D0937EB /* SolidShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7AB3437A956646AD5F3D140 /* SolidShape.swift */; };
+		BB156FA24967251F4B7A3B71 /* SpatialPlaceStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8229CDC35563567F643720C /* SpatialPlaceStageView.swift */; };
+		B993EFEB1A7530B90A378C64 /* ClockReadStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F610A9F2FA1F9EACC7D8C7D8 /* ClockReadStageView.swift */; };
+		B23EFC171FEF4ED052357662 /* SolidShapeStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B2BA60E30762F5A9A4501A /* SolidShapeStageView.swift */; };
+		B91357B9044DE26A094716EF /* CurriculumData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E0670585D3E845E2102C07 /* CurriculumData.swift */; };
+		BA7C40A875E21519E27CF301 /* QuizStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4FA6806157AC10E6E3099A0 /* QuizStageView.swift */; };
 		4C05A434A8CEE10BFE79603C /* VisualAddStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75D1E82FD1F707EF3CBE127A /* VisualAddStageView.swift */; };
 		52EA1BFE1C3C7F8C56AA124F /* ShapeKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D8443511E195BEC5BC4F371 /* ShapeKind.swift */; };
 		56E600896B79B31C93652304 /* AgeSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52AE3FE767A2431C0CB42CD5 /* AgeSelectionView.swift */; };
@@ -21,6 +30,7 @@
 		6B42CD560A861AA80C4D23C5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4C7A051DDF226759BCBD85F6 /* Assets.xcassets */; };
 		CA838F5658AE4A919D3C611E /* BackgroundMusicPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 805AE107B5504B7596C79021 /* BackgroundMusicPlayer.swift */; };
 		E6A4382B7B4542B3BD184A97 /* bgm_theme.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 000F925CEC514F82A801F1BD /* bgm_theme.m4a */; };
+		7A1C0E21B34D4F6A9C8D011 /* bgm_ending.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E22B34D4F6A9C8D012 /* bgm_ending.m4a */; };
 		483285BB259F479D8C689F14 /* VoiceClipPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */; };
 		BC2DE5E6CC3A4AC5B4D200F4 /* Voice in Resources */ = {isa = PBXBuildFile; fileRef = 41FE58B6E9AF4638A119360E /* Voice */; };
 		800376D7FF830454ACC20146 /* RainbowGuardiansApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 681A23C55F6A3C206147F490 /* RainbowGuardiansApp.swift */; };
@@ -38,6 +48,15 @@
 
 /* Begin PBXFileReference section */
 		009B65BCC43426B8E4EB7F92 /* LevelCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LevelCatalog.swift; path = RainbowGuardians/Models/LevelCatalog.swift; sourceTree = "<group>"; };
+		F6323EFA0666B3663E54548F /* CurriculumCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CurriculumCatalog.swift; path = RainbowGuardians/Models/CurriculumCatalog.swift; sourceTree = "<group>"; };
+		FE4769F3FABC083098D51C1A /* SpatialRelation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SpatialRelation.swift; path = RainbowGuardians/Models/SpatialRelation.swift; sourceTree = "<group>"; };
+		F95F5AC4A212F5B3827BF9AF /* ClockReading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ClockReading.swift; path = RainbowGuardians/Models/ClockReading.swift; sourceTree = "<group>"; };
+		F7AB3437A956646AD5F3D140 /* SolidShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SolidShape.swift; path = RainbowGuardians/Models/SolidShape.swift; sourceTree = "<group>"; };
+		F8229CDC35563567F643720C /* SpatialPlaceStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SpatialPlaceStageView.swift; path = RainbowGuardians/Views/Stages/SpatialPlaceStageView.swift; sourceTree = "<group>"; };
+		F610A9F2FA1F9EACC7D8C7D8 /* ClockReadStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ClockReadStageView.swift; path = RainbowGuardians/Views/Stages/ClockReadStageView.swift; sourceTree = "<group>"; };
+		F6B2BA60E30762F5A9A4501A /* SolidShapeStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SolidShapeStageView.swift; path = RainbowGuardians/Views/Stages/SolidShapeStageView.swift; sourceTree = "<group>"; };
+		F8E0670585D3E845E2102C07 /* CurriculumData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CurriculumData.swift; path = RainbowGuardians/Models/CurriculumData.swift; sourceTree = "<group>"; };
+		F4FA6806157AC10E6E3099A0 /* QuizStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QuizStageView.swift; path = RainbowGuardians/Views/Stages/QuizStageView.swift; sourceTree = "<group>"; };
 		1E9047B1115BA8C3266E09B7 /* LevelMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LevelMapView.swift; path = RainbowGuardians/Views/LevelMapView.swift; sourceTree = "<group>"; };
 		29162486D5C159BD2BCFD71B /* GameStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameStageView.swift; path = RainbowGuardians/Views/GameStageView.swift; sourceTree = "<group>"; };
 		39AD91F3326351DAE0BDF2A9 /* VoiceNarrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceNarrator.swift; path = RainbowGuardians/Audio/VoiceNarrator.swift; sourceTree = "<group>"; };
@@ -45,6 +64,7 @@
 		4C7A051DDF226759BCBD85F6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = RainbowGuardians/Resources/Assets.xcassets; };
 		805AE107B5504B7596C79021 /* BackgroundMusicPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BackgroundMusicPlayer.swift; path = RainbowGuardians/Audio/BackgroundMusicPlayer.swift; sourceTree = "<group>"; };
 		000F925CEC514F82A801F1BD /* bgm_theme.m4a */ = {isa = PBXFileReference; lastKnownFileType = audio.m4a; name = bgm_theme.m4a; path = RainbowGuardians/Resources/bgm_theme.m4a; sourceTree = "<group>"; };
+		7A1C0E22B34D4F6A9C8D012 /* bgm_ending.m4a */ = {isa = PBXFileReference; lastKnownFileType = audio.m4a; name = bgm_ending.m4a; path = RainbowGuardians/Resources/bgm_ending.m4a; sourceTree = "<group>"; };
 		7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceClipPlayer.swift; path = RainbowGuardians/Audio/VoiceClipPlayer.swift; sourceTree = "<group>"; };
 		41FE58B6E9AF4638A119360E /* Voice */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Voice; path = RainbowGuardians/Resources/Voice; sourceTree = "<group>"; };
 		4D8443511E195BEC5BC4F371 /* ShapeKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShapeKind.swift; path = RainbowGuardians/Models/ShapeKind.swift; sourceTree = "<group>"; };
@@ -87,6 +107,11 @@
 				9B530D8F7A07E6044E3A198F /* AgeGroup.swift */,
 				9D207865FAD988DD56C1E310 /* GuardianHero.swift */,
 				009B65BCC43426B8E4EB7F92 /* LevelCatalog.swift */,
+				F6323EFA0666B3663E54548F /* CurriculumCatalog.swift */,
+				FE4769F3FABC083098D51C1A /* SpatialRelation.swift */,
+				F95F5AC4A212F5B3827BF9AF /* ClockReading.swift */,
+				F7AB3437A956646AD5F3D140 /* SolidShape.swift */,
+				F8E0670585D3E845E2102C07 /* CurriculumData.swift */,
 				C2D722DC5A939A11863556D9 /* LevelDefinition.swift */,
 				517EE2C0DFBF416520D1F63D /* ProgressStore.swift */,
 				4D8443511E195BEC5BC4F371 /* ShapeKind.swift */,
@@ -102,11 +127,16 @@
 				E25C566791E543E4FDAD9B40 /* PatternBuildStageView.swift */,
 				3F935BE0E81D288EB383090D /* ShapeMatchStageView.swift */,
 				C04726B983445244E93DF0B8 /* TapCountStageView.swift */,
+				F4FA6806157AC10E6E3099A0 /* QuizStageView.swift */,
+				F8229CDC35563567F643720C /* SpatialPlaceStageView.swift */,
+				F610A9F2FA1F9EACC7D8C7D8 /* ClockReadStageView.swift */,
+				F6B2BA60E30762F5A9A4501A /* SolidShapeStageView.swift */,
 				75D1E82FD1F707EF3CBE127A /* VisualAddStageView.swift */,
 				620447BCD8BE8D931A0D5AD2 /* VisualSubtractStageView.swift */,
 				4C7A051DDF226759BCBD85F6 /* Assets.xcassets */,
 				805AE107B5504B7596C79021 /* BackgroundMusicPlayer.swift */,
 				000F925CEC514F82A801F1BD /* bgm_theme.m4a */,
+				7A1C0E22B34D4F6A9C8D012 /* bgm_ending.m4a */,
 				7699E01D31564BA99882AC8E /* VoiceClipPlayer.swift */,
 				41FE58B6E9AF4638A119360E /* Voice */,
 				AD7DCF4D35B22C99771B510E /* Info.plist */,
@@ -191,6 +221,7 @@
 			files = (
 				6B42CD560A861AA80C4D23C5 /* Assets.xcassets in Resources */,
 				E6A4382B7B4542B3BD184A97 /* bgm_theme.m4a in Resources */,
+				7A1C0E21B34D4F6A9C8D011 /* bgm_ending.m4a in Resources */,
 				BC2DE5E6CC3A4AC5B4D200F4 /* Voice in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -209,6 +240,11 @@
 				204659F03AD262824437F71A /* AgeGroup.swift in Sources */,
 				236F9616A1FC4690210B08B2 /* GuardianHero.swift in Sources */,
 				35A69639BDA6CF0955F91E99 /* LevelCatalog.swift in Sources */,
+				B18F8435F6A6393815715AE9 /* CurriculumCatalog.swift in Sources */,
+				B7D0BB70A125EB7CC882F786 /* SpatialRelation.swift in Sources */,
+				B65DE45F44FCE517A95CDE9B /* ClockReading.swift in Sources */,
+				BDACC392BB9981FD7D0937EB /* SolidShape.swift in Sources */,
+				B91357B9044DE26A094716EF /* CurriculumData.swift in Sources */,
 				C756EB4D4A4C5593A5CAD37E /* LevelDefinition.swift in Sources */,
 				5A247A1A316E1E6454C4B5B9 /* ProgressStore.swift in Sources */,
 				52EA1BFE1C3C7F8C56AA124F /* ShapeKind.swift in Sources */,
@@ -224,6 +260,10 @@
 				B28CF0099E92021AA2985C64 /* PatternBuildStageView.swift in Sources */,
 				69359BB8ABFF0C1CBE44A438 /* ShapeMatchStageView.swift in Sources */,
 				C24A153B394005A230DFBE58 /* TapCountStageView.swift in Sources */,
+				BA7C40A875E21519E27CF301 /* QuizStageView.swift in Sources */,
+				BB156FA24967251F4B7A3B71 /* SpatialPlaceStageView.swift in Sources */,
+				B993EFEB1A7530B90A378C64 /* ClockReadStageView.swift in Sources */,
+				B23EFC171FEF4ED052357662 /* SolidShapeStageView.swift in Sources */,
 				4C05A434A8CEE10BFE79603C /* VisualAddStageView.swift in Sources */,
 				33E2340354AFAB9CD6E7306B /* VisualSubtractStageView.swift in Sources */,
 			);

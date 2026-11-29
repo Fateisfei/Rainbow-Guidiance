@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Horizontal landscape rainbow path displaying all 30 levels across 5 islands for ages 1-3.
+/// Horizontal landscape rainbow path: 1-3 岁按 5 座岛分组，4-6 岁按单元分组，
+/// 6-12 岁按教材年级册分组，全部由 `LevelRoadmap` 决定。
 struct LevelMapView: View {
+    let ageGroup: AgeGroup
     let progressManager: ProgressManager
     @ObservedObject var narrator: VoiceNarrator
     let onSelectLevel: (LevelDefinition) -> Void
@@ -22,8 +24,8 @@ struct LevelMapView: View {
                     ScrollViewReader { proxy in
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 18) {
-                                ForEach(IslandTheme.allCases) { island in
-                                    islandSection(island, metrics: gridMetrics(for: geo.size))
+                                ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+                                    islandSection(group, index: index, metrics: gridMetrics(for: geo.size))
                                 }
                             }
                             .padding(.horizontal, 24)
@@ -154,8 +156,13 @@ struct LevelMapView: View {
             }
             .buttonStyle(GlossyToyButtonStyle())
 
-            Text("1-3岁 · 彩虹护卫队 30 关")
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(ageGroup.rawValue)岁 · 彩虹护卫队 \(progressManager.totalLevels) 关")
+                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                Text(ageGroup.trackDescription)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
                 .foregroundStyle(Color(red: 0.24, green: 0.20, blue: 0.36))
 
             Spacer()
@@ -164,7 +171,7 @@ struct LevelMapView: View {
             HStack(spacing: 6) {
                 Image(systemName: "star.fill")
                     .foregroundStyle(.yellow)
-                Text("\(progressManager.totalStarsEarned) / 90")
+                Text("\(progressManager.totalStarsEarned) / \(progressManager.totalLevels * 3)")
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(red: 0.28, green: 0.24, blue: 0.38))
             }
@@ -221,17 +228,25 @@ struct LevelMapView: View {
         return IslandGridMetrics(tileHeight: min(tileHeight, 190), rows: rows)
     }
 
-    private func islandSection(_ island: IslandTheme, metrics: IslandGridMetrics) -> some View {
-        let islandLevels = LevelCatalog.levels.filter { $0.island == island }
-        return VStack(alignment: .leading, spacing: 10) {
+    private var groups: [LevelGroup] { LevelRoadmap.groups(for: ageGroup) }
+
+    private func islandSection(_ group: LevelGroup, index: Int, metrics: IslandGridMetrics) -> some View {
+        let groupLevels = group.levels
+        return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(island.swiftUIColor)
+                    .fill(Color(red: group.accentColor.red, green: group.accentColor.green, blue: group.accentColor.blue))
                     .frame(width: 14, height: 14)
-                Text("第\(island.rawValue)岛 · \(island.title)")
-                    .font(.system(size: 19, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(red: 0.22, green: 0.22, blue: 0.36))
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ageGroup == .oneToThree ? "第\(index + 1)岛 · \(group.title)" : group.title)
+                        .font(.system(size: 19, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(red: 0.22, green: 0.22, blue: 0.36))
+                        .lineLimit(1)
+                    Text(group.subtitle)
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
             .padding(.horizontal, 12)
 
@@ -239,7 +254,7 @@ struct LevelMapView: View {
                 rows: Array(repeating: GridItem(.flexible(), spacing: 14), count: metrics.rows),
                 spacing: 14
             ) {
-                ForEach(islandLevels) { level in
+                ForEach(groupLevels) { level in
                     levelTile(level, tileHeight: metrics.tileHeight)
                         .id(level.id)
                 }
@@ -250,7 +265,7 @@ struct LevelMapView: View {
                     .fill(Color.white.opacity(0.72))
                     .overlay(
                         RoundedRectangle(cornerRadius: 28, style: .continuous)
-                            .stroke(island.swiftUIColor.opacity(0.45), lineWidth: 3)
+                            .stroke(Color(red: group.accentColor.red, green: group.accentColor.green, blue: group.accentColor.blue).opacity(0.45), lineWidth: 3)
                     )
             )
         }
@@ -267,7 +282,7 @@ struct LevelMapView: View {
                 onSelectLevel(level)
             } else {
                 narrator.playSoftNudge()
-                narrator.speakLockedLevel(level.id)
+                narrator.speakLockedLevel(level.id, spokenOrdinal: LevelRoadmap.ordinal(of: level))
             }
         } label: {
             VStack(spacing: 4) {
@@ -281,7 +296,7 @@ struct LevelMapView: View {
                         .frame(width: tileHeight * 0.50, height: tileHeight * 0.50)
 
                     if unlocked {
-                        Text("\(level.id)")
+                        Text("\(LevelRoadmap.ordinal(of: level))")
                             .font(.system(size: tileHeight * 0.26, weight: .heavy, design: .rounded))
                             .foregroundStyle(level.guardian.capeSwiftUIColor)
                     } else {
@@ -323,7 +338,7 @@ struct LevelMapView: View {
                 .font(.system(size: 24, weight: .heavy, design: .rounded))
 
             Toggle(
-                "预览全部 30 个关卡（跳过逐关解锁）",
+                "预览全部 \(progressManager.totalLevels) 个关卡（跳过逐关解锁）",
                 isOn: Binding(
                     get: { progressManager.isParentPreviewAllEnabled },
                     set: { newValue in

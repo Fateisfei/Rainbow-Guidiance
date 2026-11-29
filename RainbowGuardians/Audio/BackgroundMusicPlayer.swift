@@ -1,21 +1,31 @@
 import AVFoundation
 import Foundation
 
-/// Loops the game's theme song softly underneath narration and sound effects.
-/// Backed by a single AVAudioPlayer; starts on app launch and follows the shared mute toggle.
+/// Rotates the two bundled BGM tracks softly underneath narration and sound effects.
+/// Backed by a single AVAudioPlayer; when a track finishes the player advances to the
+/// next one and cycles through the playlist. Follows the shared mute toggle.
 @MainActor
-final class BackgroundMusicPlayer: ObservableObject {
+final class BackgroundMusicPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     static let shared = BackgroundMusicPlayer()
 
     /// BGM sits well under the spoken prompts so the narration stays clear.
     private let backgroundVolume: Float = 0.30
 
+    /// Bundled tracks in playback order: opening theme, then ending theme.
+    private let trackNames = ["bgm_theme", "bgm_ending"]
+
+    private var trackURLs: [URL] = []
     private var player: AVAudioPlayer?
+    private var trackIndex = 0
     @Published private(set) var isPlaying = false
 
-    private init() {
+    private override init() {
+        super.init()
         configureAudioSession()
-        preparePlayer()
+        trackURLs = trackNames.compactMap {
+            Bundle.main.url(forResource: $0, withExtension: "m4a")
+        }
+        preparePlayer(at: trackIndex)
     }
 
     private func configureAudioSession() {
@@ -26,35 +36,41 @@ final class BackgroundMusicPlayer: ObservableObject {
         #endif
     }
 
-    private func preparePlayer() {
-        guard let url = Bundle.main.url(forResource: "bgm_theme", withExtension: "m4a") else {
+    private func preparePlayer(at index: Int) {
+        guard trackURLs.indices.contains(index) else {
+            player = nil
             return
         }
+        let url = trackURLs[index]
         do {
             let player = try AVAudioPlayer(contentsOf: url)
-            player.numberOfLoops = -1 // infinite loop
+            player.numberOfLoops = 0 // advance to the next track on completion
             player.volume = backgroundVolume
+            player.delegate = self
             player.prepareToPlay()
             self.player = player
+            self.trackIndex = index
         } catch {
             self.player = nil
         }
     }
 
-    /// Starts the theme song from the beginning (or resumes if paused).
+    /// Starts the current track from the beginning (or resumes if paused).
     func play() {
-        guard let player, !player.isPlaying else { return }
-        player.play()
+        guard let player, !trackURLs.isEmpty else { return }
+        if !player.isPlaying {
+            player.play()
+        }
         isPlaying = true
     }
 
-    /// Pauses the theme song; keeps its current position for later resume.
+    /// Pauses the current track; keeps its position for later resume.
     func pause() {
         player?.pause()
         isPlaying = false
     }
 
-    /// Restarts the theme song from the top.
+    /// Restarts the current track from the top.
     func restart() {
         player?.stop()
         player?.currentTime = 0
@@ -68,5 +84,18 @@ final class BackgroundMusicPlayer: ObservableObject {
         } else {
             play()
         }
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in
+            advanceTrack()
+        }
+    }
+
+    private func advanceTrack() {
+        guard !trackURLs.isEmpty else { return }
+        let next = (trackIndex + 1) % trackURLs.count
+        preparePlayer(at: next)
+        play()
     }
 }

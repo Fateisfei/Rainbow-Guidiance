@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Landscape home screen allowing selection of age group; only 1-3 is unlocked.
+/// Landscape home screen allowing selection of age group（1-3 / 4-6 / 6-12 已开放）。
 struct AgeSelectionView: View {
     @ObservedObject var narrator: VoiceNarrator
-    let onSelectAgeOneToThree: () -> Void
+    let onSelectAge: (AgeGroup) -> Void
 
     @State private var lockedShakeGroup: AgeGroup?
     @State private var lockedBannerMessage: String?
@@ -137,7 +137,7 @@ struct AgeSelectionView: View {
             if isUnlocked {
                 narrator.playMatchChime()
                 narrator.speakAgePrompt(unlocked: true)
-                onSelectAgeOneToThree()
+                onSelectAge(group)
             } else {
                 narrator.playSoftNudge()
                 narrator.speakAgePrompt(unlocked: false)

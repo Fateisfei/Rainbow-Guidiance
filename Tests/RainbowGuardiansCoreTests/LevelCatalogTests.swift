@@ -4,16 +4,20 @@ import Testing
 @Suite("Rainbow Guardians 30-Level Curriculum & Rules")
 struct LevelCatalogTests {
 
-    @Test("Only age group 1-3 is unlocked; all other age groups are locked")
+    @Test("1-3 / 4-6 / 6-12 are unlocked with their own level counts; 12+ stays locked")
     func ageGroupLockState() {
         #expect(AgeGroup.allCases.count == 4)
         #expect(AgeGroup.oneToThree.isUnlocked == true)
-        #expect(AgeGroup.fourToSix.isUnlocked == false)
-        #expect(AgeGroup.sixToTwelve.isUnlocked == false)
+        #expect(AgeGroup.fourToSix.isUnlocked == true)
+        #expect(AgeGroup.sixToTwelve.isUnlocked == true)
         #expect(AgeGroup.twelvePlus.isUnlocked == false)
+        #expect(AgeGroup.oneToThree.plannedLevelCount == 30)
+        #expect(AgeGroup.fourToSix.plannedLevelCount == 31)
+        #expect(AgeGroup.sixToTwelve.plannedLevelCount == 108)
+        #expect(AgeGroup.twelvePlus.plannedLevelCount == 0)
         for group in AgeGroup.allCases {
-            #expect(group.plannedLevelCount == 30)
             #expect(!group.selectionVoicePrompt.isEmpty)
+            #expect(!group.trackDescription.isEmpty)
         }
     }
 
@@ -61,6 +65,14 @@ struct LevelCatalogTests {
                 #expect(level.answerOptions.count == 3)
                 #expect(Set(level.answerOptions).count == 3)
                 #expect(level.answerOptions.contains(diff))
+            case .spatialPlace:
+                #expect(level.spatialRelation != nil)
+            case .clockRead:
+                #expect(!level.clockOptions.isEmpty)
+            case .solidShape:
+                #expect(level.solidShapeOptions.contains(level.solidShapeTarget))
+            case .quiz:
+                #expect(!level.questions.isEmpty)
             case .patternBuild:
                 #expect(!level.patternSequence.isEmpty)
                 #expect(level.missingPatternIndex != nil)

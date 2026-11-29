@@ -4,6 +4,12 @@ import SwiftUI
 struct CelebrationOverlayView: View {
     let level: LevelDefinition
     let starsEarned: Int
+    /// 该关是否是所在学段的最后一关。
+    let isFinalLevel: Bool
+    /// 后面还有没有可玩的关卡（跨学段不串关）。
+    let hasNextLevel: Bool
+    /// 所在学段的总关数，用于通关文案。
+    let totalLevels: Int
     let onNextLevel: () -> Void
     let onBackToMap: () -> Void
 
@@ -41,7 +47,7 @@ struct CelebrationOverlayView: View {
 
                 GuardianCharacterView(hero: level.guardian, size: 135, isCelebrating: true)
 
-                Text(level.id == 30 ? "🌈 全员集结！30关大通关！" : "太棒啦！过关成功！")
+                Text(isFinalLevel ? "🌈 全员集结！\(totalLevels) 关大通关！" : "太棒啦！过关成功！")
                     .font(.system(size: 28, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(red: 0.22, green: 0.18, blue: 0.36))
 
@@ -75,7 +81,7 @@ struct CelebrationOverlayView: View {
                     }
                     .buttonStyle(GlossyToyButtonStyle())
 
-                    if level.id < 30 {
+                    if hasNextLevel {
                         Button(action: onNextLevel) {
                             HStack(spacing: 10) {
                                 Text("下一关")

@@ -38,6 +38,14 @@ public enum StageTemplate: String, Codable, Sendable {
     case visualAdd
     case visualSubtract
     case patternBuild
+    /// 4-6 岁方位摆放：把小超人拖到参照物的上/下/左/右。
+    case spatialPlace
+    /// 4-6 岁认识钟表：看表盘选出整点 / 半点。
+    case clockRead
+    /// 4-6 岁认识立体图形：从候选里找出和示例同类的形体。
+    case solidShape
+    /// 6 岁以上使用的文字四选一题组引擎。
+    case quiz
 }
 
 /// Visual tokens rendered inside counting and arithmetic games.
@@ -122,6 +130,36 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
     /// How many extra distractor items are added to the counting tray (cycling through trayExtraKinds).
     public let trayExtraCount: Int
 
+    // MARK: Spatial placement fields (4-6 岁「位置」单元)
+
+    /// 本关要求把角色放到参照物的哪个方位；非方位关为 nil。
+    public let spatialRelation: SpatialRelation?
+    /// 参照物（大树 / 桌子 / 收纳箱 / 书架）。
+    public let spatialAnchor: SpatialAnchor
+
+    // MARK: Clock fields (4-6 岁「认识钟表」单元)
+
+    /// 表盘上显示的时刻（整点 0 分 / 半点 30 分）。
+    public let clockTime: ClockReading
+    /// 三个可选读法，正确读法 = `clockTime` 本身。
+    public let clockOptions: [ClockReading]
+
+    // MARK: Solid shape fields (4-6 岁「认识图形（一）」单元)
+
+    /// 本关要找出来的立体图形。
+    public let solidShapeTarget: SolidShapeKind
+    /// 候选图形（含正确项），顺序即展示顺序。
+    public let solidShapeOptions: [SolidShapeKind]
+
+    // MARK: Curriculum fields (used by 4-6 / 6-12 tracks)
+
+    /// 文字题组：`.quiz` 模板下每关按 `roundCount` 逐题作答。
+    public let questions: [QuizQuestion]
+    /// 该关在所属学段内的序号（1 起），用于「第 x / N 关」。
+    public let ordinalIndex: Int
+    /// 对应的教材单元 id（如 `g1v1u1`），非教材关为 nil。
+    public let curriculumUnitID: String?
+
     /// Highest numeric quantity appearing in this level, used to verify 1 -> 20 progression.
     public var maxNumberInLevel: Int {
         switch template {
@@ -135,6 +173,14 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
             return leftOperand
         case .patternBuild:
             return max(targetCount, patternSequence.count)
+        case .spatialPlace:
+            return 1
+        case .clockRead:
+            return 12
+        case .solidShape:
+            return 1
+        case .quiz:
+            return targetCount
         }
     }
 
@@ -174,6 +220,14 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
             return leftOperand - rightOperand
         case .patternBuild:
             return targetCount
+        case .spatialPlace:
+            return 0
+        case .clockRead:
+            return 0
+        case .solidShape:
+            return 0
+        case .quiz:
+            return 0
         }
     }
 
@@ -196,7 +250,16 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         roundCount: Int = 1,
         showsOptionNumberBadge: Bool = true,
         trayExtraKinds: [VisualItemKind] = [],
-        trayExtraCount: Int = 0
+        trayExtraCount: Int = 0,
+        ordinalIndex: Int = 0,
+        questions: [QuizQuestion] = [],
+        curriculumUnitID: String? = nil,
+        spatialRelation: SpatialRelation? = nil,
+        spatialAnchor: SpatialAnchor = .tree,
+        clockTime: ClockReading = ClockReading(hour: 3, minute: 0),
+        clockOptions: [ClockReading] = [],
+        solidShapeTarget: SolidShapeKind = .cube,
+        solidShapeOptions: [SolidShapeKind] = []
     ) {
         self.id = id
         self.island = island
@@ -217,5 +280,14 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         self.showsOptionNumberBadge = showsOptionNumberBadge
         self.trayExtraKinds = trayExtraKinds
         self.trayExtraCount = max(0, trayExtraCount)
+        self.ordinalIndex = ordinalIndex > 0 ? ordinalIndex : id
+        self.questions = questions
+        self.curriculumUnitID = curriculumUnitID
+        self.spatialRelation = spatialRelation
+        self.spatialAnchor = spatialAnchor
+        self.clockTime = clockTime
+        self.clockOptions = clockOptions
+        self.solidShapeTarget = solidShapeTarget
+        self.solidShapeOptions = solidShapeOptions
     }
 }

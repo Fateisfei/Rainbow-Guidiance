@@ -107,12 +107,19 @@ final class VoiceNarrator: ObservableObject {
         playClips(["voice_pattern_bridge"])
     }
 
-    func speakLockedLevel(_ id: Int) {
-        playClips(["voice_map_locked_pre", numKey(id), "voice_map_locked_post"])
+    /// - Parameter spokenOrdinal: 需要朗读的序号；新增学段的关卡 id 超过 30，必须传学段内序号。
+    func speakLockedLevel(_ id: Int, spokenOrdinal: Int? = nil) {
+        let number = spokenOrdinal ?? id
+        playClips(["voice_map_locked_pre", numKey(number), "voice_map_locked_post"])
     }
 
-    func speakLevelPrompt(levelId: Int) {
-        playClips([String(format: "voice_level_%02d", levelId)])
+    /// 1-3 岁播放预渲染片段；其他学段没有片段时退回系统朗读的文本。
+    func speakLevelPrompt(levelId: Int, text: String? = nil) {
+        if let text, !text.isEmpty, levelId > 30 {
+            speak(text)
+        } else {
+            playClips([String(format: "voice_level_%02d", levelId)])
+        }
     }
 
     func speakCelebration(isFinal: Bool) {

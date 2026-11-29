@@ -7,3 +7,6 @@ xcuserdata/
 *.ipa
 *.dSYM.zip
 *.dSYM
+
+# 本地参考资料（大体积教材 PDF，不纳入版本库）
+/Reference/

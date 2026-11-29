@@ -50,6 +50,9 @@ struct GameStageView: View {
                 CelebrationOverlayView(
                     level: currentLevel,
                     starsEarned: earnedStars,
+                    isFinalLevel: LevelRoadmap.ordinal(of: currentLevel) == progressManager.totalLevels,
+                    hasNextLevel: LevelRoadmap.level(id: currentLevel.id + 1) != nil,
+                    totalLevels: progressManager.totalLevels,
                     onNextLevel: advanceToNextLevel,
                     onBackToMap: onExitToMap
                 )
@@ -57,7 +60,10 @@ struct GameStageView: View {
             }
         }
         .onAppear {
-            narrator.speakLevelPrompt(levelId: currentLevel.id)
+            if currentLevel.template != .quiz {
+                narrator.speakLevelPrompt(levelId: currentLevel.id, text: promptText(for: currentLevel))
+            }
+            // 题组关的题干由 QuizStageView 自己朗读。
         }
     }
 
@@ -102,7 +108,7 @@ struct GameStageView: View {
             .accessibilityLabel("长按返回地图")
 
             HStack(spacing: 8) {
-                Text("第 \(currentLevel.id) / 30 关")
+                Text("第 \(LevelRoadmap.ordinal(of: currentLevel)) / \(progressManager.totalLevels) 关")
                     .font(.system(size: 20, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(red: 0.24, green: 0.22, blue: 0.36))
                 if currentLevel.roundCount > 1 {
@@ -113,7 +119,7 @@ struct GameStageView: View {
                         .padding(.vertical, 3)
                         .background(Capsule().fill(currentLevel.guardian.capeSwiftUIColor))
                 }
-                Text("· \(currentLevel.island.title)")
+                Text("· \(stageContextTitle)")
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(currentLevel.island.swiftUIColor)
             }
@@ -126,7 +132,7 @@ struct GameStageView: View {
             GuardianCharacterView(hero: currentLevel.guardian, size: 104)
 
             Button {
-                narrator.speakLevelPrompt(levelId: currentLevel.id)
+                replayPrompt()
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "speaker.wave.2.fill")
@@ -156,9 +162,31 @@ struct GameStageView: View {
             VisualAddStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
         case .visualSubtract:
             VisualSubtractStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
+        case .solidShape:
+            SolidShapeStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
+        case .clockRead:
+            ClockReadStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
+        case .spatialPlace:
+            SpatialPlaceStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
         case .patternBuild:
             PatternBuildStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
+        case .quiz:
+            QuizStageView(
+                level: currentLevel,
+                narrator: narrator,
+                roundIndex: roundIndex,
+                onMistake: recordMistake,
+                onComplete: { handleLevelWin(round: roundIndex) }
+            )
         }
+    }
+
+    /// 地图标题：教材关显示单元名，幼儿关显示岛屿名。
+    private var stageContextTitle: String {
+        if let id = currentLevel.curriculumUnitID, let unit = CurriculumCatalog.unit(id: id) {
+            return unit.title
+        }
+        return currentLevel.island.title
     }
 
     private func recordMistake() {
@@ -173,8 +201,11 @@ struct GameStageView: View {
         let nextRound = roundIndex + 1
         if nextRound < currentLevel.roundCount {
             roundIndex = nextRound
+            // 题组关与钟表/立体图形关的「题目」在进关时已经定下，后续轮次沿用同一份，
+            // 不能再从题池重抽，否则会答到一半换题；其余关口每轮都重新生成同难度新题。
+            let seed: LevelDefinition = currentLevel.template == .quiz ? currentLevel : baseLevel
             currentLevel = LevelCatalog.variant(
-                of: baseLevel,
+                of: seed,
                 round: nextRound,
                 previousAnswer: currentLevel.expectedNumericAnswer
             )
@@ -187,14 +218,16 @@ struct GameStageView: View {
         earnedStars = starsEarned
         progressManager.completeLevel(currentLevel.id, starsEarned: starsEarned)
         narrator.playCelebrationFanfare()
-        narrator.speakCelebration(isFinal: currentLevel.id == 30)
+        narrator.speakCelebration(
+            isFinal: LevelRoadmap.ordinal(of: currentLevel) == progressManager.totalLevels
+        )
         withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
             isCompleted = true
         }
     }
 
     private func advanceToNextLevel() {
-        guard let next = LevelCatalog.level(id: currentLevel.id + 1) else {
+        guard let next = LevelRoadmap.level(id: currentLevel.id + 1) else {
             onExitToMap()
             return
         }
@@ -206,7 +239,28 @@ struct GameStageView: View {
         mistakes = 0
         earnedStars = 3
         stageSessionId = UUID()
-        narrator.speakLevelPrompt(levelId: next.id)
+        if next.template != .quiz {
+            narrator.speakLevelPrompt(levelId: next.id, text: promptText(for: next))
+        }
+    }
+
+    /// 1-3 岁用预渲染语音片段；新增学段没有片段，退回系统朗读的文本。
+    private func promptText(for level: LevelDefinition) -> String? {
+        if level.id <= 30 { return nil }
+        // 方位关的参照物每次进关会换，提示语必须跟着画面生成，不能念关卡里写死的那句。
+        if level.template == .spatialPlace, let relation = level.spatialRelation {
+            return "把小超人放到\(level.spatialAnchor.name)的\(relation.title)！"
+        }
+        return level.voicePrompt
+    }
+
+    private func replayPrompt() {
+        if currentLevel.template == .quiz,
+           currentLevel.questions.indices.contains(roundIndex) {
+            narrator.speak(currentLevel.questions[roundIndex].stem)
+        } else {
+            narrator.speakLevelPrompt(levelId: currentLevel.id, text: promptText(for: currentLevel))
+        }
     }
 }
 
@@ -238,7 +292,7 @@ private struct StageContentScaler<Content: View>: View {
             available.width * 0.97 / naturalSize.width,
             available.height * 0.97 / naturalSize.height
         )
-        return min(1.6, max(0.72, fit))
+        return min(1.6, max(0.62, fit))
     }
 }
 

@@ -442,7 +442,34 @@ public enum LevelCatalog {
             let extra = candidates.randomElement().map { [$0] } ?? []
             return copy(level, distractorShapes: Array((level.distractorShapes + extra).suffix(2)))
 
+        case .spatialPlace:
+            // 方向不变（语音已念过），只换参照物，避免背题。
+            let anchors = SpatialAnchor.allCases.filter { $0 != level.spatialAnchor }
+            let nextAnchor = anchors.randomElement() ?? level.spatialAnchor
+            return copy(level, spatialAnchor: nextAnchor)
+
+        case .quiz:
+            // 每次进关从单元题池里抽一组新题；关内第 1/2/3 题按 roundIndex 顺序作答。
+            // 只有在 round 0（真正进关）才重新抽题，避免答到一半题目被换掉。
+            guard round == 0 else { return level }
+            let pool = level.curriculumUnitID.flatMap { CurriculumCatalog.questions(unitID: $0) } ?? []
+            let picked = pool.isEmpty
+                ? level.questions
+                : Array(pool.shuffled().prefix(max(1, level.roundCount)))
+            return copy(level, questions: picked.map { $0.shuffled() })
+
+        case .clockRead:
+            // 时刻不变（语音会念题干），三个读法的位置每次进关重新打乱。
+            return copy(level, clockOptions: level.clockOptions.shuffled())
+
+        case .solidShape:
+            // 目标图形不变（这是本关要教的），候选里的干扰图形每次换一批并打乱位置。
+            let pool = SolidShapeKind.allCases.filter { $0 != level.solidShapeTarget }
+            let distractors = Array(pool.shuffled().prefix(max(1, level.solidShapeOptions.count - 1)))
+            return copy(level, solidShapeOptions: ([level.solidShapeTarget] + distractors).shuffled())
+
         case .patternBuild:
+            // 规律序列即教学内容，保持原样。
             return level
         }
     }
@@ -487,7 +514,12 @@ public enum LevelCatalog {
         answerOptions: [Int]? = nil,
         distractorShapes: [ShapeKind]? = nil,
         trayExtraKinds: [VisualItemKind]? = nil,
-        trayExtraCount: Int? = nil
+        trayExtraCount: Int? = nil,
+        spatialAnchor: SpatialAnchor? = nil,
+        questions: [QuizQuestion]? = nil,
+        clockOptions: [ClockReading]? = nil,
+        solidShapeTarget: SolidShapeKind? = nil,
+        solidShapeOptions: [SolidShapeKind]? = nil
     ) -> LevelDefinition {
         LevelDefinition(
             id: level.id,
@@ -508,7 +540,16 @@ public enum LevelCatalog {
             roundCount: level.roundCount,
             showsOptionNumberBadge: level.showsOptionNumberBadge,
             trayExtraKinds: trayExtraKinds ?? level.trayExtraKinds,
-            trayExtraCount: trayExtraCount ?? level.trayExtraCount
+            trayExtraCount: trayExtraCount ?? level.trayExtraCount,
+            ordinalIndex: level.ordinalIndex,
+            questions: questions ?? level.questions,
+            curriculumUnitID: level.curriculumUnitID,
+            spatialRelation: level.spatialRelation,
+            spatialAnchor: spatialAnchor ?? level.spatialAnchor,
+            clockTime: level.clockTime,
+            clockOptions: clockOptions ?? level.clockOptions,
+            solidShapeTarget: solidShapeTarget ?? level.solidShapeTarget,
+            solidShapeOptions: solidShapeOptions ?? level.solidShapeOptions
         )
     }
 }
