@@ -4,10 +4,23 @@ import SwiftUI
 struct PatternBuildStageView: View {
     let level: LevelDefinition
     @ObservedObject var narrator: VoiceNarrator
+    let onMistake: () -> Void
     let onComplete: () -> Void
 
     @State private var patternSolved = false
     @State private var wrongShape: ShapeKind?
+
+    init(
+        level: LevelDefinition,
+        narrator: VoiceNarrator,
+        onMistake: @escaping () -> Void = {},
+        onComplete: @escaping () -> Void
+    ) {
+        self.level = level
+        self.narrator = narrator
+        self.onMistake = onMistake
+        self.onComplete = onComplete
+    }
 
     var body: some View {
         let missingIndex = level.missingPatternIndex ?? (level.patternSequence.count - 1)
@@ -47,6 +60,7 @@ struct PatternBuildStageView: View {
                                 narrator.speakPatternBridge()
                             } else {
                                 narrator.playSoftNudge()
+                                onMistake()
                                 wrongShape = choice
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                                     wrongShape = nil
@@ -71,7 +85,7 @@ struct PatternBuildStageView: View {
                 }
             }
         } else {
-            TapCountStageView(level: level, narrator: narrator, onComplete: onComplete)
+            TapCountStageView(level: level, narrator: narrator, onMistake: onMistake, onComplete: onComplete)
         }
     }
 }

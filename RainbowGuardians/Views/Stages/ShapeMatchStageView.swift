@@ -4,12 +4,25 @@ import SwiftUI
 struct ShapeMatchStageView: View {
     let level: LevelDefinition
     @ObservedObject var narrator: VoiceNarrator
+    let onMistake: () -> Void
     let onComplete: () -> Void
 
     @State private var matchedShapes: Set<ShapeKind> = []
     @State private var selectedShape: ShapeKind?
     @State private var shakeShape: ShapeKind?
     @State private var trayShapes: [ShapeKind] = []
+
+    init(
+        level: LevelDefinition,
+        narrator: VoiceNarrator,
+        onMistake: @escaping () -> Void = {},
+        onComplete: @escaping () -> Void
+    ) {
+        self.level = level
+        self.narrator = narrator
+        self.onMistake = onMistake
+        self.onComplete = onComplete
+    }
 
     var body: some View {
         VStack(spacing: 22) {
@@ -94,19 +107,13 @@ struct ShapeMatchStageView: View {
             if trayShapes.isEmpty {
                 let all = level.targetShapes + level.distractorShapes
                 trayShapes = all.shuffled()
-                // Auto-select the first unplaced shape when only 1 target exists for ultra-easy toddler entry
-                if level.targetShapes.count == 1 {
-                    selectedShape = level.targetShapes.first
-                }
             }
         }
     }
 
     private func handleTrayShapeTap(_ shape: ShapeKind) {
-        if level.targetShapes.count == 1 && level.targetShapes.contains(shape) {
-            completeMatch(for: shape)
-            return
-        }
+        // Every shape — including a single-target level — must be picked then placed,
+        // so even level 1 asks for a real matching decision.
         selectedShape = shape
         narrator.playCountPop(step: 1)
         narrator.speakShapeName(shape)
@@ -124,6 +131,7 @@ struct ShapeMatchStageView: View {
         } else {
             narrator.playSoftNudge()
             narrator.speakShapeMatch(targetShape)
+            onMistake()
             shakeShape = picked
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 shakeShape = nil

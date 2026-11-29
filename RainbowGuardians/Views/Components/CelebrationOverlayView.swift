@@ -3,6 +3,7 @@ import SwiftUI
 /// Cheerful rainbow confetti & Guardian celebration overlay shown after clearing any level.
 struct CelebrationOverlayView: View {
     let level: LevelDefinition
+    let starsEarned: Int
     let onNextLevel: () -> Void
     let onBackToMap: () -> Void
 
@@ -30,10 +31,10 @@ struct CelebrationOverlayView: View {
             VStack(spacing: 18) {
                 HStack(spacing: 12) {
                     ForEach(0..<3, id: \.self) { idx in
-                        Image(systemName: "star.fill")
+                        Image(systemName: idx < starsEarned ? "star.fill" : "star")
                             .font(.system(size: idx == 1 ? 56 : 44))
-                            .foregroundStyle(.yellow)
-                            .shadow(color: .orange.opacity(0.55), radius: 8, y: 4)
+                            .foregroundStyle(idx < starsEarned ? Color.yellow : Color.gray.opacity(0.45))
+                            .shadow(color: idx < starsEarned ? .orange.opacity(0.55) : .clear, radius: 8, y: 4)
                             .scaleEffect(animateStars ? 1.0 : 0.4)
                     }
                 }
@@ -43,6 +44,21 @@ struct CelebrationOverlayView: View {
                 Text(level.id == 30 ? "🌈 全员集结！30关大通关！" : "太棒啦！过关成功！")
                     .font(.system(size: 28, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(red: 0.22, green: 0.18, blue: 0.36))
+
+                // Gentle, non-punitive feedback: fewer stars simply means "再稳一点"，not failure.
+                if starsEarned == 3 {
+                    Text("一次都没错，星星全拿到啦！")
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.36, green: 0.32, blue: 0.52))
+                } else if starsEarned == 2 {
+                    Text("再稳一点，下次就能拿满三颗星啦！")
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.36, green: 0.32, blue: 0.52))
+                } else {
+                    Text("多错了几次也没关系，再试一次会更棒！")
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.36, green: 0.32, blue: 0.52))
+                }
 
                 HStack(spacing: 24) {
                     Button(action: onBackToMap) {

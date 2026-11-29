@@ -1,15 +1,37 @@
 import SwiftUI
 
 /// Shared 3-card visual quantity selector used by addition and subtraction stages.
+/// When `showsNumberBadge` is false the cards hide their numeral, so the child has to
+/// count the pictures instead of reading a number.
 struct OptionTrayCardsView: View {
     let options: [Int]
     let correctAnswer: Int
     let itemKind: VisualItemKind
+    let showsNumberBadge: Bool
     @ObservedObject var narrator: VoiceNarrator
+    let onMistake: () -> Void
     let onCorrect: () -> Void
 
     @State private var wrongOption: Int?
     @State private var solved = false
+
+    init(
+        options: [Int],
+        correctAnswer: Int,
+        itemKind: VisualItemKind,
+        showsNumberBadge: Bool = true,
+        narrator: VoiceNarrator,
+        onMistake: @escaping () -> Void = {},
+        onCorrect: @escaping () -> Void
+    ) {
+        self.options = options
+        self.correctAnswer = correctAnswer
+        self.itemKind = itemKind
+        self.showsNumberBadge = showsNumberBadge
+        self.narrator = narrator
+        self.onMistake = onMistake
+        self.onCorrect = onCorrect
+    }
 
     var body: some View {
         HStack(spacing: 22) {
@@ -28,6 +50,7 @@ struct OptionTrayCardsView: View {
                     } else {
                         narrator.playSoftNudge()
                         narrator.speakOptionHint(option: option, answer: correctAnswer)
+                        onMistake()
                         wrongOption = option
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                             wrongOption = nil
@@ -38,7 +61,7 @@ struct OptionTrayCardsView: View {
                         count: option,
                         itemKind: itemKind,
                         itemSize: option > 10 ? 18 : 24,
-                        showNumberBadge: true
+                        showNumberBadge: showsNumberBadge
                     )
                     .padding(12)
                     .frame(maxWidth: .infinity, minHeight: 120)

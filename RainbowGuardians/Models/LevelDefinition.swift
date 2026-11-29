@@ -112,6 +112,16 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
     public let rightOperand: Int
     public let answerOptions: [Int]
 
+    // Difficulty fields
+    /// How many independent questions a single level asks before it is cleared (1 = classic single round).
+    public let roundCount: Int
+    /// When false, the answer cards hide their numeral so the child must actually count the items.
+    public let showsOptionNumberBadge: Bool
+    /// Extra non-target items sprinkled into the counting tray, so the child must pick out the right kind.
+    public let trayExtraKinds: [VisualItemKind]
+    /// How many extra distractor items are added to the counting tray (cycling through trayExtraKinds).
+    public let trayExtraCount: Int
+
     /// Highest numeric quantity appearing in this level, used to verify 1 -> 20 progression.
     public var maxNumberInLevel: Int {
         switch template {
@@ -126,6 +136,29 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         case .patternBuild:
             return max(targetCount, patternSequence.count)
         }
+    }
+
+    /// Total number of items actually rendered in a counting tray (targets + distractors).
+    public var trayItemCount: Int {
+        targetCount + max(0, trayExtraCount)
+    }
+
+    /// Builds the shuffled mixed tray for a counting level: `targetCount` of `itemKind`
+    /// plus `trayExtraCount` distractors drawn from `trayExtraKinds` (falling back to a
+    /// neutral kind when none are configured so the tray is never empty).
+    public func countingTrayKinds() -> [VisualItemKind] {
+        var kinds = Array(repeating: itemKind, count: max(0, targetCount))
+        if trayExtraCount > 0 {
+            let pool = trayExtraKinds.isEmpty ? [defaultDistractorKind] : trayExtraKinds
+            for offset in 0..<trayExtraCount {
+                kinds.append(pool[offset % pool.count])
+            }
+        }
+        return kinds
+    }
+
+    private var defaultDistractorKind: VisualItemKind {
+        itemKind == .apple ? .star : .apple
     }
 
     /// Expected numeric answer for counting / addition / subtraction stages.
@@ -159,7 +192,11 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         targetCount: Int = 1,
         leftOperand: Int = 0,
         rightOperand: Int = 0,
-        answerOptions: [Int] = []
+        answerOptions: [Int] = [],
+        roundCount: Int = 1,
+        showsOptionNumberBadge: Bool = true,
+        trayExtraKinds: [VisualItemKind] = [],
+        trayExtraCount: Int = 0
     ) {
         self.id = id
         self.island = island
@@ -176,5 +213,9 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         self.leftOperand = leftOperand
         self.rightOperand = rightOperand
         self.answerOptions = answerOptions
+        self.roundCount = max(1, roundCount)
+        self.showsOptionNumberBadge = showsOptionNumberBadge
+        self.trayExtraKinds = trayExtraKinds
+        self.trayExtraCount = max(0, trayExtraCount)
     }
 }

@@ -8,10 +8,14 @@ struct GameStageView: View {
     let onExitToMap: () -> Void
 
     @State private var currentLevel: LevelDefinition
+    @State private var baseLevel: LevelDefinition
     @State private var isCompleted = false
     @State private var exitHoldProgress: CGFloat = 0
     @State private var isHoldingExit = false
     @State private var stageSessionId = UUID()
+    @State private var roundIndex = 0
+    @State private var mistakes = 0
+    @State private var earnedStars = 3
 
     init(
         initialLevel: LevelDefinition,
@@ -23,7 +27,8 @@ struct GameStageView: View {
         self.progressManager = progressManager
         self.narrator = narrator
         self.onExitToMap = onExitToMap
-        _currentLevel = State(initialValue: initialLevel)
+        _currentLevel = State(initialValue: LevelCatalog.variant(of: initialLevel, round: 0))
+        _baseLevel = State(initialValue: initialLevel)
     }
 
     var body: some View {
@@ -44,6 +49,7 @@ struct GameStageView: View {
             if isCompleted {
                 CelebrationOverlayView(
                     level: currentLevel,
+                    starsEarned: earnedStars,
                     onNextLevel: advanceToNextLevel,
                     onBackToMap: onExitToMap
                 )
@@ -99,6 +105,14 @@ struct GameStageView: View {
                 Text("第 \(currentLevel.id) / 30 关")
                     .font(.system(size: 20, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(red: 0.24, green: 0.22, blue: 0.36))
+                if currentLevel.roundCount > 1 {
+                    Text("第 \(roundIndex + 1) 题 / \(currentLevel.roundCount)")
+                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(currentLevel.guardian.capeSwiftUIColor))
+                }
                 Text("· \(currentLevel.island.title)")
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(currentLevel.island.swiftUIColor)
@@ -135,21 +149,43 @@ struct GameStageView: View {
     private var stageContent: some View {
         switch currentLevel.template {
         case .shapeMatch:
-            ShapeMatchStageView(level: currentLevel, narrator: narrator, onComplete: handleLevelWin)
+            ShapeMatchStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
         case .tapCount:
-            TapCountStageView(level: currentLevel, narrator: narrator, onComplete: handleLevelWin)
+            TapCountStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
         case .visualAdd:
-            VisualAddStageView(level: currentLevel, narrator: narrator, onComplete: handleLevelWin)
+            VisualAddStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
         case .visualSubtract:
-            VisualSubtractStageView(level: currentLevel, narrator: narrator, onComplete: handleLevelWin)
+            VisualSubtractStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
         case .patternBuild:
-            PatternBuildStageView(level: currentLevel, narrator: narrator, onComplete: handleLevelWin)
+            PatternBuildStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
         }
     }
 
-    private func handleLevelWin() {
-        guard !isCompleted else { return }
-        progressManager.completeLevel(currentLevel.id, starsEarned: 3)
+    private func recordMistake() {
+        mistakes += 1
+    }
+
+    /// Every level asks `roundCount` questions. Only the final round unlocks the next level;
+    /// the earlier rounds swap in a fresh question of the same skill band.
+    private func handleLevelWin(round: Int) {
+        guard round == roundIndex, !isCompleted else { return }
+
+        let nextRound = roundIndex + 1
+        if nextRound < currentLevel.roundCount {
+            roundIndex = nextRound
+            currentLevel = LevelCatalog.variant(
+                of: baseLevel,
+                round: nextRound,
+                previousAnswer: currentLevel.expectedNumericAnswer
+            )
+            stageSessionId = UUID()
+            narrator.playMatchChime()
+            return
+        }
+
+        let starsEarned = mistakes == 0 ? 3 : (mistakes <= 2 ? 2 : 1)
+        earnedStars = starsEarned
+        progressManager.completeLevel(currentLevel.id, starsEarned: starsEarned)
         narrator.playCelebrationFanfare()
         narrator.speakCelebration(isFinal: currentLevel.id == 30)
         withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
@@ -163,7 +199,12 @@ struct GameStageView: View {
             return
         }
         isCompleted = false
-        currentLevel = next
+        baseLevel = next
+        // Every visit to a level opens a fresh question of the same difficulty.
+        currentLevel = LevelCatalog.variant(of: next, round: 0)
+        roundIndex = 0
+        mistakes = 0
+        earnedStars = 3
         stageSessionId = UUID()
         narrator.speakLevelPrompt(levelId: next.id)
     }
