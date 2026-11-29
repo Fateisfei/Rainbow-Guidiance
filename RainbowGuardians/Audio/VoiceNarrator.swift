@@ -104,7 +104,9 @@ final class VoiceNarrator: ObservableObject {
     }
 
     func speakPatternBridge() {
-        playClips(["voice_pattern_bridge"])
+        // The bundled bridge clip still says「十七颗」. Speak a line that does not
+        // give the count away; system speech is used when no clip matches.
+        speakResolved("彩虹桥修好啦！再把魔法光珠都点一点，数一数有几颗。")
     }
 
     /// - Parameter spokenOrdinal: 需要朗读的序号；新增学段的关卡 id 超过 30，必须传学段内序号。
@@ -113,12 +115,25 @@ final class VoiceNarrator: ObservableObject {
         playClips(["voice_map_locked_pre", numKey(number), "voice_map_locked_post"])
     }
 
-    /// 1-3 岁播放预渲染片段；其他学段没有片段时退回系统朗读的文本。
+    /// Plays a bundled clip only when its transcript is exactly `text`.
+    /// A rewritten or dynamic line falls back to system speech, so an older
+    /// level clip is not replayed and a missing file does not leave silence.
     func speakLevelPrompt(levelId: Int, text: String? = nil) {
-        if let text, !text.isEmpty, levelId > 30 {
-            speak(text)
+        let line = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !line.isEmpty {
+            speakResolved(line)
+            return
+        }
+        let key = String(format: "voice_level_%02d", levelId)
+        playClips([key])
+    }
+
+    private func speakResolved(_ line: String) {
+        if let key = clipPlayer.clipKey(matching: line) {
+            stopSpeaking()
+            playClips([key])
         } else {
-            playClips([String(format: "voice_level_%02d", levelId)])
+            speak(line)
         }
     }
 

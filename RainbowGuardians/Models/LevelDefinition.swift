@@ -80,35 +80,6 @@ public enum VisualItemKind: String, Codable, Sendable {
         }
     }
 
-    /// 中文说法，语音提示里用来点名要数的东西（"数一数，图上有几颗宝石"）。
-    public var spokenName: String {
-        switch self {
-        case .gem: return "宝石"
-        case .apple: return "苹果"
-        case .star: return "星星"
-        case .duck: return "小鸭子"
-        case .strawberry: return "草莓"
-        case .candy: return "糖果"
-        case .butterfly: return "蝴蝶"
-        case .leaf: return "小叶子"
-        case .balloon: return "气球"
-        case .cookie: return "饼干"
-        case .bubble: return "泡泡"
-        case .block: return "积木"
-        }
-    }
-
-    /// 搭配 `spokenName` 的量词（几颗宝石 / 几个苹果 / 几只蝴蝶）。
-    public var unitWord: String {
-        switch self {
-        case .gem, .star, .strawberry, .candy: return "颗"
-        case .duck, .butterfly: return "只"
-        case .leaf: return "片"
-        case .cookie, .block: return "块"
-        case .apple, .balloon, .bubble: return "个"
-        }
-    }
-
     public var tintColor: RGBColor {
         switch self {
         case .gem: return RGBColor(red: 0.34, green: 0.76, blue: 0.99)
@@ -210,32 +181,6 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
             return 1
         case .quiz:
             return targetCount
-        }
-    }
-
-    /// 朗读给孩子的提示语：必须由**当前题面**（进关时被 `variant()` 换过的数字 / 时刻 / 参照物）
-    /// 生成，不能念题库里写死的那句，否则屏幕上是 3+2，语音还在念 1+1。
-    ///
-    /// 数数关刻意不报数量（旧版题干里出现过"十颗宝石都在这里吗"，等于把答案说出来）；
-    /// 钟表关也不念时针刻度，只让孩子自己读表。
-    public var spokenPrompt: String {
-        switch template {
-        case .tapCount:
-            return "数一数，图上有几\(itemKind.unitWord)\(itemKind.spokenName)？"
-        case .visualAdd:
-            return "\(leftOperand)\(itemKind.unitWord)\(itemKind.spokenName)，再加\(rightOperand)\(itemKind.unitWord)，一共几\(itemKind.unitWord)？"
-        case .visualSubtract:
-            return "\(leftOperand)\(itemKind.unitWord)\(itemKind.spokenName)，拿走\(rightOperand)\(itemKind.unitWord)，还剩几\(itemKind.unitWord)？"
-        case .clockRead:
-            return clockTime.minute == 0
-                ? "看看钟表，现在是几点？"
-                : "分针已经走过半圈，现在是几点半？"
-        case .spatialPlace:
-            guard let relation = spatialRelation else { return voicePrompt }
-            return "把小超人放到\(spatialAnchor.name)的\(relation.title)！"
-        case .shapeMatch, .patternBuild, .solidShape, .quiz:
-            // 图形关的题干就是"哪个是球"，题组关由 QuizStageView 念题干，都原样使用。
-            return voicePrompt
         }
     }
 

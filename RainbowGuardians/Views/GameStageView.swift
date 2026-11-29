@@ -211,6 +211,9 @@ struct GameStageView: View {
             )
             stageSessionId = UUID()
             narrator.playMatchChime()
+            if currentLevel.template != .quiz {
+                narrator.speakLevelPrompt(levelId: currentLevel.id, text: promptText(for: currentLevel))
+            }
             return
         }
 
@@ -239,18 +242,18 @@ struct GameStageView: View {
         mistakes = 0
         earnedStars = 3
         stageSessionId = UUID()
-        if next.template != .quiz {
-            narrator.speakLevelPrompt(levelId: next.id, text: promptText(for: next))
+        if currentLevel.template != .quiz {
+            narrator.speakLevelPrompt(levelId: currentLevel.id, text: promptText(for: currentLevel))
         }
     }
 
-    /// 1-3 岁用预渲染语音片段；新增学段没有片段，退回系统朗读的文本。
-    /// 4-6 岁的题面会被 `variant()` 换过，文本一律取 `level.spokenPrompt`
-    /// （由当前数字 / 时刻 / 参照物现算），不能再念题库里写死的那句。
-    private func promptText(for level: LevelDefinition) -> String? {
-        if level.id <= 30 { return nil }
-        return level.spokenPrompt
+    /// 当前这句提示：一律由 `SpokenPrompt.prompt(for:)` 按屏幕上的数字 / 时刻 / 参照物现算。
+    /// 朗读器只在语音包里有逐字相同的片段时才播片段，否则用系统语音，
+    /// 避免题面换了以后仍播出旧片段。
+    private func promptText(for level: LevelDefinition) -> String {
+        SpokenPrompt.prompt(for: level)
     }
+
 
     private func replayPrompt() {
         if currentLevel.template == .quiz,

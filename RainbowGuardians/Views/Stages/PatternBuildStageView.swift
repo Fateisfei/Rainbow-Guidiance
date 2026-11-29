@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Two-part rainbow bridge challenge: complete the geometric pattern, then light up the 17 magic gems.
+/// Two-part rainbow bridge: complete the pattern, then count the magic gems without being told how many.
 struct PatternBuildStageView: View {
     let level: LevelDefinition
     @ObservedObject var narrator: VoiceNarrator
