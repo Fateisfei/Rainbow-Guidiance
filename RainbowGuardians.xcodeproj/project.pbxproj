@@ -39,6 +39,7 @@
 		9C7DE19510FBD858EF1F23F5 /* ShapeBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4FD6D1606BA85E9C00DB063 /* ShapeBadgeView.swift */; };
 		B28CF0099E92021AA2985C64 /* PatternBuildStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25C566791E543E4FDAD9B40 /* PatternBuildStageView.swift */; };
 		B5DEC8A705B8A6C24624015B /* TenFrameTrayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 546616AAB28A1994E4B04E8D /* TenFrameTrayView.swift */; };
+		34AA030887804932E97BF4C1 /* QuizIllustrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CF47A3952E679B00B3BEC02 /* QuizIllustrationView.swift */; };
 		B6748ACB8BDCEF5D88445F48 /* GameStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29162486D5C159BD2BCFD71B /* GameStageView.swift */; };
 		C24A153B394005A230DFBE58 /* TapCountStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04726B983445244E93DF0B8 /* TapCountStageView.swift */; };
 		C756EB4D4A4C5593A5CAD37E /* LevelDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D722DC5A939A11863556D9 /* LevelDefinition.swift */; };
@@ -71,6 +72,7 @@
 		517EE2C0DFBF416520D1F63D /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProgressStore.swift; path = RainbowGuardians/Models/ProgressStore.swift; sourceTree = "<group>"; };
 		52AE3FE767A2431C0CB42CD5 /* AgeSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgeSelectionView.swift; path = RainbowGuardians/Views/AgeSelectionView.swift; sourceTree = "<group>"; };
 		546616AAB28A1994E4B04E8D /* TenFrameTrayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TenFrameTrayView.swift; path = RainbowGuardians/Views/Components/TenFrameTrayView.swift; sourceTree = "<group>"; };
+		8CF47A3952E679B00B3BEC02 /* QuizIllustrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QuizIllustrationView.swift; path = RainbowGuardians/Views/Components/QuizIllustrationView.swift; sourceTree = "<group>"; };
 		61787732AA08E32F09306C5B /* OptionTrayCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OptionTrayCardsView.swift; path = RainbowGuardians/Views/Components/OptionTrayCardsView.swift; sourceTree = "<group>"; };
 		620447BCD8BE8D931A0D5AD2 /* VisualSubtractStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VisualSubtractStageView.swift; path = RainbowGuardians/Views/Stages/VisualSubtractStageView.swift; sourceTree = "<group>"; };
 		681A23C55F6A3C206147F490 /* RainbowGuardiansApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RainbowGuardiansApp.swift; path = RainbowGuardians/App/RainbowGuardiansApp.swift; sourceTree = "<group>"; };
@@ -124,6 +126,7 @@
 				61787732AA08E32F09306C5B /* OptionTrayCardsView.swift */,
 				E4FD6D1606BA85E9C00DB063 /* ShapeBadgeView.swift */,
 				546616AAB28A1994E4B04E8D /* TenFrameTrayView.swift */,
+				8CF47A3952E679B00B3BEC02 /* QuizIllustrationView.swift */,
 				E25C566791E543E4FDAD9B40 /* PatternBuildStageView.swift */,
 				3F935BE0E81D288EB383090D /* ShapeMatchStageView.swift */,
 				C04726B983445244E93DF0B8 /* TapCountStageView.swift */,
@@ -257,6 +260,7 @@
 				849E731267EA7EF013EC6804 /* OptionTrayCardsView.swift in Sources */,
 				9C7DE19510FBD858EF1F23F5 /* ShapeBadgeView.swift in Sources */,
 				B5DEC8A705B8A6C24624015B /* TenFrameTrayView.swift in Sources */,
+				34AA030887804932E97BF4C1 /* QuizIllustrationView.swift in Sources */,
 				B28CF0099E92021AA2985C64 /* PatternBuildStageView.swift in Sources */,
 				69359BB8ABFF0C1CBE44A438 /* ShapeMatchStageView.swift in Sources */,
 				C24A153B394005A230DFBE58 /* TapCountStageView.swift in Sources */,

@@ -764,14 +764,14 @@ public enum CurriculumData {
         ),
     ]
 
-    /// 每个单元的题目（一年级上册 6 道，其余 3 道）：题干、选项、答案、可视化描述。
+    /// 每个单元的题目（一年级上册 6 道，其余 3 道）：题干、选项、答案、可视化描述、配图。
     public static let questions: [QuizQuestion] = [
-        QuizQuestion(id: "g1v1u1-q1", unitID: "g1v1u1", stem: "图中有 3 颗星星，一共有几颗？", options: ["2", "3", "4"], answerIndex: 1, visualNote: "屏幕显示 3 颗彩色星星，选项为数字卡", difficulty: 1),
-        QuizQuestion(id: "g1v1u1-q2", unitID: "g1v1u1", stem: "第一排 5 颗糖，第二排 4 颗糖，哪一排多？", options: ["第一排", "第二排", "一样多"], answerIndex: 0, visualNote: "上下两排糖果一一对应排列，多余的糖高亮", difficulty: 1),
-        QuizQuestion(id: "g1v1u1-q3", unitID: "g1v1u1", stem: "数一数，图中有几只小鸭子？", options: ["5", "6", "7"], answerIndex: 1, visualNote: "6 只小鸭子错落排列，点一只消失一只", difficulty: 1),
-        QuizQuestion(id: "g1v1u1-q4", unitID: "g1v1u1", stem: "5 个苹果和 3 个梨，哪种水果多？", options: ["苹果", "梨", "一样多"], answerIndex: 0, visualNote: "两行水果一一对应摆放，苹果那一行多出 2 个", difficulty: 1),
-        QuizQuestion(id: "g1v1u1-q5", unitID: "g1v1u1", stem: "数一数，图中有几朵小花？", options: ["7", "8", "9"], answerIndex: 1, visualNote: "8 朵小花散落在草地上，点一朵变暗一朵", difficulty: 1),
-        QuizQuestion(id: "g1v1u1-q6", unitID: "g1v1u1", stem: "小熊排第 3，小兔排第 5，谁排得更靠前？", options: ["小熊", "小兔", "一样靠前"], answerIndex: 0, visualNote: "五个小动物从左到右排队，标出第 3 和第 5", difficulty: 1),
+        QuizQuestion(id: "g1v1u1-q1", unitID: "g1v1u1", stem: "图中有 3 颗星星，一共有几颗？", options: ["2", "3", "4"], answerIndex: 1, visualNote: "屏幕显示 3 颗彩色星星，选项为数字卡", difficulty: 1, visual: QuizVisual(layout: .stack, rows: [QuizVisual.Row(items: ["⭐️", "⭐️", "⭐️"])])),
+        QuizQuestion(id: "g1v1u1-q2", unitID: "g1v1u1", stem: "第一排 5 颗糖，第二排 4 颗糖，哪一排多？", options: ["第一排", "第二排", "一样多"], answerIndex: 0, visualNote: "上下两排糖果一一对应排列，多余的糖高亮", difficulty: 1, visual: QuizVisual(layout: .stack, rows: [QuizVisual.Row(caption: "第一排", items: ["🍬", "🍬", "🍬", "🍬", "🍬"]), QuizVisual.Row(caption: "第二排", items: ["🍬", "🍬", "🍬", "🍬"])])),
+        QuizQuestion(id: "g1v1u1-q3", unitID: "g1v1u1", stem: "数一数，图中有几只小鸭子？", options: ["5", "6", "7"], answerIndex: 1, visualNote: "6 只小鸭子错落排列，点一只消失一只", difficulty: 1, visual: QuizVisual(layout: .scattered, rows: [QuizVisual.Row(items: ["🐥", "🐥", "🐥", "🐥", "🐥", "🐥"])])),
+        QuizQuestion(id: "g1v1u1-q4", unitID: "g1v1u1", stem: "5 个苹果和 3 个梨，哪种水果多？", options: ["苹果", "梨", "一样多"], answerIndex: 0, visualNote: "两行水果一一对应摆放，苹果那一行多出 2 个", difficulty: 1, visual: QuizVisual(layout: .stack, rows: [QuizVisual.Row(caption: "苹果", items: ["🍎", "🍎", "🍎", "🍎", "🍎"]), QuizVisual.Row(caption: "梨", items: ["🍐", "🍐", "🍐"])])),
+        QuizQuestion(id: "g1v1u1-q5", unitID: "g1v1u1", stem: "数一数，图中有几朵小花？", options: ["7", "8", "9"], answerIndex: 1, visualNote: "8 朵小花散落在草地上，点一朵变暗一朵", difficulty: 1, visual: QuizVisual(layout: .scattered, rows: [QuizVisual.Row(items: ["🌸", "🌸", "🌸", "🌸", "🌸", "🌸", "🌸", "🌸"])])),
+        QuizQuestion(id: "g1v1u1-q6", unitID: "g1v1u1", stem: "小熊排第 3，小兔排第 5，谁排得更靠前？", options: ["小熊", "小兔", "一样靠前"], answerIndex: 0, visualNote: "五个小动物从左到右排队，标出第 3 和第 5", difficulty: 1, visual: QuizVisual(layout: .queue, rows: [QuizVisual.Row(items: ["🐱", "🐶", "🐻", "🐷", "🐰"], numbered: true, highlight: [3, 5])])),
         QuizQuestion(id: "g1v1u2-q1", unitID: "g1v1u2", stem: "小超人站在树的哪个位置？", options: ["上面", "下面", "旁边"], answerIndex: 0, visualNote: "小超人站在树顶，树在画面中央", difficulty: 1),
         QuizQuestion(id: "g1v1u2-q2", unitID: "g1v1u2", stem: "小猫在小狗后面，谁在前面？", options: ["小猫", "小狗", "一样"], answerIndex: 1, visualNote: "小狗在前、小猫在后排成一列", difficulty: 1),
         QuizQuestion(id: "g1v1u2-q3", unitID: "g1v1u2", stem: "从左边数，苹果排第几个？", options: ["1", "2", "3"], answerIndex: 1, visualNote: "三个水果横排，苹果居中", difficulty: 1),

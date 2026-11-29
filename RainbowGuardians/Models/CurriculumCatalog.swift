@@ -71,6 +71,64 @@ public struct CurriculumUnit: Identifiable, Codable, Sendable, Equatable, Hashab
     }
 }
 
+// MARK: - Quiz visual
+
+/// 题组配图：题干说「看图 / 图中有…」的题，用一组图标按固定版式画出来。
+///
+/// 数据存在 `Tools/CurriculumData/q*.json` 每道题的第 8 列，由脚本生成到 `CurriculumData.swift`。
+/// 只用 emoji 图标 + SwiftUI 版式拼图，不依赖外部图片资源，离线也能画。
+public struct QuizVisual: Codable, Sendable, Equatable, Hashable {
+    public enum Layout: String, Codable, Sendable {
+        /// 一行一行对照摆放，每行可以带「第一排 / 苹果」这样的说明。
+        case stack
+        /// 散落摆放，需要真的数一数。
+        case scattered
+        /// 排队，每个图标下面标序号（序号题的关键信息）。
+        case queue
+    }
+
+    public struct Row: Codable, Sendable, Equatable, Hashable {
+        public var caption: String?
+        public var items: [String]
+        public var numbered: Bool
+        /// 需要重点圈出来的位置（从 1 开始）。
+        public var highlight: [Int]
+
+        public init(
+            caption: String? = nil,
+            items: [String],
+            numbered: Bool = false,
+            highlight: [Int] = []
+        ) {
+            self.caption = caption
+            self.items = items
+            self.numbered = numbered
+            self.highlight = highlight
+        }
+    }
+
+    public var layout: Layout
+    public var rows: [Row]
+
+    public init(layout: Layout, rows: [Row]) {
+        self.layout = layout
+        self.rows = rows
+    }
+
+    /// 有没有真的画得出来的内容。
+    public var isEmpty: Bool {
+        rows.isEmpty || rows.allSatisfy { $0.items.isEmpty }
+    }
+
+    /// 版式是否合法（高亮序号必须落在图标范围内）。
+    public var isValid: Bool {
+        guard !isEmpty else { return false }
+        return rows.allSatisfy { row in
+            !row.items.isEmpty && row.highlight.allSatisfy { $0 >= 1 && $0 <= row.items.count }
+        }
+    }
+}
+
 // MARK: - Quiz question
 
 /// 一道具体题目：题干、选项、答案与可视化描述。
@@ -82,6 +140,28 @@ public struct QuizQuestion: Identifiable, Codable, Sendable, Equatable, Hashable
     public let answerIndex: Int
     public let visualNote: String
     public let difficulty: Int
+    /// 题干里说「看图」时的配图；纯口算题没有配图。
+    public let visual: QuizVisual?
+
+    public init(
+        id: String,
+        unitID: String,
+        stem: String,
+        options: [String],
+        answerIndex: Int,
+        visualNote: String,
+        difficulty: Int,
+        visual: QuizVisual? = nil
+    ) {
+        self.id = id
+        self.unitID = unitID
+        self.stem = stem
+        self.options = options
+        self.answerIndex = answerIndex
+        self.visualNote = visualNote
+        self.difficulty = difficulty
+        self.visual = visual
+    }
 
     public var correctOption: String {
         guard options.indices.contains(answerIndex) else { return "" }
@@ -109,7 +189,8 @@ public struct QuizQuestion: Identifiable, Codable, Sendable, Equatable, Hashable
             options: newOptions,
             answerIndex: newIndex,
             visualNote: visualNote,
-            difficulty: difficulty
+            difficulty: difficulty,
+            visual: visual
         )
     }
 }

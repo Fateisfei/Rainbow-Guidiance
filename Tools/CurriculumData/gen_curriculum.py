@@ -51,7 +51,8 @@ for (g, v), us in unit_lookup.items():
         uid = f"g{g}v{v}u{i}"
         subjects.append((g, v, i, u[4], u[5], int(u[6]), uid, len(block)))
         for n, row in enumerate(block, start=1):
-            qrows.append((f"{uid}-q{n}", uid, row[3], row[4], int(row[5]), row[6], int(u[6])))
+            qrows.append((f"{uid}-q{n}", uid, row[3], row[4], int(row[5]), row[6],
+                          int(u[6]), row[7] if len(row) > 7 else None))
 
 assert len(qrows) == len(questions), (len(qrows), len(questions))
 
@@ -72,6 +73,27 @@ TODDLER_TEMPLATE = {
 
 def esc(s):
     return s.replace("\\", "\\\\").replace("\"", "\\\"")
+
+
+def visual_literal(v):
+    """题库第 8 列的配图 JSON -> QuizVisual(..) 字面量。"""
+    if not v:
+        return "nil"
+    parts = []
+    for row in v["rows"]:
+        items = row.get("items")
+        if items is None:
+            items = [row["symbol"]] * int(row["count"])
+        args = []
+        if row.get("caption"):
+            args.append(f"caption: \"{esc(row['caption'])}\"")
+        args.append("items: [%s]" % ", ".join("\"%s\"" % esc(i) for i in items))
+        if row.get("numbered"):
+            args.append("numbered: true")
+        if row.get("highlight"):
+            args.append("highlight: [%s]" % ", ".join(str(h) for h in row["highlight"]))
+        parts.append("QuizVisual.Row(%s)" % ", ".join(args))
+    return "QuizVisual(layout: .%s, rows: [%s])" % (v["layout"], ", ".join(parts))
 
 out = []
 out.append("import Foundation")
@@ -94,11 +116,12 @@ for (g, v, i, title, kp, diff, uid, qcount) in subjects:
     out.append("        ),")
 out.append("    ]")
 out.append("")
-out.append("    /// 每个单元的题目（一年级上册 6 道，其余 3 道）：题干、选项、答案、可视化描述。")
+out.append("    /// 每个单元的题目（一年级上册 6 道，其余 3 道）：题干、选项、答案、可视化描述、配图。")
 out.append("    public static let questions: [QuizQuestion] = [")
-for (qid, uid, stem, opts, ans, vis, diff) in qrows:
+for (qid, uid, stem, opts, ans, vis, diff, visual) in qrows:
     opt_lit = ", ".join(f"\"{esc(o)}\"" for o in opts)
-    out.append(f"        QuizQuestion(id: \"{qid}\", unitID: \"{uid}\", stem: \"{esc(stem)}\", options: [{opt_lit}], answerIndex: {ans}, visualNote: \"{esc(vis)}\", difficulty: {diff}),")
+    tail = f", visual: {visual_literal(visual)}" if visual else ""
+    out.append(f"        QuizQuestion(id: \"{qid}\", unitID: \"{uid}\", stem: \"{esc(stem)}\", options: [{opt_lit}], answerIndex: {ans}, visualNote: \"{esc(vis)}\", difficulty: {diff}{tail}),")
 out.append("    ]")
 out.append("}")
 

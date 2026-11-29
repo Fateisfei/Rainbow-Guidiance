@@ -306,4 +306,62 @@ struct CurriculumCatalogTests {
         #expect(positions.count >= 2)
         #expect(distractorSets.count >= 2)
     }
+
+    @Test("准备课 6 道看图题都配了图，图里的数量和题干一致")
+    func prepLessonQuestionsHaveIllustrations() {
+        let questions = CurriculumCatalog.questions(unitID: "g1v1u1")
+        #expect(questions.count == 6)
+
+        // 题干写了几颗/几只，图里就得画几个；两行对照的题按行的顺序列出每行数量。
+        let expectedCounts: [String: [Int]] = [
+            "g1v1u1-q1": [3],
+            "g1v1u1-q2": [5, 4],
+            "g1v1u1-q3": [6],
+            "g1v1u1-q4": [5, 3],
+            "g1v1u1-q5": [8],
+            "g1v1u1-q6": [5],
+        ]
+        for question in questions {
+            guard let visual = question.visual else {
+                Issue.record("\(question.id) 题干要看图却没有配图")
+                continue
+            }
+            #expect(visual.isValid)
+            #expect(visual.rows.map(\.items.count) == expectedCounts[question.id])
+        }
+
+        // 排队题：第 3 个是小熊、第 5 个是小兔，这两个位置要圈出来。
+        let queue = questions.first { $0.id == "g1v1u1-q6" }?.visual
+        #expect(queue?.layout == .queue)
+        #expect(queue?.rows.first?.items[2] == "🐻")
+        #expect(queue?.rows.first?.items[4] == "🐰")
+        #expect(queue?.rows.first?.highlight == [3, 5])
+    }
+
+    @Test("配图数据合法：行内图标齐全、高亮序号落在范围里")
+    func everyIllustrationIsWellFormed() {
+        let withVisual = CurriculumCatalog.questions.filter { $0.visual != nil }
+        #expect(!withVisual.isEmpty)
+        for question in withVisual {
+            guard let visual = question.visual else { continue }
+            #expect(visual.isValid)
+            #expect(!visual.isEmpty)
+            for row in visual.rows {
+                #expect(!row.items.isEmpty)
+                #expect(row.items.allSatisfy { !$0.isEmpty })
+            }
+        }
+    }
+
+    @Test("选项打乱后配图跟着题走")
+    func shuffledKeepsIllustration() {
+        guard let question = CurriculumCatalog.question(id: "g1v1u1-q2") else {
+            Issue.record("g1v1u1-q2 missing")
+            return
+        }
+        let shuffled = question.shuffled()
+        #expect(shuffled.visual == question.visual)
+        #expect(shuffled.options.sorted() == question.options.sorted())
+        #expect(shuffled.correctOption == question.correctOption)
+    }
 }

@@ -72,9 +72,14 @@ struct QuizStageView: View {
 
             questionCard(question)
 
+            // 题干里说「看图」的题必须有图：有配图就画出来，图注文字只在没配图时兜底。
+            if let visual = question.visual, !visual.isEmpty {
+                QuizIllustrationView(visual: visual, accent: level.guardian.capeSwiftUIColor)
+            }
+
             optionsGrid(question)
 
-            if !question.visualNote.isEmpty {
+            if question.visual == nil, !question.visualNote.isEmpty {
                 Text(question.visualNote)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(Color(red: 0.42, green: 0.40, blue: 0.52))

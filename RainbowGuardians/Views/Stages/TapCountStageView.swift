@@ -222,7 +222,7 @@ struct TapCountStageView: View {
         }
 
         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-            tappedIndices.insert(index)
+            _ = tappedIndices.insert(index)
         }
         let step = targetTappedCount
         narrator.playCountPop(step: step)
