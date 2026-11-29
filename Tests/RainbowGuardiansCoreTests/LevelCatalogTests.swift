@@ -99,6 +99,34 @@ struct LevelCatalogTests {
         #expect(countingLevels.contains { $0.trayExtraCount > 0 })
     }
 
+    @Test("Counting levels answer with three numeral cards, correct one anywhere")
+    func countingLevelsAnswerWithCards() {
+        let countingLevels = LevelCatalog.levels.filter { $0.template == .tapCount }
+        #expect(!countingLevels.isEmpty)
+
+        for level in countingLevels {
+            let variant = LevelCatalog.variant(of: level, round: 0)
+            #expect(variant.answerOptions.count == 3)
+            #expect(Set(variant.answerOptions).count == 3)
+            #expect(variant.answerOptions.contains(variant.targetCount))
+            #expect(variant.answerOptions.allSatisfy { $0 >= 1 && $0 <= 20 })
+        }
+
+        // The correct numeral must be able to sit in any of the three slots.
+        guard let level = countingLevels.first(where: { $0.targetCount >= 5 }) else {
+            Issue.record("no counting level with a mid-range target")
+            return
+        }
+        var seenPositions: Set<Int> = []
+        for _ in 0..<200 {
+            let variant = LevelCatalog.variant(of: level, round: 0)
+            if let index = variant.answerOptions.firstIndex(of: level.targetCount) {
+                seenPositions.insert(index)
+            }
+        }
+        #expect(seenPositions.count == 3)
+    }
+
     @Test("Arithmetic levels ask several rounds and hide their numeral badges")
     func multiRoundArithmetic() {
         for level in LevelCatalog.levels where level.template == .visualAdd || level.template == .visualSubtract {

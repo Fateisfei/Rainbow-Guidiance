@@ -430,11 +430,18 @@ public enum LevelCatalog {
 
         case .tapCount:
             // Count stays the same (the spoken prompt names it); the mixed-in distractors rotate.
+            // The numeral answer cards are only revealed once every target item has been tapped,
+            // so the tray itself can never hand the answer over before the child counts.
             let pool: [VisualItemKind] = [.gem, .apple, .star, .candy, .leaf, .butterfly, .cookie]
                 .filter { $0 != level.itemKind }
             let kinds = Array(pool.shuffled().prefix(Int.random(in: 1...2)))
             let extraCount = max(2, level.trayExtraCount + Int.random(in: -1...1))
-            return copy(level, trayExtraKinds: kinds.isEmpty ? level.trayExtraKinds : kinds, trayExtraCount: extraCount)
+            return copy(
+                level,
+                answerOptions: countingAnswerOptions(around: level.targetCount),
+                trayExtraKinds: kinds.isEmpty ? level.trayExtraKinds : kinds,
+                trayExtraCount: extraCount
+            )
 
         case .shapeMatch:
             // Targets stay (the prompt names them); the near-miss distractor rotates.
@@ -494,6 +501,14 @@ public enum LevelCatalog {
         let candidates = [answer - 3, answer - 2, answer - 1, answer + 1, answer + 2, answer + 3]
             .filter { $0 >= 1 && $0 <= 20 && $0 != answer }
         return copy(level, left: left, right: right, answerOptions: shuffledOptions(answer: answer, distractors: candidates))
+    }
+
+    /// Numeral cards for a counting round: the right count plus two close neighbours, so a
+    /// child who missed one item still lands on a plausible card instead of an absurd one.
+    static func countingAnswerOptions(around count: Int) -> [Int] {
+        let neighbours = [count - 2, count - 1, count + 1, count + 2]
+            .filter { $0 >= 1 && $0 <= 20 }
+        return shuffledOptions(answer: count, distractors: neighbours)
     }
 
     private static func shuffledOptions(answer: Int, distractors: [Int]) -> [Int] {

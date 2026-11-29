@@ -1,7 +1,11 @@
 import SwiftUI
 
 /// Mixed counting stage: the tray holds the target items *plus* look-alike distractors, so
-/// "count to N" now requires picking out the right kind instead of tapping every card once.
+/// "count to N" requires picking out the right kind instead of tapping every card once.
+///
+/// The stage never shows a running total — a counter would hand the answer over. The child
+/// taps each target item (it gets a check mark and the voice counts aloud), and once every
+/// target has been tapped the numeral answer cards appear and the child picks the count.
 /// Wrong-kind taps only nudge the child — progress is never lost.
 struct TapCountStageView: View {
     let level: LevelDefinition
@@ -12,6 +16,8 @@ struct TapCountStageView: View {
     @State private var trayKinds: [VisualItemKind] = []
     @State private var tappedIndices: Set<Int> = []
     @State private var nudgeIndex: Int?
+    @State private var wrongOption: Int?
+    @State private var solved = false
 
     init(
         level: LevelDefinition,
@@ -36,23 +42,22 @@ struct TapCountStageView: View {
         }
     }
 
+    /// Every target item has been tapped, so it is time to say how many there were.
+    private var isCountFinished: Bool {
+        targetTappedCount >= level.targetCount
+    }
+
+    private var answerOptions: [Int] {
+        if level.answerOptions.count == 3 {
+            return level.answerOptions
+        }
+        return LevelCatalog.countingAnswerOptions(around: level.targetCount)
+    }
+
     var body: some View {
         let trays = traySlices()
 
-        VStack(spacing: 18) {
-            // Live big visual counter badge
-            HStack(spacing: 12) {
-                Text(level.itemKind.emojiSymbol)
-                    .font(.system(size: 32))
-                Text("\(targetTappedCount) / \(level.targetCount)")
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(red: 0.22, green: 0.22, blue: 0.38))
-            }
-            .padding(.horizontal, 26)
-            .padding(.vertical, 10)
-            .background(Capsule().fill(Color.white.opacity(0.92)))
-            .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
-
+        VStack(spacing: 16) {
             // Items laid out in tidy 10-item trays (max 3 trays for 21-24 mixed trays)
             HStack(spacing: 18) {
                 ForEach(Array(trays.enumerated()), id: \.offset) { _, slice in
@@ -60,6 +65,67 @@ struct TapCountStageView: View {
                 }
             }
             .padding(.horizontal, 12)
+
+            if isCountFinished {
+                answerCards
+                    .transition(.scale(scale: 0.85).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.35, dampingFraction: 0.75), value: isCountFinished)
+    }
+
+    /// Revealed only after the last target tap: three numeral cards, correct one in any slot.
+    private var answerCards: some View {
+        HStack(spacing: 20) {
+            ForEach(answerOptions, id: \.self) { option in
+                Button {
+                    choose(option)
+                } label: {
+                    Text("\(option)")
+                        .font(.system(size: 54, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(red: 0.22, green: 0.22, blue: 0.38))
+                        .frame(width: 130, height: 96)
+                        .background(
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .fill(Color.white.opacity(0.96))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                        .stroke(
+                                            wrongOption == option ? Color.orange : level.itemKind.swiftUIColor.opacity(0.55),
+                                            lineWidth: wrongOption == option ? 4 : 3
+                                        )
+                                )
+                                .shadow(color: .black.opacity(0.09), radius: 8, y: 4)
+                        )
+                        .offset(x: wrongOption == option ? -8 : 0)
+                }
+                .buttonStyle(GlossyToyButtonStyle())
+                .disabled(solved)
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    private func choose(_ option: Int) {
+        guard !solved else { return }
+
+        guard option == level.targetCount else {
+            narrator.playSoftNudge()
+            narrator.speakOptionHint(option: option, answer: level.targetCount)
+            onMistake()
+            withAnimation(.easeInOut(duration: 0.08).repeatCount(3, autoreverses: true)) {
+                wrongOption = option
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                wrongOption = nil
+            }
+            return
+        }
+
+        solved = true
+        narrator.playMatchChime()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            onComplete()
         }
     }
 
@@ -79,7 +145,7 @@ struct TapCountStageView: View {
     private func interactiveTray(slice: Range<Int>) -> some View {
         let itemCount = slice.count
         let cols = min(5, max(1, itemCount))
-        let itemSize: CGFloat = level.trayItemCount > 20 ? 40 : (level.trayItemCount > 10 ? 46 : 60)
+        let itemSize: CGFloat = level.trayItemCount > 20 ? 38 : (level.trayItemCount > 10 ? 44 : 58)
         let gridColumns = Array(repeating: GridItem(.fixed(itemSize + 14), spacing: 8), count: cols)
 
         return LazyVGrid(columns: gridColumns, spacing: 10) {
@@ -125,10 +191,10 @@ struct TapCountStageView: View {
                     .offset(x: isNudged ? -7 : 0)
                 }
                 .buttonStyle(GlossyToyButtonStyle())
-                .disabled(isTapped)
+                .disabled(isTapped || solved)
             }
         }
-        .padding(14)
+        .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .fill(Color.white.opacity(0.68))
@@ -140,7 +206,7 @@ struct TapCountStageView: View {
     }
 
     private func tapItem(index: Int, kind: VisualItemKind) {
-        guard !tappedIndices.contains(index) else { return }
+        guard !tappedIndices.contains(index), !solved else { return }
 
         // Wrong kind: gentle nudge, no progress lost, item stays available.
         guard kind == level.itemKind else {
@@ -163,8 +229,9 @@ struct TapCountStageView: View {
         narrator.speakCount(step)
 
         if step == level.targetCount {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                onComplete()
+            // No auto-complete any more: the child still has to pick the count.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                narrator.speak("一共有几个？点一个数字。", interrupt: false)
             }
         }
     }

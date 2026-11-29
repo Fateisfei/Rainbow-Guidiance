@@ -90,6 +90,10 @@ struct CurriculumCatalogTests {
                 #expect(level.answerOptions.contains(level.expectedNumericAnswer))
             case .tapCount:
                 #expect(level.targetCount >= 1 && level.targetCount <= 16)
+                // 数数关不在托盘上放计数器，改成点完后选数字卡。
+                let variant = LevelCatalog.variant(of: level, round: 0)
+                #expect(variant.answerOptions.count == 3)
+                #expect(variant.answerOptions.contains(level.targetCount))
             default:
                 break
             }
