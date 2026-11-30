@@ -22,18 +22,31 @@ struct RainbowGuardiansApp: App {
     @StateObject private var narrator = VoiceNarrator.shared
     @StateObject private var backgroundMusic = BackgroundMusicPlayer.shared
 
-    /// 每个学段独立存档：1-3 岁沿用原有 key，新学段按 id 基数平移。
-    private let progressManagers: [AgeGroup: ProgressManager] = {
-        var managers: [AgeGroup: ProgressManager] = [:]
-        for band in AgeGroup.allCases where band.isUnlocked {
-            managers[band] = ProgressManager(
-                totalLevels: LevelRoadmap.totalLevels(for: band),
-                levelIDBase: LevelRoadmap.levelIDBase(for: band),
-                keyPrefix: band == .oneToThree ? "" : "rg_\(band.rawValue)_"
-            )
+    /// 每个学科、学段独立存档；数学沿用原有 key，语文使用独立前缀。
+    private let progressManagers: [Subject: [AgeGroup: ProgressManager]] = {
+        var result: [Subject: [AgeGroup: ProgressManager]] = [:]
+        for subject in Subject.allCases {
+            var managers: [AgeGroup: ProgressManager] = [:]
+            for band in AgeGroup.allCases where band.isUnlocked {
+                let prefix: String
+                switch subject {
+                case .mathematics:
+                    prefix = band == .oneToThree ? "" : "rg_\(band.rawValue)_"
+                case .chinese:
+                    prefix = "rg_chinese_\(band.rawValue)_"
+                }
+                managers[band] = ProgressManager(
+                    totalLevels: LevelRoadmap.totalLevels(for: band, subject: subject),
+                    levelIDBase: LevelRoadmap.levelIDBase(for: band, subject: subject),
+                    keyPrefix: prefix
+                )
+            }
+            result[subject] = managers
         }
-        return managers
+        return result
     }()
+
+    @State private var selectedSubject: Subject = .mathematics
 
     @State private var selectedBand: AgeGroup = .oneToThree
     @State private var route: AppRoute = .ageSelection
@@ -45,7 +58,7 @@ struct RainbowGuardiansApp: App {
     }
 
     private var activeManager: ProgressManager {
-        progressManagers[selectedBand] ?? ProgressManager()
+        progressManagers[selectedSubject]?[selectedBand] ?? ProgressManager()
     }
 
     var body: some Scene {
@@ -53,7 +66,7 @@ struct RainbowGuardiansApp: App {
             Group {
                 switch route {
                 case .ageSelection:
-                    AgeSelectionView(narrator: narrator) { band in
+                    AgeSelectionView(selectedSubject: $selectedSubject, narrator: narrator) { band in
                         selectedBand = band
                         withAnimation(.easeInOut(duration: 0.3)) {
                             route = .levelMap
@@ -62,6 +75,7 @@ struct RainbowGuardiansApp: App {
 
                 case .levelMap:
                     LevelMapView(
+                        subject: selectedSubject,
                         ageGroup: selectedBand,
                         progressManager: activeManager,
                         narrator: narrator,
@@ -80,6 +94,7 @@ struct RainbowGuardiansApp: App {
 
                 case .playing(let level):
                     GameStageView(
+                        subject: selectedSubject,
                         initialLevel: level,
                         progressManager: activeManager,
                         narrator: narrator,
@@ -106,14 +121,19 @@ struct RainbowGuardiansApp: App {
     }
 
     #if DEBUG
-    /// 仅调试构建生效：`-rgLevel 115` 直接进入某一关，方便用模拟器截图核对单个关卡模板。
+    /// 仅调试构建生效：`-rgLevel 115` 直接进入数学关，`-rgSubject chinese -rgLevel 1001` 进入语文关。
     private func applyDebugLevelJumpIfNeeded() {
         let args = ProcessInfo.processInfo.arguments
+        if let subjectIndex = args.firstIndex(of: "-rgSubject"),
+           args.index(after: subjectIndex) < args.endIndex,
+           args[args.index(after: subjectIndex)].lowercased() == "chinese" {
+            selectedSubject = .chinese
+        }
         guard let flagIndex = args.firstIndex(of: "-rgLevel"),
               args.index(after: flagIndex) < args.endIndex,
               let levelID = Int(args[args.index(after: flagIndex)]),
-              let level = LevelRoadmap.level(id: levelID) else { return }
-        if let band = LevelRoadmap.band(of: levelID) {
+              let level = LevelRoadmap.level(id: levelID, subject: selectedSubject) else { return }
+        if let band = LevelRoadmap.band(of: levelID, subject: selectedSubject) {
             selectedBand = band
         }
         route = .playing(level)

@@ -66,7 +66,7 @@ public struct CurriculumUnit: Identifiable, Codable, Sendable, Equatable, Hashab
     public var hasNativeToddlerStage: Bool {
         switch template {
         case .shapeMatch, .tapCount, .visualAdd, .visualSubtract, .patternBuild, .spatialPlace, .clockRead, .solidShape: return true
-        case .quiz: return false
+        case .quiz, .chinese: return false
         }
     }
 }
@@ -275,7 +275,15 @@ public enum LevelRoadmap {
         "g1v1u5", "g1v1u6", "g1v1u7", "g1v1u8"
     ]
 
-    public static func levelIDBase(for band: AgeGroup) -> Int {
+    public static func levelIDBase(for band: AgeGroup, subject: Subject = .mathematics) -> Int {
+        if subject == .chinese {
+            switch band {
+            case .oneToThree: return 1001
+            case .fourToSix: return 1101
+            case .sixToTwelve: return 1201
+            case .twelvePlus: return 1301
+            }
+        }
         switch band {
         case .oneToThree: return 1
         case .fourToSix: return 101
@@ -284,11 +292,14 @@ public enum LevelRoadmap {
         }
     }
 
-    public static func totalLevels(for band: AgeGroup) -> Int {
-        levels(for: band).count
+    public static func totalLevels(for band: AgeGroup, subject: Subject = .mathematics) -> Int {
+        levels(for: band, subject: subject).count
     }
 
-    public static func levels(for band: AgeGroup) -> [LevelDefinition] {
+    public static func levels(for band: AgeGroup, subject: Subject = .mathematics) -> [LevelDefinition] {
+        if subject == .chinese {
+            return ChineseCourseCatalog.levels(for: band)
+        }
         switch band {
         case .oneToThree:
             return LevelCatalog.levels
@@ -301,14 +312,27 @@ public enum LevelRoadmap {
         }
     }
 
-    /// 全部关卡（跨学段），用于 id 反查。
+    /// 数学全部关卡（跨学段），保留原入口以兼容既有调用。
     public static let allLevels: [LevelDefinition] = LevelCatalog.levels + toddlerLevels + primaryLevels
 
-    public static func level(id: Int) -> LevelDefinition? {
-        allLevels.first { $0.id == id }
+    public static func allLevels(for subject: Subject) -> [LevelDefinition] {
+        subject == .chinese
+            ? AgeGroup.allCases.filter(\.isUnlocked).flatMap { ChineseCourseCatalog.levels(for: $0) }
+            : allLevels
     }
 
-    public static func band(of levelID: Int) -> AgeGroup? {
+    public static func level(id: Int, subject: Subject = .mathematics) -> LevelDefinition? {
+        allLevels(for: subject).first { $0.id == id }
+    }
+
+    public static func band(of levelID: Int, subject: Subject = .mathematics) -> AgeGroup? {
+        if subject == .chinese {
+            return AgeGroup.allCases.first { band in
+                let base = levelIDBase(for: band, subject: .chinese)
+                let count = totalLevels(for: band, subject: .chinese)
+                return count > 0 && (base..<(base + count)).contains(levelID)
+            }
+        }
         switch levelID {
         case 1...30: return .oneToThree
         case 101...131: return .fourToSix
@@ -324,7 +348,10 @@ public enum LevelRoadmap {
         return level.id - levelIDBase(for: band) + 1
     }
 
-    public static func groups(for band: AgeGroup) -> [LevelGroup] {
+    public static func groups(for band: AgeGroup, subject: Subject = .mathematics) -> [LevelGroup] {
+        if subject == .chinese {
+            return ChineseCourseCatalog.groups(for: band)
+        }
         switch band {
         case .oneToThree:
             return IslandTheme.allCases.compactMap { island in
@@ -536,6 +563,7 @@ extension StageTemplate {
         case .clockRead: return RGBColor(red: 0.40, green: 0.72, blue: 0.92)
         case .solidShape: return RGBColor(red: 0.62, green: 0.58, blue: 0.90)
         case .quiz: return RGBColor(red: 0.36, green: 0.62, blue: 0.94)
+        case .chinese: return RGBColor(red: 0.96, green: 0.48, blue: 0.62)
         }
     }
 }

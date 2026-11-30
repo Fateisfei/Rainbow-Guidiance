@@ -46,6 +46,8 @@ public enum StageTemplate: String, Codable, Sendable {
     case solidShape
     /// 6 岁以上使用的文字四选一题组引擎。
     case quiz
+    /// 语文启蒙：拼音听辨、看图识字与描红写字。
+    case chinese
 }
 
 /// Visual tokens rendered inside counting and arithmetic games.
@@ -159,6 +161,8 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
     public let ordinalIndex: Int
     /// 对应的教材单元 id（如 `g1v1u1`），非教材关为 nil。
     public let curriculumUnitID: String?
+    /// 语文启蒙题面；仅 `.chinese` 模板使用。
+    public let chineseLesson: ChineseLesson?
 
     /// Highest numeric quantity appearing in this level, used to verify 1 -> 20 progression.
     public var maxNumberInLevel: Int {
@@ -179,7 +183,7 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
             return 12
         case .solidShape:
             return 1
-        case .quiz:
+        case .quiz, .chinese:
             return targetCount
         }
     }
@@ -226,7 +230,7 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
             return 0
         case .solidShape:
             return 0
-        case .quiz:
+        case .quiz, .chinese:
             return 0
         }
     }
@@ -254,6 +258,7 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         ordinalIndex: Int = 0,
         questions: [QuizQuestion] = [],
         curriculumUnitID: String? = nil,
+        chineseLesson: ChineseLesson? = nil,
         spatialRelation: SpatialRelation? = nil,
         spatialAnchor: SpatialAnchor = .tree,
         clockTime: ClockReading = ClockReading(hour: 3, minute: 0),
@@ -283,6 +288,7 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         self.ordinalIndex = ordinalIndex > 0 ? ordinalIndex : id
         self.questions = questions
         self.curriculumUnitID = curriculumUnitID
+        self.chineseLesson = chineseLesson
         self.spatialRelation = spatialRelation
         self.spatialAnchor = spatialAnchor
         self.clockTime = clockTime

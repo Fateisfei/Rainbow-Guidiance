@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Unified landscape gameplay stage with toddler-safe long-press exit, voice replay, and celebration.
 struct GameStageView: View {
+    let subject: Subject
     let initialLevel: LevelDefinition
     let progressManager: ProgressManager
     @ObservedObject var narrator: VoiceNarrator
@@ -18,11 +19,13 @@ struct GameStageView: View {
     @State private var earnedStars = 3
 
     init(
+        subject: Subject,
         initialLevel: LevelDefinition,
         progressManager: ProgressManager,
         narrator: VoiceNarrator,
         onExitToMap: @escaping () -> Void
     ) {
+        self.subject = subject
         self.initialLevel = initialLevel
         self.progressManager = progressManager
         self.narrator = narrator
@@ -51,7 +54,7 @@ struct GameStageView: View {
                     level: currentLevel,
                     starsEarned: earnedStars,
                     isFinalLevel: LevelRoadmap.ordinal(of: currentLevel) == progressManager.totalLevels,
-                    hasNextLevel: LevelRoadmap.level(id: currentLevel.id + 1) != nil,
+                    hasNextLevel: LevelRoadmap.level(id: currentLevel.id + 1, subject: subject) != nil,
                     totalLevels: progressManager.totalLevels,
                     onNextLevel: advanceToNextLevel,
                     onBackToMap: onExitToMap
@@ -178,11 +181,16 @@ struct GameStageView: View {
                 onMistake: recordMistake,
                 onComplete: { handleLevelWin(round: roundIndex) }
             )
+        case .chinese:
+            ChineseLessonStageView(level: currentLevel, narrator: narrator, onMistake: recordMistake, onComplete: { handleLevelWin(round: roundIndex) })
         }
     }
 
     /// 地图标题：教材关显示单元名，幼儿关显示岛屿名。
     private var stageContextTitle: String {
+        if let lesson = currentLevel.chineseLesson {
+            return "\(lesson.kind.groupTitle) · \(lesson.exampleWord)"
+        }
         if let id = currentLevel.curriculumUnitID, let unit = CurriculumCatalog.unit(id: id) {
             return unit.title
         }
@@ -230,7 +238,7 @@ struct GameStageView: View {
     }
 
     private func advanceToNextLevel() {
-        guard let next = LevelRoadmap.level(id: currentLevel.id + 1) else {
+        guard let next = LevelRoadmap.level(id: currentLevel.id + 1, subject: subject) else {
             onExitToMap()
             return
         }

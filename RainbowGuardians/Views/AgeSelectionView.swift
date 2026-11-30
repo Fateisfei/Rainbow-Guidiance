@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Landscape home screen allowing selection of age group（1-3 / 4-6 / 6-12 已开放）。
 struct AgeSelectionView: View {
+    @Binding var selectedSubject: Subject
     @ObservedObject var narrator: VoiceNarrator
     let onSelectAge: (AgeGroup) -> Void
 
@@ -14,10 +15,11 @@ struct AgeSelectionView: View {
                 RainbowPalette.skyGradient.ignoresSafeArea()
                 rainbowBackdrop(size: geo.size)
 
-                VStack(spacing: geo.size.height * 0.03) {
+                VStack(spacing: geo.size.height * 0.018) {
                     headerBanner(size: geo.size)
+                    subjectSwitcher
 
-                    Spacer(minLength: 4)
+                    Spacer(minLength: 2)
 
                     // 4 chunky side-by-side landscape age cards
                     HStack(spacing: max(14, geo.size.width * 0.022)) {
@@ -56,6 +58,9 @@ struct AgeSelectionView: View {
         }
         .onAppear {
             narrator.speakWelcome()
+        }
+        .onChange(of: selectedSubject) { _, subject in
+            narrator.speak("已切换到\(subject.title)。\(subject.homeSubtitle)。")
         }
     }
 
@@ -105,7 +110,7 @@ struct AgeSelectionView: View {
                             endPoint: .trailing
                         )
                     )
-                Text("选一个年龄城堡开始冒险吧")
+                Text("\(selectedSubject.homeSubtitle) · 选一个年龄城堡")
                     .font(.system(size: min(18, size.height * 0.045), weight: .bold, design: .rounded))
                     .foregroundStyle(Color(red: 0.30, green: 0.32, blue: 0.48))
             }
@@ -128,15 +133,65 @@ struct AgeSelectionView: View {
         .padding(.horizontal, max(24, size.width * 0.04))
     }
 
+    private var subjectSwitcher: some View {
+        HStack(spacing: 10) {
+            ForEach(Subject.allCases) { subject in
+                let isSelected = selectedSubject == subject
+                Button {
+                    selectedSubject = subject
+                    narrator.playMatchChime()
+                } label: {
+                    HStack(spacing: 9) {
+                        Image(systemName: subject.systemImage)
+                            .font(.system(size: 21, weight: .heavy))
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(subject.title)
+                                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                            Text(subject == .mathematics ? "数感与思维" : "拼音与汉字")
+                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .opacity(0.82)
+                        }
+                        if isSelected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 18, weight: .bold))
+                        }
+                    }
+                    .foregroundStyle(isSelected ? .white : Color(red: 0.30, green: 0.30, blue: 0.46))
+                    .frame(width: 220, height: 58)
+                    .background(
+                        Capsule()
+                            .fill(
+                                isSelected
+                                    ? (subject == .chinese ? Color.pink : Color.blue)
+                                    : Color.white.opacity(0.88)
+                            )
+                            .shadow(color: isSelected ? .black.opacity(0.14) : .clear, radius: 7, y: 3)
+                    )
+                    .overlay(
+                        Capsule().stroke(Color.white.opacity(isSelected ? 0.8 : 0.35), lineWidth: 2)
+                    )
+                }
+                .buttonStyle(GlossyToyButtonStyle())
+                .accessibilityLabel("切换到\(subject.title)")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     private func ageCard(for group: AgeGroup, size: CGSize) -> some View {
-        let cardHeight = min(size.height * 0.56, 280.0)
+        let cardHeight = min(size.height * 0.48, 260.0)
         let isUnlocked = group.isUnlocked
         let isShaking = lockedShakeGroup == group
 
         return Button {
             if isUnlocked {
                 narrator.playMatchChime()
-                narrator.speakAgePrompt(unlocked: true)
+                if selectedSubject == .chinese {
+                    narrator.speak(group.selectionVoicePrompt(for: .chinese))
+                } else {
+                    narrator.speakAgePrompt(unlocked: true)
+                }
                 onSelectAge(group)
             } else {
                 narrator.playSoftNudge()
@@ -208,7 +263,7 @@ struct AgeSelectionView: View {
                             Image(systemName: "lock.fill")
                                 .font(.system(size: 13, weight: .bold))
                         }
-                        Text(group.subtitle)
+                        Text(group.subtitle(for: selectedSubject))
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                     }
                     .foregroundStyle(isUnlocked ? .pink : .secondary)

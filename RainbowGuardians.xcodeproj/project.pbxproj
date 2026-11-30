@@ -46,6 +46,11 @@
 		C756EB4D4A4C5593A5CAD37E /* LevelDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D722DC5A939A11863556D9 /* LevelDefinition.swift */; };
 		F049C0A775703D49E32BA480 /* ColorExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6CA524576D796BB26AF0B62 /* ColorExtensions.swift */; };
 		F380120186D276308FD867D0 /* CelebrationOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76235EA6F660BDC656B61A08 /* CelebrationOverlayView.swift */; };
+		AA0000000000000000000101 /* Subject.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* Subject.swift */; };
+		AA0000000000000000000102 /* ChineseLesson.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* ChineseLesson.swift */; };
+		AA0000000000000000000103 /* ChineseCourseCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* ChineseCourseCatalog.swift */; };
+		AA0000000000000000000105 /* ChineseWritingGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005 /* ChineseWritingGuide.swift */; };
+		AA0000000000000000000104 /* ChineseLessonStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000004 /* ChineseLessonStageView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -90,6 +95,11 @@
 		C6CA524576D796BB26AF0B62 /* ColorExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ColorExtensions.swift; path = RainbowGuardians/Views/Components/ColorExtensions.swift; sourceTree = "<group>"; };
 		E25C566791E543E4FDAD9B40 /* PatternBuildStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PatternBuildStageView.swift; path = RainbowGuardians/Views/Stages/PatternBuildStageView.swift; sourceTree = "<group>"; };
 		E4FD6D1606BA85E9C00DB063 /* ShapeBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShapeBadgeView.swift; path = RainbowGuardians/Views/Components/ShapeBadgeView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000001 /* Subject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Subject.swift; path = RainbowGuardians/Models/Subject.swift; sourceTree = "<group>"; };
+		AA0000000000000000000002 /* ChineseLesson.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChineseLesson.swift; path = RainbowGuardians/Models/ChineseLesson.swift; sourceTree = "<group>"; };
+		AA0000000000000000000003 /* ChineseCourseCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChineseCourseCatalog.swift; path = RainbowGuardians/Models/ChineseCourseCatalog.swift; sourceTree = "<group>"; };
+		AA0000000000000000000005 /* ChineseWritingGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChineseWritingGuide.swift; path = RainbowGuardians/Models/ChineseWritingGuide.swift; sourceTree = "<group>"; };
+		AA0000000000000000000004 /* ChineseLessonStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChineseLessonStageView.swift; path = RainbowGuardians/Views/Stages/ChineseLessonStageView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +143,11 @@
 				3F935BE0E81D288EB383090D /* ShapeMatchStageView.swift */,
 				C04726B983445244E93DF0B8 /* TapCountStageView.swift */,
 				F4FA6806157AC10E6E3099A0 /* QuizStageView.swift */,
+				AA0000000000000000000001 /* Subject.swift */,
+				AA0000000000000000000002 /* ChineseLesson.swift */,
+				AA0000000000000000000003 /* ChineseCourseCatalog.swift */,
+				AA0000000000000000000005 /* ChineseWritingGuide.swift */,
+				AA0000000000000000000004 /* ChineseLessonStageView.swift */,
 				F8229CDC35563567F643720C /* SpatialPlaceStageView.swift */,
 				F610A9F2FA1F9EACC7D8C7D8 /* ClockReadStageView.swift */,
 				F6B2BA60E30762F5A9A4501A /* SolidShapeStageView.swift */,
@@ -269,6 +284,11 @@
 				69359BB8ABFF0C1CBE44A438 /* ShapeMatchStageView.swift in Sources */,
 				C24A153B394005A230DFBE58 /* TapCountStageView.swift in Sources */,
 				BA7C40A875E21519E27CF301 /* QuizStageView.swift in Sources */,
+				AA0000000000000000000101 /* Subject.swift in Sources */,
+				AA0000000000000000000102 /* ChineseLesson.swift in Sources */,
+				AA0000000000000000000103 /* ChineseCourseCatalog.swift in Sources */,
+				AA0000000000000000000105 /* ChineseWritingGuide.swift in Sources */,
+				AA0000000000000000000104 /* ChineseLessonStageView.swift in Sources */,
 				BB156FA24967251F4B7A3B71 /* SpatialPlaceStageView.swift in Sources */,
 				B993EFEB1A7530B90A378C64 /* ClockReadStageView.swift in Sources */,
 				B23EFC171FEF4ED052357662 /* SolidShapeStageView.swift in Sources */,

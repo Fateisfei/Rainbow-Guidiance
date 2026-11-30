@@ -475,6 +475,10 @@ public enum LevelCatalog {
             let distractors = Array(pool.shuffled().prefix(max(1, level.solidShapeOptions.count - 1)))
             return copy(level, solidShapeOptions: ([level.solidShapeTarget] + distractors).shuffled())
 
+        case .chinese:
+            // 语文听辨和识字只重排选项；描红关没有选项，保持字形不变。
+            return copy(level, chineseLesson: level.chineseLesson?.shuffled())
+
         case .patternBuild:
             // 规律序列即教学内容，保持原样。
             return level
@@ -544,7 +548,8 @@ public enum LevelCatalog {
         questions: [QuizQuestion]? = nil,
         clockOptions: [ClockReading]? = nil,
         solidShapeTarget: SolidShapeKind? = nil,
-        solidShapeOptions: [SolidShapeKind]? = nil
+        solidShapeOptions: [SolidShapeKind]? = nil,
+        chineseLesson: ChineseLesson? = nil
     ) -> LevelDefinition {
         LevelDefinition(
             id: level.id,
@@ -569,6 +574,7 @@ public enum LevelCatalog {
             ordinalIndex: level.ordinalIndex,
             questions: questions ?? level.questions,
             curriculumUnitID: level.curriculumUnitID,
+            chineseLesson: chineseLesson ?? level.chineseLesson,
             spatialRelation: level.spatialRelation,
             spatialAnchor: spatialAnchor ?? level.spatialAnchor,
             clockTime: level.clockTime,
@@ -626,7 +632,7 @@ public enum SpokenPrompt {
         case .spatialPlace:
             guard let relation = level.spatialRelation else { return level.voicePrompt }
             return "把小超人放到\(level.spatialAnchor.name)的\(relation.title)！"
-        case .shapeMatch, .patternBuild, .solidShape, .quiz:
+        case .shapeMatch, .patternBuild, .solidShape, .quiz, .chinese:
             return level.voicePrompt
         }
     }

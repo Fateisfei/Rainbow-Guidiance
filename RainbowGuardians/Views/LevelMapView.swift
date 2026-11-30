@@ -3,6 +3,7 @@ import SwiftUI
 /// Horizontal landscape rainbow path: 1-3 岁按 5 座岛分组，4-6 岁按单元分组，
 /// 6-12 岁按教材年级册分组，全部由 `LevelRoadmap` 决定。
 struct LevelMapView: View {
+    let subject: Subject
     let ageGroup: AgeGroup
     let progressManager: ProgressManager
     @ObservedObject var narrator: VoiceNarrator
@@ -146,7 +147,7 @@ struct LevelMapView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "chevron.left")
-                    Text("年龄")
+                    Text("首页")
                 }
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
@@ -157,9 +158,9 @@ struct LevelMapView: View {
             .buttonStyle(GlossyToyButtonStyle())
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(ageGroup.rawValue)岁 · 彩虹护卫队 \(progressManager.totalLevels) 关")
+                Text("\(subject.title) · \(ageGroup.rawValue)岁 · \(progressManager.totalLevels) 关")
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
-                Text(ageGroup.trackDescription)
+                Text(ageGroup.trackDescription(for: subject))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
             }
@@ -228,7 +229,7 @@ struct LevelMapView: View {
         return IslandGridMetrics(tileHeight: min(tileHeight, 190), rows: rows)
     }
 
-    private var groups: [LevelGroup] { LevelRoadmap.groups(for: ageGroup) }
+    private var groups: [LevelGroup] { LevelRoadmap.groups(for: ageGroup, subject: subject) }
 
     private func islandSection(_ group: LevelGroup, index: Int, metrics: IslandGridMetrics) -> some View {
         let groupLevels = group.levels
@@ -238,7 +239,7 @@ struct LevelMapView: View {
                     .fill(Color(red: group.accentColor.red, green: group.accentColor.green, blue: group.accentColor.blue))
                     .frame(width: 14, height: 14)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ageGroup == .oneToThree ? "第\(index + 1)岛 · \(group.title)" : group.title)
+                    Text(ageGroup == .oneToThree && subject == .mathematics ? "第\(index + 1)岛 · \(group.title)" : group.title)
                         .font(.system(size: 19, weight: .heavy, design: .rounded))
                         .foregroundStyle(Color(red: 0.22, green: 0.22, blue: 0.36))
                         .lineLimit(1)

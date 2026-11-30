@@ -1,8 +1,10 @@
 # 彩虹护卫队 (Rainbow Guardians)
 
-面向 iPhone 与 iPad 的儿童数学与几何启蒙游戏（**统一锁定横屏**），以“彩虹护卫队”Q版卡通小超人为主题。
+面向 iPhone 与 iPad 的儿童数学、几何与语文启蒙游戏（**统一锁定横屏**），以“彩虹护卫队”Q版卡通小超人为主题。首页默认进入数学，可一键切换语文。
 
 ## 已实现功能
+- **数学 / 语文学科切换**：首页顶部提供两个学科按钮，默认数学；两个学科共用 `1-3`、`4-6`、`6-12` 年龄分级，`12+` 保持锁定。学科与学段分别独立存档，既有数学进度不变。
+- **语文启蒙 54 关**：三个已开放学段各 18 关，均包含拼音听辨、看图识字、描红写字各 6 关。1-3 岁从六个单韵母和常见字起步，4-6 岁进入声母与生活常用字，6-12 岁练习平翘舌辨析和会意字。写字关提供米字格、灰色字形、手指描画轨迹与一键重写。
 - **年龄选择大厅**：四个入口；`1-3`、`4-6`、`6-12` 已开放，`12+` 仍显示锁头并语音提示「暂时未开放」。
 - **1-3 岁 30 关完整课程（从 1 逐步过渡到 20）**：
   - 第 1 岛（1–6 关）：圆形、正方形、三角形、星形、爱心识别与 1–3 点数
@@ -64,7 +66,20 @@
 | 认识钟表（`g1v1u7`） | 125–128 | `ClockReadStageView`：整点 3 / 6 / 9 与半点 3:30，时针短粗、分针细长，三选一读法 |
 
 - 新增模型：`Models/SpatialRelation.swift`、`Models/ClockReading.swift`、`Models/SolidShape.swift`；`LevelDefinition` 相应新增 `spatialRelation` / `spatialAnchor` / `clockTime` / `clockOptions` / `solidShapeTarget` / `solidShapeOptions` 字段（`LevelCatalog.copy()` 已全部透传，换题不会丢字段）。
-- 调试入口（仅 Debug 构建）：`xcrun simctl launch <udid> com.rainbowguardians.kidsapp -rgLevel 115` 可直接进入某一关截图核对。
+- 调试入口（仅 Debug 构建）：`xcrun simctl launch <udid> com.rainbowguardians.kidsapp -rgLevel 115` 可直接进入某一数学关截图核对；追加 `-rgSubject chinese` 并将 id 换成 `1001` 起的语文关卡 id，可进入语文关。
+
+## 语文课程结构
+
+| 学段 | 关卡 id | 关数 | 组织方式 | 交互 |
+| --- | --- | --- | --- | --- |
+| 1-3 岁 | 1001–1018 | 18 | 拼音 / 识字 / 写字各 6 关 | 单韵母听辨、常见字、基础描红 |
+| 4-6 岁 | 1101–1118 | 18 | 拼音 / 识字 / 写字各 6 关 | 声母听辨、生活常用字、基础笔顺 |
+| 6-12 岁 | 1201–1218 | 18 | 拼音 / 识字 / 写字各 6 关 | 平翘舌辨析、会意字、规范书写 |
+
+- 数据模型：`Models/Subject.swift`、`Models/ChineseLesson.swift` 与 `Models/ChineseCourseCatalog.swift`；界面：`Views/Stages/ChineseLessonStageView.swift`。
+- `LevelRoadmap` 的学段与关卡查询均保留数学默认参数，原数学调用不需要修改；语文使用独立 id 区间和 `rg_chinese_<学段>_` 存档前缀。
+- 描红画布内置 18 个汉字的笔顺中心线，当前笔画的起点、终点和至少 90% 路径都覆盖后才进入下一笔，全部笔画完成后才过关；正常抬笔不会扣星，可一键重写。判定模型位于 `Models/ChineseWritingGuide.swift`。
+- 核心测试：`Tests/RainbowGuardiansCoreTests/ChineseCourseCatalogTests.swift` 覆盖课程数量、内容合法性、学科反查、选项随机与存档隔离。
 
 ## 音频资源
 - **背景音乐**：`Resources/bgm_theme.m4a`（片头曲）与 `Resources/bgm_ending.m4a`（片尾曲）两首轮换播放，跟随静音开关；由 `Audio/BackgroundMusicPlayer.swift` 管理。

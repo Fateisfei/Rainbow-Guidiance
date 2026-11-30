@@ -74,6 +74,8 @@ struct LevelCatalogTests {
                 #expect(level.solidShapeOptions.contains(level.solidShapeTarget))
             case .quiz:
                 #expect(!level.questions.isEmpty)
+            case .chinese:
+                #expect(level.chineseLesson?.isValid == true)
             case .patternBuild:
                 #expect(!level.patternSequence.isEmpty)
                 #expect(level.missingPatternIndex != nil)
@@ -233,7 +235,7 @@ struct LevelCatalogTests {
                 if let relation = level.spatialRelation {
                     #expect(spoken.contains(relation.title), "第 \(level.id) 关：\(spoken)")
                 }
-            case .shapeMatch, .patternBuild, .solidShape, .quiz:
+            case .shapeMatch, .patternBuild, .solidShape, .quiz, .chinese:
                 #expect(spoken == level.voicePrompt)
             }
         }
