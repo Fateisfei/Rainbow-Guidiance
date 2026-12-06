@@ -121,8 +121,9 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
 
     public var template: StageTemplate { payload.template }
 
-    // MARK: Compatibility accessors (read from payload)
+    // MARK: Compatibility accessors (derived from payload — not stored fields)
 
+    /// 兼容访问器：非视觉物模板时回落为 `.gem`。新代码请直接绑 `payload` case。
     public var itemKind: VisualItemKind {
         switch payload {
         case .shapeMatch(let p): return p.itemKind
@@ -154,6 +155,12 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         return nil
     }
 
+    /// 由 `payload` **推导**，不再是独立可写字段。
+    /// - `.tapCount` / `.patternBuild` → 各自的 `targetCount`
+    /// - `.shapeMatch` → `max(1, targetShapes.count)`
+    /// - `.visualAdd` → `sum`；`.visualSubtract` → `difference`
+    /// - 其余模板 → `0`
+    /// 需要操作数或形状时请读对应 payload，勿把这里当成可单独改写的关卡配置。
     public var targetCount: Int {
         switch payload {
         case .tapCount(let p): return p.targetCount
@@ -219,11 +226,13 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         return nil
     }
 
+    /// 兼容访问器：非 `.spatialPlace` 时回落 `.tree`。新代码请 `if case .spatialPlace(let p)`。
     public var spatialAnchor: SpatialAnchor {
         if case .spatialPlace(let p) = payload { return p.anchor }
         return .tree
     }
 
+    /// 兼容访问器：非 `.clockRead` 时回落 `3:00`。新代码请绑 payload case。
     public var clockTime: ClockReading {
         if case .clockRead(let p) = payload { return p.time }
         return ClockReading(hour: 3, minute: 0)
@@ -234,6 +243,7 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         return []
     }
 
+    /// 兼容访问器：非 `.solidShape` 时回落 `.cube`。新代码请绑 payload case。
     public var solidShapeTarget: SolidShapeKind {
         if case .solidShape(let p) = payload { return p.target }
         return .cube

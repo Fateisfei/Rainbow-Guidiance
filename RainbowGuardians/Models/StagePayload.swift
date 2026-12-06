@@ -281,17 +281,10 @@ public enum StagePayload: Codable, Sendable, Equatable {
             return .quiz(QuizPayload(questions: questions))
         case .chinese:
             guard let chineseLesson else {
-                // 目录构造阶段应始终传入 lesson；兜底避免崩溃。
-                return .chinese(
-                    ChinesePayload(
-                        lesson: ChineseLesson(
-                            kind: .character,
-                            target: "?",
-                            exampleWord: "?",
-                            exampleEmoji: "❓",
-                            writingTip: ""
-                        )
-                    )
+                // 语文关必须有真实 lesson。假占位（"?"）会生成看似可玩、实则无效的识别页。
+                // 目录请用 `LevelDefinition(payload: .chinese(ChinesePayload(lesson:)))`。
+                preconditionFailure(
+                    "StagePayload.make(template: .chinese) requires chineseLesson; do not invent a placeholder lesson"
                 )
             }
             return .chinese(ChinesePayload(lesson: chineseLesson))
