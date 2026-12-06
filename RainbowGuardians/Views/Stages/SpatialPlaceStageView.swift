@@ -26,6 +26,7 @@ struct SpatialPlaceStageView: View {
     }
 
     var body: some View {
+        // Ideal size stays the design canvas; StageContentScaler shrinks it for iPhone.
         VStack(spacing: 10) {
             instructionChip
             scene
@@ -33,6 +34,7 @@ struct SpatialPlaceStageView: View {
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color(red: 0.40, green: 0.38, blue: 0.52))
         }
+        .frame(maxWidth: Metrics.sceneSize.width)
     }
 
     private var instructionChip: some View {

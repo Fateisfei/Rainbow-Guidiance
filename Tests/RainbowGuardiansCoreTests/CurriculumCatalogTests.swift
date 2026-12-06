@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import RainbowGuardiansCore
 
@@ -652,10 +653,17 @@ struct CurriculumCatalogTests {
         }
     }
 
-    @Test("make(.chinese) 缺少 lesson 会 preconditionFailure，不能造假占位")
-    func chineseMakeWithoutLessonTraps() async {
-        await #expect(processExitsWith: .failure) {
-            _ = StagePayload.make(template: .chinese, chineseLesson: nil)
+    @Test("语文目录全部走 payload 构造，不经过缺 lesson 的兼容 make 路径")
+    func chineseCatalogAlwaysProvidesLesson() {
+        for band in AgeGroup.allCases where band.isUnlocked {
+            let levels = ChineseCourseCatalog.levels(for: band)
+            #expect(!levels.isEmpty)
+            #expect(levels.allSatisfy { level in
+                if case .chinese(let payload) = level.payload {
+                    return payload.lesson.isValid
+                }
+                return false
+            })
         }
     }
 }

@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 extension RGBColor {
     var swiftUIColor: Color {
@@ -59,5 +62,50 @@ struct GlossyToyButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
             .animation(.spring(response: 0.25, dampingFraction: 0.65), value: configuration.isPressed)
+    }
+}
+
+/// Shared breakpoints for landscape iPhone (short height) vs iPad.
+enum LandscapeChrome {
+    /// iPhone landscape heights typically sit around 350–430pt; iPad is much taller.
+    static func isCompactHeight(_ height: CGFloat) -> Bool { height < 430 }
+    static func isVeryCompactHeight(_ height: CGFloat) -> Bool { height < 380 }
+
+    /// Short edge of the device screen (portrait height ≈ landscape height).
+    static var deviceShortSide: CGFloat {
+        #if canImport(UIKit)
+        min(UIScreen.main.bounds.width, UIScreen.main.bounds.height)
+        #else
+        500
+        #endif
+    }
+
+    static var isCompactDevice: Bool { isCompactHeight(deviceShortSide) }
+    static var isVeryCompactDevice: Bool { isVeryCompactHeight(deviceShortSide) }
+
+    /// Scale factor that keeps a designed card/dialog inside the visible short edge.
+    static func fitScale(contentHeight: CGFloat, in availableHeight: CGFloat, floor: CGFloat = 0.72) -> CGFloat {
+        guard contentHeight > 1, availableHeight > 1 else { return 1 }
+        return min(1, max(floor, (availableHeight - 16) / contentHeight))
+    }
+}
+
+/// Centers content and, on short landscape screens, shrinks it so buttons/dialogs are not clipped.
+struct LandscapeFitContainer<Content: View>: View {
+    var designHeight: CGFloat
+    var minScale: CGFloat = 0.72
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        GeometryReader { geo in
+            let scale = LandscapeChrome.fitScale(
+                contentHeight: designHeight,
+                in: geo.size.height,
+                floor: minScale
+            )
+            content()
+                .scaleEffect(scale, anchor: .center)
+                .frame(width: geo.size.width, height: geo.size.height)
+        }
     }
 }
