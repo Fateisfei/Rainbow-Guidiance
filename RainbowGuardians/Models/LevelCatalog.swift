@@ -534,7 +534,8 @@ public enum LevelCatalog {
         return ([answer] + picked).shuffled()
     }
 
-    /// Returns a copy of `level` with only the requested fields replaced.
+    /// Returns a copy of `level` with only the requested payload / prompt fields replaced.
+    /// Fields that do not apply to the current template are ignored (debug-asserted).
     private static func copy(
         _ level: LevelDefinition,
         left: Int? = nil,
@@ -551,37 +552,100 @@ public enum LevelCatalog {
         solidShapeOptions: [SolidShapeKind]? = nil,
         chineseLesson: ChineseLesson? = nil
     ) -> LevelDefinition {
-        LevelDefinition(
-            id: level.id,
-            island: level.island,
-            guardian: level.guardian,
-            template: level.template,
-            itemKind: level.itemKind,
-            voicePrompt: voicePrompt ?? level.voicePrompt,
-            celebrationVoice: level.celebrationVoice,
-            targetShapes: level.targetShapes,
-            distractorShapes: distractorShapes ?? level.distractorShapes,
-            patternSequence: level.patternSequence,
-            missingPatternIndex: level.missingPatternIndex,
-            targetCount: level.targetCount,
-            leftOperand: left ?? level.leftOperand,
-            rightOperand: right ?? level.rightOperand,
-            answerOptions: answerOptions ?? level.answerOptions,
-            roundCount: level.roundCount,
-            showsOptionNumberBadge: level.showsOptionNumberBadge,
-            trayExtraKinds: trayExtraKinds ?? level.trayExtraKinds,
-            trayExtraCount: trayExtraCount ?? level.trayExtraCount,
-            ordinalIndex: level.ordinalIndex,
-            questions: questions ?? level.questions,
-            curriculumUnitID: level.curriculumUnitID,
-            chineseLesson: chineseLesson ?? level.chineseLesson,
-            spatialRelation: level.spatialRelation,
-            spatialAnchor: spatialAnchor ?? level.spatialAnchor,
-            clockTime: level.clockTime,
-            clockOptions: clockOptions ?? level.clockOptions,
-            solidShapeTarget: solidShapeTarget ?? level.solidShapeTarget,
-            solidShapeOptions: solidShapeOptions ?? level.solidShapeOptions
-        )
+        let payload: StagePayload
+        switch level.payload {
+        case .shapeMatch(var p):
+            assert(left == nil && right == nil && answerOptions == nil
+                && trayExtraKinds == nil && trayExtraCount == nil
+                && spatialAnchor == nil && questions == nil
+                && clockOptions == nil && solidShapeTarget == nil
+                && solidShapeOptions == nil && chineseLesson == nil,
+                   "copy(shapeMatch) ignored unrelated fields")
+            if let distractorShapes { p.distractorShapes = distractorShapes }
+            payload = .shapeMatch(p)
+        case .tapCount(var p):
+            assert(left == nil && right == nil && distractorShapes == nil
+                && spatialAnchor == nil && questions == nil
+                && clockOptions == nil && solidShapeTarget == nil
+                && solidShapeOptions == nil && chineseLesson == nil,
+                   "copy(tapCount) ignored unrelated fields")
+            if let answerOptions { p.answerOptions = answerOptions }
+            if let trayExtraKinds { p.trayExtraKinds = trayExtraKinds }
+            if let trayExtraCount { p.trayExtraCount = max(0, trayExtraCount) }
+            payload = .tapCount(p)
+        case .visualAdd(var p):
+            assert(distractorShapes == nil && trayExtraKinds == nil && trayExtraCount == nil
+                && spatialAnchor == nil && questions == nil
+                && clockOptions == nil && solidShapeTarget == nil
+                && solidShapeOptions == nil && chineseLesson == nil,
+                   "copy(visualAdd) ignored unrelated fields")
+            if let left { p.leftOperand = left }
+            if let right { p.rightOperand = right }
+            if let answerOptions { p.answerOptions = answerOptions }
+            payload = .visualAdd(p)
+        case .visualSubtract(var p):
+            assert(distractorShapes == nil && trayExtraKinds == nil && trayExtraCount == nil
+                && spatialAnchor == nil && questions == nil
+                && clockOptions == nil && solidShapeTarget == nil
+                && solidShapeOptions == nil && chineseLesson == nil,
+                   "copy(visualSubtract) ignored unrelated fields")
+            if let left { p.leftOperand = left }
+            if let right { p.rightOperand = right }
+            if let answerOptions { p.answerOptions = answerOptions }
+            payload = .visualSubtract(p)
+        case .patternBuild(var p):
+            assert(left == nil && right == nil && distractorShapes == nil
+                && spatialAnchor == nil && questions == nil
+                && clockOptions == nil && solidShapeTarget == nil
+                && solidShapeOptions == nil && chineseLesson == nil,
+                   "copy(patternBuild) ignored unrelated fields")
+            if let answerOptions { p.answerOptions = answerOptions }
+            if let trayExtraKinds { p.trayExtraKinds = trayExtraKinds }
+            if let trayExtraCount { p.trayExtraCount = max(0, trayExtraCount) }
+            payload = .patternBuild(p)
+        case .spatialPlace(var p):
+            assert(left == nil && right == nil && answerOptions == nil
+                && distractorShapes == nil && trayExtraKinds == nil && trayExtraCount == nil
+                && questions == nil && clockOptions == nil
+                && solidShapeTarget == nil && solidShapeOptions == nil && chineseLesson == nil,
+                   "copy(spatialPlace) ignored unrelated fields")
+            if let spatialAnchor { p.anchor = spatialAnchor }
+            payload = .spatialPlace(p)
+        case .clockRead(var p):
+            assert(left == nil && right == nil && answerOptions == nil
+                && distractorShapes == nil && trayExtraKinds == nil && trayExtraCount == nil
+                && spatialAnchor == nil && questions == nil
+                && solidShapeTarget == nil && solidShapeOptions == nil && chineseLesson == nil,
+                   "copy(clockRead) ignored unrelated fields")
+            if let clockOptions { p.options = clockOptions }
+            payload = .clockRead(p)
+        case .solidShape(var p):
+            assert(left == nil && right == nil && answerOptions == nil
+                && distractorShapes == nil && trayExtraKinds == nil && trayExtraCount == nil
+                && spatialAnchor == nil && questions == nil
+                && clockOptions == nil && chineseLesson == nil,
+                   "copy(solidShape) ignored unrelated fields")
+            if let solidShapeTarget { p.target = solidShapeTarget }
+            if let solidShapeOptions { p.options = solidShapeOptions }
+            payload = .solidShape(p)
+        case .quiz(var p):
+            assert(left == nil && right == nil && answerOptions == nil
+                && distractorShapes == nil && trayExtraKinds == nil && trayExtraCount == nil
+                && spatialAnchor == nil && clockOptions == nil
+                && solidShapeTarget == nil && solidShapeOptions == nil && chineseLesson == nil,
+                   "copy(quiz) ignored unrelated fields")
+            if let questions { p.questions = questions }
+            payload = .quiz(p)
+        case .chinese(var p):
+            assert(left == nil && right == nil && answerOptions == nil
+                && distractorShapes == nil && trayExtraKinds == nil && trayExtraCount == nil
+                && spatialAnchor == nil && questions == nil
+                && clockOptions == nil && solidShapeTarget == nil && solidShapeOptions == nil,
+                   "copy(chinese) ignored unrelated fields")
+            if let chineseLesson { p.lesson = chineseLesson }
+            payload = .chinese(p)
+        }
+        return level.replacing(voicePrompt: voicePrompt, payload: payload)
     }
 }
 

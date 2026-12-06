@@ -414,4 +414,248 @@ struct CurriculumCatalogTests {
         #expect(division?.correctOption == "3 个")
         #expect(division?.visualNote.contains("6 堆") == false)
     }
+
+    @Test("每关 payload.template 与 StageTemplate 一致，且玩法字段只来自对应 payload")
+    func everyLevelCarriesTypedPayload() {
+        for level in LevelRoadmap.allLevels {
+            #expect(level.payload.template == level.template)
+            switch level.payload {
+            case .shapeMatch(let p):
+                #expect(!p.targetShapes.isEmpty)
+            case .tapCount(let p):
+                #expect(p.targetCount >= 1)
+            case .visualAdd(let p):
+                #expect(p.leftOperand >= 1 && p.rightOperand >= 1)
+                #expect(p.answerOptions.contains(p.sum))
+            case .visualSubtract(let p):
+                #expect(p.leftOperand > p.rightOperand)
+                #expect(p.answerOptions.contains(p.difference))
+            case .patternBuild(let p):
+                #expect(!p.patternSequence.isEmpty)
+                #expect(p.missingPatternIndex >= 0 && p.missingPatternIndex < p.patternSequence.count)
+            case .spatialPlace(let p):
+                #expect(SpatialRelation.allCases.contains(p.relation))
+            case .clockRead(let p):
+                #expect(p.options.contains(p.time))
+            case .solidShape(let p):
+                #expect(p.options.contains(p.target))
+            case .quiz(let p):
+                #expect(!p.questions.isEmpty)
+            case .chinese:
+                Issue.record("math roadmap should not carry chinese payload")
+            }
+        }
+
+        for band in AgeGroup.allCases where band.isUnlocked {
+            for level in LevelRoadmap.levels(for: band, subject: .chinese) {
+                #expect(level.payload.template == .chinese)
+                guard case .chinese(let p) = level.payload else {
+                    Issue.record("expected chinese payload for \(level.id)")
+                    continue
+                }
+                #expect(p.lesson.isValid)
+            }
+        }
+    }
+
+    @Test("roadmap 下一关 / 上一关按学段顺序，不依赖 id+1")
+    func roadmapNeighborsFollowTrackOrder() {
+        let toddler = LevelRoadmap.levels(for: .oneToThree)
+        #expect(LevelRoadmap.nextLevel(after: toddler[0])?.id == toddler[1].id)
+        #expect(LevelRoadmap.previousLevel(before: toddler[1])?.id == toddler[0].id)
+        #expect(LevelRoadmap.previousLevel(before: toddler[0]) == nil)
+        #expect(LevelRoadmap.nextLevel(after: toddler[toddler.count - 1]) == nil)
+
+        let junior = LevelRoadmap.levels(for: .fourToSix)
+        #expect(LevelRoadmap.nextLevel(after: junior[0])?.id == junior[1].id)
+        #expect(LevelRoadmap.nextLevel(after: junior[junior.count - 1]) == nil)
+
+        let primary = LevelRoadmap.levels(for: .sixToTwelve)
+        #expect(LevelRoadmap.nextLevel(after: primary[0])?.id == primary[1].id)
+        #expect(LevelRoadmap.nextLevel(after: primary[primary.count - 1]) == nil)
+
+        let chinese = LevelRoadmap.levels(for: .oneToThree, subject: .chinese)
+        #expect(LevelRoadmap.subject(of: chinese[0]) == .chinese)
+        #expect(LevelRoadmap.nextLevel(after: chinese[0], subject: .chinese)?.id == chinese[1].id)
+        #expect(LevelRoadmap.nextLevel(after: chinese[chinese.count - 1], subject: .chinese) == nil)
+        #expect(LevelRoadmap.ordinal(of: chinese[5], subject: .chinese) == 6)
+    }
+
+    @Test("当前连续编号的数学轨道：nextLevel 仍等于 id+1（迁移契约）")
+    func contiguousMathTracksStillMatchIDPlusOne() {
+        for band in [AgeGroup.oneToThree, .fourToSix, .sixToTwelve] {
+            let levels = LevelRoadmap.levels(for: band)
+            #expect(!levels.isEmpty)
+            for index in 0..<(levels.count - 1) {
+                let current = levels[index]
+                let next = LevelRoadmap.nextLevel(after: current)
+                #expect(next?.id == current.id + 1)
+                #expect(next?.id == levels[index + 1].id)
+                #expect(LevelRoadmap.level(id: current.id + 1)?.id == next?.id)
+            }
+        }
+    }
+
+    @Test("flat init 与 payload init 对同一关配置等价")
+    func flatAndPayloadInitsAreEqual() {
+        let shapeFlat = LevelDefinition(
+            id: 9001,
+            island: .shapeMagicCamp,
+            guardian: .redFlame,
+            template: .shapeMatch,
+            voicePrompt: "找出圆形",
+            targetShapes: [.circle],
+            distractorShapes: [.square]
+        )
+        let shapePayload = LevelDefinition(
+            id: 9001,
+            island: .shapeMagicCamp,
+            guardian: .redFlame,
+            payload: .shapeMatch(
+                ShapeMatchPayload(targetShapes: [.circle], distractorShapes: [.square])
+            ),
+            voicePrompt: "找出圆形"
+        )
+        #expect(shapeFlat == shapePayload)
+
+        let addFlat = LevelDefinition(
+            id: 9002,
+            island: .superAddStation,
+            guardian: .redFlame,
+            template: .visualAdd,
+            itemKind: .star,
+            voicePrompt: "合起来有几颗",
+            targetCount: 5,
+            leftOperand: 2,
+            rightOperand: 3,
+            answerOptions: [4, 5, 6],
+            showsOptionNumberBadge: false
+        )
+        let addPayload = LevelDefinition(
+            id: 9002,
+            island: .superAddStation,
+            guardian: .redFlame,
+            payload: .visualAdd(
+                ArithmeticPayload(
+                    itemKind: .star,
+                    leftOperand: 2,
+                    rightOperand: 3,
+                    answerOptions: [4, 5, 6],
+                    showsOptionNumberBadge: false
+                )
+            ),
+            voicePrompt: "合起来有几颗"
+        )
+        #expect(addFlat == addPayload)
+        #expect(addFlat.targetCount == 5)
+        #expect(addPayload.targetCount == addPayload.leftOperand + addPayload.rightOperand)
+
+        let lesson = ChineseLesson(
+            kind: .character,
+            target: "火",
+            options: ["火", "水", "木"],
+            answerIndex: 0,
+            exampleWord: "火车",
+            exampleEmoji: "🚂"
+        )
+        let chineseFlat = LevelDefinition(
+            id: 9003,
+            island: .shapeMagicCamp,
+            guardian: .redFlame,
+            template: .chinese,
+            voicePrompt: lesson.prompt,
+            chineseLesson: lesson
+        )
+        let chinesePayload = LevelDefinition(
+            id: 9003,
+            island: .shapeMagicCamp,
+            guardian: .redFlame,
+            payload: .chinese(ChinesePayload(lesson: lesson)),
+            voicePrompt: lesson.prompt
+        )
+        #expect(chineseFlat == chinesePayload)
+    }
+
+    @Test("LevelDefinition Codable 往返后与原值相等")
+    func levelDefinitionCodableRoundTrip() throws {
+        let samples: [LevelDefinition] = [
+            LevelDefinition(
+                id: 1,
+                island: .shapeMagicCamp,
+                guardian: .redFlame,
+                payload: .shapeMatch(
+                    ShapeMatchPayload(targetShapes: [.circle, .triangle], distractorShapes: [.square])
+                ),
+                voicePrompt: "找出形状"
+            ),
+            LevelDefinition(
+                id: 4,
+                island: .rainbowCountPark,
+                guardian: .redFlame,
+                payload: .tapCount(
+                    TapCountPayload(itemKind: .apple, targetCount: 3, answerOptions: [2, 3, 4])
+                ),
+                voicePrompt: "数一数"
+            ),
+            LevelDefinition(
+                id: 17,
+                island: .superAddStation,
+                guardian: .redFlame,
+                payload: .visualAdd(
+                    ArithmeticPayload(itemKind: .star, leftOperand: 4, rightOperand: 2, answerOptions: [5, 6, 7])
+                ),
+                voicePrompt: "加一加"
+            ),
+            LevelDefinition(
+                id: 113,
+                island: .shapeMagicCamp,
+                guardian: .redFlame,
+                payload: .solidShape(
+                    SolidShapePayload(target: .cube, options: [.cube, .sphere, .cylinder])
+                ),
+                voicePrompt: "找出正方体",
+                curriculumUnitID: "sample-solid"
+            ),
+            LevelDefinition(
+                id: 1001,
+                island: .shapeMagicCamp,
+                guardian: .redFlame,
+                payload: .chinese(
+                    ChinesePayload(
+                        lesson: ChineseLesson(
+                            kind: .pinyin,
+                            target: "a",
+                            spokenTarget: "啊",
+                            options: ["a", "o", "e"],
+                            answerIndex: 0,
+                            exampleWord: "阿姨",
+                            exampleEmoji: "👩"
+                        )
+                    )
+                ),
+                voicePrompt: "听拼音"
+            ),
+        ]
+
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let decoder = JSONDecoder()
+        for level in samples {
+            let data = try encoder.encode(level)
+            let decoded = try decoder.decode(LevelDefinition.self, from: data)
+            #expect(decoded == level)
+            #expect(decoded.payload.template == level.template)
+            // Nested payload key is the Codable contract after the migration.
+            let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            #expect(object["payload"] != nil)
+            #expect(object["template"] == nil)
+        }
+    }
+
+    @Test("make(.chinese) 缺少 lesson 会 preconditionFailure，不能造假占位")
+    func chineseMakeWithoutLessonTraps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = StagePayload.make(template: .chinese, chineseLesson: nil)
+        }
+    }
 }

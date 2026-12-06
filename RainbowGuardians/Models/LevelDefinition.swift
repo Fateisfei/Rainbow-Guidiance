@@ -100,83 +100,183 @@ public enum VisualItemKind: String, Codable, Sendable {
     }
 }
 
-/// Immutable configuration for a single level (1...30).
+/// Immutable configuration for a single level.
+///
+/// 玩法字段只活在 `payload` 里；下列扁平访问器是给既有 Stage / 测试用的兼容面，
+/// 新增引擎时应扩展 `StagePayload`，而不是再往这里堆存储属性。
 public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
     public let id: Int
     public let island: IslandTheme
     public let guardian: GuardianHero
-    public let template: StageTemplate
-    public let itemKind: VisualItemKind
     public let voicePrompt: String
     public let celebrationVoice: String
-
-    // Shape match & pattern fields
-    public let targetShapes: [ShapeKind]
-    public let distractorShapes: [ShapeKind]
-    public let patternSequence: [ShapeKind]
-    public let missingPatternIndex: Int?
-
-    // Counting & arithmetic fields (gradually scaling from 1 to 20)
-    public let targetCount: Int
-    public let leftOperand: Int
-    public let rightOperand: Int
-    public let answerOptions: [Int]
-
-    // Difficulty fields
     /// How many independent questions a single level asks before it is cleared (1 = classic single round).
     public let roundCount: Int
-    /// When false, the answer cards hide their numeral so the child must actually count the items.
-    public let showsOptionNumberBadge: Bool
-    /// Extra non-target items sprinkled into the counting tray, so the child must pick out the right kind.
-    public let trayExtraKinds: [VisualItemKind]
-    /// How many extra distractor items are added to the counting tray (cycling through trayExtraKinds).
-    public let trayExtraCount: Int
-
-    // MARK: Spatial placement fields (4-6 岁「位置」单元)
-
-    /// 本关要求把角色放到参照物的哪个方位；非方位关为 nil。
-    public let spatialRelation: SpatialRelation?
-    /// 参照物（大树 / 桌子 / 收纳箱 / 书架）。
-    public let spatialAnchor: SpatialAnchor
-
-    // MARK: Clock fields (4-6 岁「认识钟表」单元)
-
-    /// 表盘上显示的时刻（整点 0 分 / 半点 30 分）。
-    public let clockTime: ClockReading
-    /// 三个可选读法，正确读法 = `clockTime` 本身。
-    public let clockOptions: [ClockReading]
-
-    // MARK: Solid shape fields (4-6 岁「认识图形（一）」单元)
-
-    /// 本关要找出来的立体图形。
-    public let solidShapeTarget: SolidShapeKind
-    /// 候选图形（含正确项），顺序即展示顺序。
-    public let solidShapeOptions: [SolidShapeKind]
-
-    // MARK: Curriculum fields (used by 4-6 / 6-12 tracks)
-
-    /// 文字题组：`.quiz` 模板下每关按 `roundCount` 逐题作答。
-    public let questions: [QuizQuestion]
     /// 该关在所属学段内的序号（1 起），用于「第 x / N 关」。
     public let ordinalIndex: Int
     /// 对应的教材单元 id（如 `g1v1u1`），非教材关为 nil。
     public let curriculumUnitID: String?
-    /// 语文启蒙题面；仅 `.chinese` 模板使用。
-    public let chineseLesson: ChineseLesson?
+    /// 关卡玩法内容的唯一来源。
+    public let payload: StagePayload
+
+    public var template: StageTemplate { payload.template }
+
+    // MARK: Compatibility accessors (derived from payload — not stored fields)
+
+    /// 兼容访问器：非视觉物模板时回落为 `.gem`。新代码请直接绑 `payload` case。
+    public var itemKind: VisualItemKind {
+        switch payload {
+        case .shapeMatch(let p): return p.itemKind
+        case .tapCount(let p): return p.itemKind
+        case .visualAdd(let p), .visualSubtract(let p): return p.itemKind
+        case .patternBuild(let p): return p.itemKind
+        case .spatialPlace, .clockRead, .solidShape, .quiz, .chinese:
+            return .gem
+        }
+    }
+
+    public var targetShapes: [ShapeKind] {
+        if case .shapeMatch(let p) = payload { return p.targetShapes }
+        return []
+    }
+
+    public var distractorShapes: [ShapeKind] {
+        if case .shapeMatch(let p) = payload { return p.distractorShapes }
+        return []
+    }
+
+    public var patternSequence: [ShapeKind] {
+        if case .patternBuild(let p) = payload { return p.patternSequence }
+        return []
+    }
+
+    public var missingPatternIndex: Int? {
+        if case .patternBuild(let p) = payload { return p.missingPatternIndex }
+        return nil
+    }
+
+    /// 由 `payload` **推导**，不再是独立可写字段。
+    /// - `.tapCount` / `.patternBuild` → 各自的 `targetCount`
+    /// - `.shapeMatch` → `max(1, targetShapes.count)`
+    /// - `.visualAdd` → `sum`；`.visualSubtract` → `difference`
+    /// - 其余模板 → `0`
+    /// 需要操作数或形状时请读对应 payload，勿把这里当成可单独改写的关卡配置。
+    public var targetCount: Int {
+        switch payload {
+        case .tapCount(let p): return p.targetCount
+        case .patternBuild(let p): return p.targetCount
+        case .shapeMatch(let p): return max(1, p.targetShapes.count)
+        case .visualAdd(let p): return p.sum
+        case .visualSubtract(let p): return p.difference
+        case .spatialPlace, .clockRead, .solidShape, .quiz, .chinese:
+            return 0
+        }
+    }
+
+    public var leftOperand: Int {
+        switch payload {
+        case .visualAdd(let p), .visualSubtract(let p): return p.leftOperand
+        default: return 0
+        }
+    }
+
+    public var rightOperand: Int {
+        switch payload {
+        case .visualAdd(let p), .visualSubtract(let p): return p.rightOperand
+        default: return 0
+        }
+    }
+
+    public var answerOptions: [Int] {
+        switch payload {
+        case .tapCount(let p): return p.answerOptions
+        case .visualAdd(let p), .visualSubtract(let p): return p.answerOptions
+        case .patternBuild(let p): return p.answerOptions
+        default: return []
+        }
+    }
+
+    public var showsOptionNumberBadge: Bool {
+        switch payload {
+        case .tapCount(let p): return p.showsOptionNumberBadge
+        case .visualAdd(let p), .visualSubtract(let p): return p.showsOptionNumberBadge
+        case .patternBuild(let p): return p.showsOptionNumberBadge
+        default: return true
+        }
+    }
+
+    public var trayExtraKinds: [VisualItemKind] {
+        switch payload {
+        case .tapCount(let p): return p.trayExtraKinds
+        case .patternBuild(let p): return p.trayExtraKinds
+        default: return []
+        }
+    }
+
+    public var trayExtraCount: Int {
+        switch payload {
+        case .tapCount(let p): return p.trayExtraCount
+        case .patternBuild(let p): return p.trayExtraCount
+        default: return 0
+        }
+    }
+
+    public var spatialRelation: SpatialRelation? {
+        if case .spatialPlace(let p) = payload { return p.relation }
+        return nil
+    }
+
+    /// 兼容访问器：非 `.spatialPlace` 时回落 `.tree`。新代码请 `if case .spatialPlace(let p)`。
+    public var spatialAnchor: SpatialAnchor {
+        if case .spatialPlace(let p) = payload { return p.anchor }
+        return .tree
+    }
+
+    /// 兼容访问器：非 `.clockRead` 时回落 `3:00`。新代码请绑 payload case。
+    public var clockTime: ClockReading {
+        if case .clockRead(let p) = payload { return p.time }
+        return ClockReading(hour: 3, minute: 0)
+    }
+
+    public var clockOptions: [ClockReading] {
+        if case .clockRead(let p) = payload { return p.options }
+        return []
+    }
+
+    /// 兼容访问器：非 `.solidShape` 时回落 `.cube`。新代码请绑 payload case。
+    public var solidShapeTarget: SolidShapeKind {
+        if case .solidShape(let p) = payload { return p.target }
+        return .cube
+    }
+
+    public var solidShapeOptions: [SolidShapeKind] {
+        if case .solidShape(let p) = payload { return p.options }
+        return []
+    }
+
+    public var questions: [QuizQuestion] {
+        if case .quiz(let p) = payload { return p.questions }
+        return []
+    }
+
+    public var chineseLesson: ChineseLesson? {
+        if case .chinese(let p) = payload { return p.lesson }
+        return nil
+    }
 
     /// Highest numeric quantity appearing in this level, used to verify 1 -> 20 progression.
     public var maxNumberInLevel: Int {
-        switch template {
-        case .shapeMatch:
-            return max(targetCount, targetShapes.count)
-        case .tapCount:
-            return targetCount
-        case .visualAdd:
-            return leftOperand + rightOperand
-        case .visualSubtract:
-            return leftOperand
-        case .patternBuild:
-            return max(targetCount, patternSequence.count)
+        switch payload {
+        case .shapeMatch(let p):
+            return max(p.targetShapes.count, 1)
+        case .tapCount(let p):
+            return p.targetCount
+        case .visualAdd(let p):
+            return p.sum
+        case .visualSubtract(let p):
+            return p.leftOperand
+        case .patternBuild(let p):
+            return max(p.targetCount, p.patternSequence.count)
         case .spatialPlace:
             return 1
         case .clockRead:
@@ -184,7 +284,7 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         case .solidShape:
             return 1
         case .quiz, .chinese:
-            return targetCount
+            return 0
         }
     }
 
@@ -194,8 +294,7 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
     }
 
     /// Builds the shuffled mixed tray for a counting level: `targetCount` of `itemKind`
-    /// plus `trayExtraCount` distractors drawn from `trayExtraKinds` (falling back to a
-    /// neutral kind when none are configured so the tray is never empty).
+    /// plus `trayExtraCount` distractors drawn from `trayExtraKinds`.
     public func countingTrayKinds() -> [VisualItemKind] {
         var kinds = Array(repeating: itemKind, count: max(0, targetCount))
         if trayExtraCount > 0 {
@@ -213,28 +312,46 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
 
     /// Expected numeric answer for counting / addition / subtraction stages.
     public var expectedNumericAnswer: Int {
-        switch template {
-        case .shapeMatch:
-            return targetShapes.count
-        case .tapCount:
-            return targetCount
-        case .visualAdd:
-            return leftOperand + rightOperand
-        case .visualSubtract:
-            return leftOperand - rightOperand
-        case .patternBuild:
-            return targetCount
-        case .spatialPlace:
-            return 0
-        case .clockRead:
-            return 0
-        case .solidShape:
-            return 0
-        case .quiz, .chinese:
+        switch payload {
+        case .shapeMatch(let p):
+            return p.targetShapes.count
+        case .tapCount(let p):
+            return p.targetCount
+        case .visualAdd(let p):
+            return p.sum
+        case .visualSubtract(let p):
+            return p.difference
+        case .patternBuild(let p):
+            return p.targetCount
+        case .spatialPlace, .clockRead, .solidShape, .quiz, .chinese:
             return 0
         }
     }
 
+    /// Preferred initializer: pass a typed payload.
+    public init(
+        id: Int,
+        island: IslandTheme,
+        guardian: GuardianHero,
+        payload: StagePayload,
+        voicePrompt: String,
+        celebrationVoice: String = "太棒啦！彩虹能量满满，小公主真厉害！",
+        roundCount: Int = 1,
+        ordinalIndex: Int = 0,
+        curriculumUnitID: String? = nil
+    ) {
+        self.id = id
+        self.island = island
+        self.guardian = guardian
+        self.payload = payload
+        self.voicePrompt = voicePrompt
+        self.celebrationVoice = celebrationVoice
+        self.roundCount = max(1, roundCount)
+        self.ordinalIndex = ordinalIndex > 0 ? ordinalIndex : id
+        self.curriculumUnitID = curriculumUnitID
+    }
+
+    /// Compatibility initializer used by existing catalogs: builds `payload` from flat fields.
     public init(
         id: Int,
         island: IslandTheme,
@@ -266,34 +383,60 @@ public struct LevelDefinition: Identifiable, Codable, Sendable, Equatable {
         solidShapeTarget: SolidShapeKind = .cube,
         solidShapeOptions: [SolidShapeKind] = []
     ) {
-        self.id = id
-        self.island = island
-        self.guardian = guardian
-        self.template = template
-        self.itemKind = itemKind
-        self.voicePrompt = voicePrompt
-        self.celebrationVoice = celebrationVoice
-        self.targetShapes = targetShapes
-        self.distractorShapes = distractorShapes
-        self.patternSequence = patternSequence
-        self.missingPatternIndex = missingPatternIndex
-        self.targetCount = targetCount
-        self.leftOperand = leftOperand
-        self.rightOperand = rightOperand
-        self.answerOptions = answerOptions
-        self.roundCount = max(1, roundCount)
-        self.showsOptionNumberBadge = showsOptionNumberBadge
-        self.trayExtraKinds = trayExtraKinds
-        self.trayExtraCount = max(0, trayExtraCount)
-        self.ordinalIndex = ordinalIndex > 0 ? ordinalIndex : id
-        self.questions = questions
-        self.curriculumUnitID = curriculumUnitID
-        self.chineseLesson = chineseLesson
-        self.spatialRelation = spatialRelation
-        self.spatialAnchor = spatialAnchor
-        self.clockTime = clockTime
-        self.clockOptions = clockOptions
-        self.solidShapeTarget = solidShapeTarget
-        self.solidShapeOptions = solidShapeOptions
+        self.init(
+            id: id,
+            island: island,
+            guardian: guardian,
+            payload: StagePayload.make(
+                template: template,
+                itemKind: itemKind,
+                targetShapes: targetShapes,
+                distractorShapes: distractorShapes,
+                patternSequence: patternSequence,
+                missingPatternIndex: missingPatternIndex,
+                targetCount: targetCount,
+                leftOperand: leftOperand,
+                rightOperand: rightOperand,
+                answerOptions: answerOptions,
+                showsOptionNumberBadge: showsOptionNumberBadge,
+                trayExtraKinds: trayExtraKinds,
+                trayExtraCount: trayExtraCount,
+                questions: questions,
+                chineseLesson: chineseLesson,
+                spatialRelation: spatialRelation,
+                spatialAnchor: spatialAnchor,
+                clockTime: clockTime,
+                clockOptions: clockOptions,
+                solidShapeTarget: solidShapeTarget,
+                solidShapeOptions: solidShapeOptions
+            ),
+            voicePrompt: voicePrompt,
+            celebrationVoice: celebrationVoice,
+            roundCount: roundCount,
+            ordinalIndex: ordinalIndex,
+            curriculumUnitID: curriculumUnitID
+        )
+    }
+
+    /// Returns a copy with selected metadata / payload replaced.
+    public func replacing(
+        voicePrompt: String? = nil,
+        celebrationVoice: String? = nil,
+        roundCount: Int? = nil,
+        ordinalIndex: Int? = nil,
+        curriculumUnitID: String? = nil,
+        payload: StagePayload? = nil
+    ) -> LevelDefinition {
+        LevelDefinition(
+            id: id,
+            island: island,
+            guardian: guardian,
+            payload: payload ?? self.payload,
+            voicePrompt: voicePrompt ?? self.voicePrompt,
+            celebrationVoice: celebrationVoice ?? self.celebrationVoice,
+            roundCount: roundCount ?? self.roundCount,
+            ordinalIndex: ordinalIndex ?? self.ordinalIndex,
+            curriculumUnitID: curriculumUnitID ?? self.curriculumUnitID
+        )
     }
 }
