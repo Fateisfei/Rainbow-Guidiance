@@ -534,7 +534,7 @@ public enum LevelCatalog {
         return ([answer] + picked).shuffled()
     }
 
-    /// Returns a copy of `level` with only the requested fields replaced.
+    /// Returns a copy of `level` with only the requested payload / prompt fields replaced.
     private static func copy(
         _ level: LevelDefinition,
         left: Int? = nil,
@@ -551,37 +551,49 @@ public enum LevelCatalog {
         solidShapeOptions: [SolidShapeKind]? = nil,
         chineseLesson: ChineseLesson? = nil
     ) -> LevelDefinition {
-        LevelDefinition(
-            id: level.id,
-            island: level.island,
-            guardian: level.guardian,
-            template: level.template,
-            itemKind: level.itemKind,
-            voicePrompt: voicePrompt ?? level.voicePrompt,
-            celebrationVoice: level.celebrationVoice,
-            targetShapes: level.targetShapes,
-            distractorShapes: distractorShapes ?? level.distractorShapes,
-            patternSequence: level.patternSequence,
-            missingPatternIndex: level.missingPatternIndex,
-            targetCount: level.targetCount,
-            leftOperand: left ?? level.leftOperand,
-            rightOperand: right ?? level.rightOperand,
-            answerOptions: answerOptions ?? level.answerOptions,
-            roundCount: level.roundCount,
-            showsOptionNumberBadge: level.showsOptionNumberBadge,
-            trayExtraKinds: trayExtraKinds ?? level.trayExtraKinds,
-            trayExtraCount: trayExtraCount ?? level.trayExtraCount,
-            ordinalIndex: level.ordinalIndex,
-            questions: questions ?? level.questions,
-            curriculumUnitID: level.curriculumUnitID,
-            chineseLesson: chineseLesson ?? level.chineseLesson,
-            spatialRelation: level.spatialRelation,
-            spatialAnchor: spatialAnchor ?? level.spatialAnchor,
-            clockTime: level.clockTime,
-            clockOptions: clockOptions ?? level.clockOptions,
-            solidShapeTarget: solidShapeTarget ?? level.solidShapeTarget,
-            solidShapeOptions: solidShapeOptions ?? level.solidShapeOptions
-        )
+        let payload: StagePayload
+        switch level.payload {
+        case .shapeMatch(var p):
+            if let distractorShapes { p.distractorShapes = distractorShapes }
+            payload = .shapeMatch(p)
+        case .tapCount(var p):
+            if let answerOptions { p.answerOptions = answerOptions }
+            if let trayExtraKinds { p.trayExtraKinds = trayExtraKinds }
+            if let trayExtraCount { p.trayExtraCount = max(0, trayExtraCount) }
+            payload = .tapCount(p)
+        case .visualAdd(var p):
+            if let left { p.leftOperand = left }
+            if let right { p.rightOperand = right }
+            if let answerOptions { p.answerOptions = answerOptions }
+            payload = .visualAdd(p)
+        case .visualSubtract(var p):
+            if let left { p.leftOperand = left }
+            if let right { p.rightOperand = right }
+            if let answerOptions { p.answerOptions = answerOptions }
+            payload = .visualSubtract(p)
+        case .patternBuild(var p):
+            if let answerOptions { p.answerOptions = answerOptions }
+            if let trayExtraKinds { p.trayExtraKinds = trayExtraKinds }
+            if let trayExtraCount { p.trayExtraCount = max(0, trayExtraCount) }
+            payload = .patternBuild(p)
+        case .spatialPlace(var p):
+            if let spatialAnchor { p.anchor = spatialAnchor }
+            payload = .spatialPlace(p)
+        case .clockRead(var p):
+            if let clockOptions { p.options = clockOptions }
+            payload = .clockRead(p)
+        case .solidShape(var p):
+            if let solidShapeTarget { p.target = solidShapeTarget }
+            if let solidShapeOptions { p.options = solidShapeOptions }
+            payload = .solidShape(p)
+        case .quiz(var p):
+            if let questions { p.questions = questions }
+            payload = .quiz(p)
+        case .chinese(var p):
+            if let chineseLesson { p.lesson = chineseLesson }
+            payload = .chinese(p)
+        }
+        return level.replacing(voicePrompt: voicePrompt, payload: payload)
     }
 }
 

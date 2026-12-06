@@ -53,8 +53,8 @@ struct GameStageView: View {
                 CelebrationOverlayView(
                     level: currentLevel,
                     starsEarned: earnedStars,
-                    isFinalLevel: LevelRoadmap.ordinal(of: currentLevel) == progressManager.totalLevels,
-                    hasNextLevel: LevelRoadmap.level(id: currentLevel.id + 1, subject: subject) != nil,
+                    isFinalLevel: LevelRoadmap.ordinal(of: currentLevel, subject: subject) == progressManager.totalLevels,
+                    hasNextLevel: LevelRoadmap.nextLevel(after: currentLevel, subject: subject) != nil,
                     totalLevels: progressManager.totalLevels,
                     onNextLevel: advanceToNextLevel,
                     onBackToMap: onExitToMap
@@ -111,7 +111,7 @@ struct GameStageView: View {
             .accessibilityLabel("长按返回地图")
 
             HStack(spacing: 8) {
-                Text("第 \(LevelRoadmap.ordinal(of: currentLevel)) / \(progressManager.totalLevels) 关")
+                Text("第 \(LevelRoadmap.ordinal(of: currentLevel, subject: subject)) / \(progressManager.totalLevels) 关")
                     .font(.system(size: 20, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(red: 0.24, green: 0.22, blue: 0.36))
                 if currentLevel.roundCount > 1 {
@@ -230,7 +230,7 @@ struct GameStageView: View {
         progressManager.completeLevel(currentLevel.id, starsEarned: starsEarned)
         narrator.playCelebrationFanfare()
         narrator.speakCelebration(
-            isFinal: LevelRoadmap.ordinal(of: currentLevel) == progressManager.totalLevels
+            isFinal: LevelRoadmap.ordinal(of: currentLevel, subject: subject) == progressManager.totalLevels
         )
         withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
             isCompleted = true
@@ -238,7 +238,7 @@ struct GameStageView: View {
     }
 
     private func advanceToNextLevel() {
-        guard let next = LevelRoadmap.level(id: currentLevel.id + 1, subject: subject) else {
+        guard let next = LevelRoadmap.nextLevel(after: currentLevel, subject: subject) else {
             onExitToMap()
             return
         }

@@ -51,6 +51,7 @@
 		AA0000000000000000000103 /* ChineseCourseCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* ChineseCourseCatalog.swift */; };
 		AA0000000000000000000105 /* ChineseWritingGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005 /* ChineseWritingGuide.swift */; };
 		AA0000000000000000000104 /* ChineseLessonStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000004 /* ChineseLessonStageView.swift */; };
+		AA0000000000000000000106 /* StagePayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000006 /* StagePayload.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -100,6 +101,7 @@
 		AA0000000000000000000003 /* ChineseCourseCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChineseCourseCatalog.swift; path = RainbowGuardians/Models/ChineseCourseCatalog.swift; sourceTree = "<group>"; };
 		AA0000000000000000000005 /* ChineseWritingGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChineseWritingGuide.swift; path = RainbowGuardians/Models/ChineseWritingGuide.swift; sourceTree = "<group>"; };
 		AA0000000000000000000004 /* ChineseLessonStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChineseLessonStageView.swift; path = RainbowGuardians/Views/Stages/ChineseLessonStageView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000006 /* StagePayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StagePayload.swift; path = RainbowGuardians/Models/StagePayload.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -127,6 +129,7 @@
 				F7AB3437A956646AD5F3D140 /* SolidShape.swift */,
 				F8E0670585D3E845E2102C07 /* CurriculumData.swift */,
 				C2D722DC5A939A11863556D9 /* LevelDefinition.swift */,
+				AA0000000000000000000006 /* StagePayload.swift */,
 				517EE2C0DFBF416520D1F63D /* ProgressStore.swift */,
 				4D8443511E195BEC5BC4F371 /* ShapeKind.swift */,
 				52AE3FE767A2431C0CB42CD5 /* AgeSelectionView.swift */,
@@ -268,6 +271,7 @@
 				BDACC392BB9981FD7D0937EB /* SolidShape.swift in Sources */,
 				B91357B9044DE26A094716EF /* CurriculumData.swift in Sources */,
 				C756EB4D4A4C5593A5CAD37E /* LevelDefinition.swift in Sources */,
+				AA0000000000000000000106 /* StagePayload.swift in Sources */,
 				5A247A1A316E1E6454C4B5B9 /* ProgressStore.swift in Sources */,
 				52EA1BFE1C3C7F8C56AA124F /* ShapeKind.swift in Sources */,
 				56E600896B79B31C93652304 /* AgeSelectionView.swift in Sources */,

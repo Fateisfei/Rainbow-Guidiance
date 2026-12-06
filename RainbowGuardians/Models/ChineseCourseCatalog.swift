@@ -14,11 +14,9 @@ public enum ChineseCourseCatalog {
                 id: LevelRoadmap.levelIDBase(for: band, subject: .chinese) + offset,
                 island: IslandTheme(rawValue: (offset / 6) + 1) ?? .shapeMagicCamp,
                 guardian: GuardianHero.allCases[offset % GuardianHero.allCases.count],
-                template: .chinese,
+                payload: .chinese(ChinesePayload(lesson: lesson)),
                 voicePrompt: lesson.prompt,
-                targetCount: 0,
-                ordinalIndex: offset + 1,
-                chineseLesson: lesson
+                ordinalIndex: offset + 1
             )
         }
     }

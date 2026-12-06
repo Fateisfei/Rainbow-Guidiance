@@ -51,6 +51,7 @@
 | 6-12 岁 | 201–308 | 108 | 一个教材单元一关，共 12 册 | `.quiz` 文字四选一，每关 3 题 |
 
 - 数据模型：`Models/CurriculumCatalog.swift`（`CurriculumUnit` / `QuizQuestion` / `LevelBand` / `LevelGroup` / `LevelRoadmap`）+ `Models/CurriculumData.swift`（108 单元、348 题，由脚本生成，勿手改）。
+- 关卡玩法字段集中在 `Models/StagePayload.swift`：`LevelDefinition.payload` 按模板携带专用结构；扁平访问器仅作兼容面。下一关/上一关用 `LevelRoadmap.nextLevel` / `previousLevel`（按学段顺序，不依赖 `id ± 1`）。
 - 难度标尺沿用教材对照表的 L1 感知 → L5 抽象综合，`CurriculumUnit.band` 与 `difficulty` 一致。
 - 存档隔离：`ProgressManager` 增加 `levelIDBase` 与 `keyPrefix`，三个学段各存各的，1-3 岁沿用旧 key 所以历史进度不丢。
 - 地图分组：1-3 岁按岛、4-6 岁按单元、6-12 岁按年级册，全部由 `LevelRoadmap.groups(for:)` 给 `LevelMapView`。
@@ -65,7 +66,7 @@
 | 认识图形（一）（`g1v1u4`） | 113–116 | `SolidShapeStageView`：正方体 / 长方体 / 圆柱 / 球 的简笔立体画法，看示例找同类，四种图形各当一次答案 |
 | 认识钟表（`g1v1u7`） | 125–128 | `ClockReadStageView`：整点 3 / 6 / 9 与半点 3:30，时针短粗、分针细长，三选一读法 |
 
-- 新增模型：`Models/SpatialRelation.swift`、`Models/ClockReading.swift`、`Models/SolidShape.swift`；`LevelDefinition` 相应新增 `spatialRelation` / `spatialAnchor` / `clockTime` / `clockOptions` / `solidShapeTarget` / `solidShapeOptions` 字段（`LevelCatalog.copy()` 已全部透传，换题不会丢字段）。
+- 新增模型：`Models/SpatialRelation.swift`、`Models/ClockReading.swift`、`Models/SolidShape.swift`；对应字段落在 `StagePayload` 的 `spatialPlace` / `clockRead` / `solidShape` 分支（`LevelCatalog.copy()` / `variant()` 按 payload 分支更新，换题不会丢字段）。
 - 调试入口（仅 Debug 构建）：`xcrun simctl launch <udid> com.rainbowguardians.kidsapp -rgLevel 115` 可直接进入某一数学关截图核对；追加 `-rgSubject chinese` 并将 id 换成 `1001` 起的语文关卡 id，可进入语文关。
 
 ## 语文课程结构

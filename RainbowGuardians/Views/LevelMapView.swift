@@ -283,7 +283,7 @@ struct LevelMapView: View {
                 onSelectLevel(level)
             } else {
                 narrator.playSoftNudge()
-                narrator.speakLockedLevel(level.id, spokenOrdinal: LevelRoadmap.ordinal(of: level))
+                narrator.speakLockedLevel(level.id, spokenOrdinal: LevelRoadmap.ordinal(of: level, subject: subject))
             }
         } label: {
             VStack(spacing: 4) {
@@ -297,7 +297,7 @@ struct LevelMapView: View {
                         .frame(width: tileHeight * 0.50, height: tileHeight * 0.50)
 
                     if unlocked {
-                        Text("\(LevelRoadmap.ordinal(of: level))")
+                        Text("\(LevelRoadmap.ordinal(of: level, subject: subject))")
                             .font(.system(size: tileHeight * 0.26, weight: .heavy, design: .rounded))
                             .foregroundStyle(level.guardian.capeSwiftUIColor)
                     } else {

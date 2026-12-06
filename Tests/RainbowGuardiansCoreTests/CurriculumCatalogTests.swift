@@ -414,4 +414,70 @@ struct CurriculumCatalogTests {
         #expect(division?.correctOption == "3 个")
         #expect(division?.visualNote.contains("6 堆") == false)
     }
+
+    @Test("每关 payload.template 与 StageTemplate 一致，且玩法字段只来自对应 payload")
+    func everyLevelCarriesTypedPayload() {
+        for level in LevelRoadmap.allLevels {
+            #expect(level.payload.template == level.template)
+            switch level.payload {
+            case .shapeMatch(let p):
+                #expect(!p.targetShapes.isEmpty)
+            case .tapCount(let p):
+                #expect(p.targetCount >= 1)
+            case .visualAdd(let p):
+                #expect(p.leftOperand >= 1 && p.rightOperand >= 1)
+                #expect(p.answerOptions.contains(p.sum))
+            case .visualSubtract(let p):
+                #expect(p.leftOperand > p.rightOperand)
+                #expect(p.answerOptions.contains(p.difference))
+            case .patternBuild(let p):
+                #expect(!p.patternSequence.isEmpty)
+                #expect(p.missingPatternIndex >= 0 && p.missingPatternIndex < p.patternSequence.count)
+            case .spatialPlace(let p):
+                #expect(SpatialRelation.allCases.contains(p.relation))
+            case .clockRead(let p):
+                #expect(p.options.contains(p.time))
+            case .solidShape(let p):
+                #expect(p.options.contains(p.target))
+            case .quiz(let p):
+                #expect(!p.questions.isEmpty)
+            case .chinese:
+                Issue.record("math roadmap should not carry chinese payload")
+            }
+        }
+
+        for band in AgeGroup.allCases where band.isUnlocked {
+            for level in LevelRoadmap.levels(for: band, subject: .chinese) {
+                #expect(level.payload.template == .chinese)
+                guard case .chinese(let p) = level.payload else {
+                    Issue.record("expected chinese payload for \(level.id)")
+                    continue
+                }
+                #expect(p.lesson.isValid)
+            }
+        }
+    }
+
+    @Test("roadmap 下一关 / 上一关按学段顺序，不依赖 id+1")
+    func roadmapNeighborsFollowTrackOrder() {
+        let toddler = LevelRoadmap.levels(for: .oneToThree)
+        #expect(LevelRoadmap.nextLevel(after: toddler[0])?.id == toddler[1].id)
+        #expect(LevelRoadmap.previousLevel(before: toddler[1])?.id == toddler[0].id)
+        #expect(LevelRoadmap.previousLevel(before: toddler[0]) == nil)
+        #expect(LevelRoadmap.nextLevel(after: toddler[toddler.count - 1]) == nil)
+
+        let junior = LevelRoadmap.levels(for: .fourToSix)
+        #expect(LevelRoadmap.nextLevel(after: junior[0])?.id == junior[1].id)
+        #expect(LevelRoadmap.nextLevel(after: junior[junior.count - 1]) == nil)
+
+        let primary = LevelRoadmap.levels(for: .sixToTwelve)
+        #expect(LevelRoadmap.nextLevel(after: primary[0])?.id == primary[1].id)
+        #expect(LevelRoadmap.nextLevel(after: primary[primary.count - 1]) == nil)
+
+        let chinese = LevelRoadmap.levels(for: .oneToThree, subject: .chinese)
+        #expect(LevelRoadmap.subject(of: chinese[0]) == .chinese)
+        #expect(LevelRoadmap.nextLevel(after: chinese[0], subject: .chinese)?.id == chinese[1].id)
+        #expect(LevelRoadmap.nextLevel(after: chinese[chinese.count - 1], subject: .chinese) == nil)
+        #expect(LevelRoadmap.ordinal(of: chinese[5], subject: .chinese) == 6)
+    }
 }

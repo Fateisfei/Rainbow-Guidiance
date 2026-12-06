@@ -341,11 +341,46 @@ public enum LevelRoadmap {
         }
     }
 
+    /// 从关卡内容推断学科（语文 payload / 模板优先），再回退到数学 id 区间。
+    public static func subject(of level: LevelDefinition) -> Subject {
+        if case .chinese = level.payload { return .chinese }
+        if level.template == .chinese || level.chineseLesson != nil { return .chinese }
+        if band(of: level.id, subject: .chinese) != nil, band(of: level.id, subject: .mathematics) == nil {
+            return .chinese
+        }
+        return .mathematics
+    }
+
     /// 关卡在所属学段内的序号（1 起），用于「第 x / N 关」显示。
-    public static func ordinal(of level: LevelDefinition) -> Int {
+    public static func ordinal(of level: LevelDefinition, subject: Subject? = nil) -> Int {
         if level.ordinalIndex > 0 { return level.ordinalIndex }
-        guard let band = band(of: level.id) else { return level.id }
-        return level.id - levelIDBase(for: band) + 1
+        let resolved = subject ?? self.subject(of: level)
+        guard let band = band(of: level.id, subject: resolved) else { return level.id }
+        return level.id - levelIDBase(for: band, subject: resolved) + 1
+    }
+
+    /// 同一学科、同一学段内的下一关。按 roadmap 顺序，不依赖 `id + 1`。
+    public static func nextLevel(after level: LevelDefinition, subject: Subject? = nil) -> LevelDefinition? {
+        neighbor(of: level, subject: subject, offset: 1)
+    }
+
+    /// 同一学科、同一学段内的上一关。按 roadmap 顺序，不依赖 `id - 1`。
+    public static func previousLevel(before level: LevelDefinition, subject: Subject? = nil) -> LevelDefinition? {
+        neighbor(of: level, subject: subject, offset: -1)
+    }
+
+    private static func neighbor(
+        of level: LevelDefinition,
+        subject: Subject?,
+        offset: Int
+    ) -> LevelDefinition? {
+        let resolved = subject ?? self.subject(of: level)
+        guard let band = band(of: level.id, subject: resolved) else { return nil }
+        let track = levels(for: band, subject: resolved)
+        guard let index = track.firstIndex(where: { $0.id == level.id }) else { return nil }
+        let nextIndex = index + offset
+        guard track.indices.contains(nextIndex) else { return nil }
+        return track[nextIndex]
     }
 
     public static func groups(for band: AgeGroup, subject: Subject = .mathematics) -> [LevelGroup] {
