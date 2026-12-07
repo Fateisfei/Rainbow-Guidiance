@@ -57,76 +57,94 @@ struct LevelMapView: View {
 
     /// In-app confirmation card: bigger touch targets and a far clearer "this erases
     /// everything" message than the small system alert, which also re-laid out the map.
+    /// Scales down on short iPhone landscape so the action buttons stay fully visible.
     private var restartConfirmOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.38)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    withAnimation(.easeOut(duration: 0.18)) { showRestartConfirm = false }
-                }
-
-            VStack(spacing: 16) {
-                Image(systemName: "arrow.counterclockwise.circle.fill")
-                    .font(.system(size: 46))
-                    .foregroundStyle(Color(red: 0.94, green: 0.55, blue: 0.28))
-
-                Text("确定要重新开始吗？")
-                    .font(.system(size: 30, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(red: 0.24, green: 0.20, blue: 0.36))
-
-                Text("重新开始会清除宝宝现在所有的过关记录和星星，彩虹护卫队要回到第 1 关重新出发。清空后没办法找回哦。")
-                    .font(.system(size: 19, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color(red: 0.34, green: 0.32, blue: 0.46))
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 460)
-
-                HStack(spacing: 18) {
-                    Button {
-                        withAnimation(.easeOut(duration: 0.18)) {
-                            showRestartConfirm = false
-                        }
-                        narrator.speakMapContinue()
-                    } label: {
-                        Text("再想想")
-                            .font(.system(size: 22, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.white)
-                            .frame(width: 170, height: 60)
-                            .background(Capsule().fill(Color.blue.opacity(0.85)))
-                            .shadow(color: .blue.opacity(0.3), radius: 8, y: 4)
-                    }
-                    .buttonStyle(GlossyToyButtonStyle())
-
-                    Button {
-                        withAnimation(.easeOut(duration: 0.18)) {
-                            showRestartConfirm = false
-                        }
-                        restartFromScratch()
-                    } label: {
-                        Text("清空记录，从头开始")
-                            .font(.system(size: 22, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.white)
-                            .frame(width: 250, height: 60)
-                            .background(Capsule().fill(Color(red: 0.93, green: 0.42, blue: 0.36)))
-                            .shadow(color: Color(red: 0.93, green: 0.42, blue: 0.36).opacity(0.32), radius: 8, y: 4)
-                    }
-                    .buttonStyle(GlossyToyButtonStyle())
-                }
-                .padding(.top, 4)
-            }
-            .padding(.horizontal, 44)
-            .padding(.vertical, 34)
-            .background(
-                RoundedRectangle(cornerRadius: 36, style: .continuous)
-                    .fill(Color.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 36, style: .continuous)
-                            .stroke(RainbowPalette.rainbowLinearGradient, lineWidth: 5)
-                    )
-                    .shadow(color: .black.opacity(0.22), radius: 26, y: 12)
+        GeometryReader { geo in
+            let compact = LandscapeChrome.isCompactHeight(geo.size.height)
+            let scale = LandscapeChrome.fitScale(
+                contentHeight: compact ? 360 : 420,
+                in: geo.size.height,
+                floor: 0.7
             )
-            .padding(40)
+
+            ZStack {
+                Color.black.opacity(0.38)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        withAnimation(.easeOut(duration: 0.18)) { showRestartConfirm = false }
+                    }
+
+                VStack(spacing: compact ? 10 : 16) {
+                    Image(systemName: "arrow.counterclockwise.circle.fill")
+                        .font(.system(size: compact ? 36 : 46))
+                        .foregroundStyle(Color(red: 0.94, green: 0.55, blue: 0.28))
+
+                    Text("确定要重新开始吗？")
+                        .font(.system(size: compact ? 24 : 30, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(red: 0.24, green: 0.20, blue: 0.36))
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8)
+
+                    Text("重新开始会清除宝宝现在所有的过关记录和星星，彩虹护卫队要回到第 1 关重新出发。清空后没办法找回哦。")
+                        .font(.system(size: compact ? 15 : 19, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.34, green: 0.32, blue: 0.46))
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(compact ? 2 : 3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: min(460, geo.size.width - 80))
+
+                    HStack(spacing: compact ? 12 : 18) {
+                        Button {
+                            withAnimation(.easeOut(duration: 0.18)) {
+                                showRestartConfirm = false
+                            }
+                            narrator.speakMapContinue()
+                        } label: {
+                            Text("再想想")
+                                .font(.system(size: compact ? 18 : 22, weight: .heavy, design: .rounded))
+                                .foregroundStyle(.white)
+                                .frame(minWidth: compact ? 120 : 170, minHeight: compact ? 48 : 60)
+                                .padding(.horizontal, 12)
+                                .background(Capsule().fill(Color.blue.opacity(0.85)))
+                                .shadow(color: .blue.opacity(0.3), radius: 8, y: 4)
+                        }
+                        .buttonStyle(GlossyToyButtonStyle())
+
+                        Button {
+                            withAnimation(.easeOut(duration: 0.18)) {
+                                showRestartConfirm = false
+                            }
+                            restartFromScratch()
+                        } label: {
+                            Text("清空记录，从头开始")
+                                .font(.system(size: compact ? 16 : 22, weight: .heavy, design: .rounded))
+                                .foregroundStyle(.white)
+                                .frame(minWidth: compact ? 160 : 250, minHeight: compact ? 48 : 60)
+                                .padding(.horizontal, 12)
+                                .background(Capsule().fill(Color(red: 0.93, green: 0.42, blue: 0.36)))
+                                .shadow(color: Color(red: 0.93, green: 0.42, blue: 0.36).opacity(0.32), radius: 8, y: 4)
+                        }
+                        .buttonStyle(GlossyToyButtonStyle())
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(.horizontal, compact ? 24 : 44)
+                .padding(.vertical, compact ? 20 : 34)
+                .background(
+                    RoundedRectangle(cornerRadius: compact ? 28 : 36, style: .continuous)
+                        .fill(Color.white)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: compact ? 28 : 36, style: .continuous)
+                                .stroke(RainbowPalette.rainbowLinearGradient, lineWidth: compact ? 4 : 5)
+                        )
+                        .shadow(color: .black.opacity(0.22), radius: 26, y: 12)
+                )
+                .scaleEffect(scale, anchor: .center)
+                .frame(maxWidth: min(620, geo.size.width - 24))
+                .padding(.horizontal, 12)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
         }
         .transition(.opacity)
     }
@@ -140,78 +158,96 @@ struct LevelMapView: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 14) {
-            Button {
-                narrator.playMatchChime()
-                onBackHome()
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.left")
-                    Text("首页")
-                }
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(Capsule().fill(Color.blue.opacity(0.8)))
-            }
-            .buttonStyle(GlossyToyButtonStyle())
+        GeometryReader { geo in
+            let compact = LandscapeChrome.isCompactDevice || geo.size.width < 780
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(subject.title) · \(ageGroup.rawValue)岁 · \(progressManager.totalLevels) 关")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                Text(ageGroup.trackDescription(for: subject))
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.secondary)
-            }
+            HStack(spacing: compact ? 8 : 14) {
+                Button {
+                    narrator.playMatchChime()
+                    onBackHome()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.left")
+                        if !compact { Text("首页") }
+                    }
+                    .font(.system(size: compact ? 16 : 18, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, compact ? 12 : 18)
+                    .padding(.vertical, compact ? 8 : 10)
+                    .background(Capsule().fill(Color.blue.opacity(0.8)))
+                }
+                .buttonStyle(GlossyToyButtonStyle())
+                .accessibilityLabel("首页")
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(subject.title) · \(ageGroup.rawValue)岁 · \(progressManager.totalLevels) 关")
+                        .font(.system(size: compact ? 16 : 22, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    if !compact {
+                        Text(ageGroup.trackDescription(for: subject))
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
                 .foregroundStyle(Color(red: 0.24, green: 0.20, blue: 0.36))
 
-            Spacer()
+                Spacer(minLength: 4)
 
-            // Total stars earned pill
-            HStack(spacing: 6) {
-                Image(systemName: "star.fill")
-                    .foregroundStyle(.yellow)
-                Text("\(progressManager.totalStarsEarned) / \(progressManager.totalLevels * 3)")
-                    .font(.system(size: 18, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(red: 0.28, green: 0.24, blue: 0.38))
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(Capsule().fill(Color.white.opacity(0.9)))
-            .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
+                HStack(spacing: 6) {
+                    Image(systemName: "star.fill")
+                        .foregroundStyle(.yellow)
+                    Text("\(progressManager.totalStarsEarned) / \(progressManager.totalLevels * 3)")
+                        .font(.system(size: compact ? 14 : 18, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(red: 0.28, green: 0.24, blue: 0.38))
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, compact ? 10 : 16)
+                .padding(.vertical, compact ? 6 : 8)
+                .background(Capsule().fill(Color.white.opacity(0.9)))
+                .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
 
-            // Restart: one tap asks for confirmation, then wipes progress back to level 1
-            Button {
-                narrator.playSoftNudge()
-                narrator.speakMapConfirm()
-                showRestartConfirm = true
-            } label: {
-                Label("重新开始", systemImage: "arrow.counterclockwise")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color(red: 0.78, green: 0.32, blue: 0.24))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 9)
-                    .background(Capsule().fill(Color.white.opacity(0.9)))
-                    .overlay(
-                        Capsule().stroke(Color(red: 0.95, green: 0.72, blue: 0.66), lineWidth: 1.5)
-                    )
-            }
-            .buttonStyle(GlossyToyButtonStyle())
-            .accessibilityHint("会清除所有过关记录并回到第1关，需要再次确认")
+                Button {
+                    narrator.playSoftNudge()
+                    narrator.speakMapConfirm()
+                    showRestartConfirm = true
+                } label: {
+                    Label(compact ? "重来" : "重新开始", systemImage: "arrow.counterclockwise")
+                        .font(.system(size: compact ? 13 : 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color(red: 0.78, green: 0.32, blue: 0.24))
+                        .padding(.horizontal, compact ? 10 : 14)
+                        .padding(.vertical, compact ? 7 : 9)
+                        .background(Capsule().fill(Color.white.opacity(0.9)))
+                        .overlay(
+                            Capsule().stroke(Color(red: 0.95, green: 0.72, blue: 0.66), lineWidth: 1.5)
+                        )
+                }
+                .buttonStyle(GlossyToyButtonStyle())
+                .accessibilityHint("会清除所有过关记录并回到第1关，需要再次确认")
 
-            // Parent gate button (long-press 1.2s so toddlers don't open settings by mistake)
-            Label("家长", systemImage: "gearshape.fill")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                Group {
+                    if compact {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 14, weight: .bold))
+                    } else {
+                        Label("家长", systemImage: "gearshape.fill")
+                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                    }
+                }
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
+                .padding(.horizontal, compact ? 10 : 14)
+                .padding(.vertical, compact ? 7 : 9)
                 .background(Capsule().fill(Color.white.opacity(0.75)))
+                .accessibilityLabel("家长")
                 .onLongPressGesture(minimumDuration: 1.0) {
                     showParentSheet = true
                 }
+            }
+            .padding(.horizontal, compact ? 12 : 24)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
         }
-        .padding(.horizontal, 24)
+        .frame(height: 56)
     }
 
     /// Islands are laid out vertically in rows of 2 so several islands fit on one iPad
@@ -222,10 +258,12 @@ struct LevelMapView: View {
     }
 
     private func gridMetrics(for size: CGSize) -> IslandGridMetrics {
-        // ~96pt is spent on the island title, inner padding and row gaps.
-        let available = max(240, size.height * 0.66)
+        // Reserve top bar + paddings; remaining height drives tile size so iPhone
+        // landscape does not clip the bottom row of level tiles.
+        let reservedChrome: CGFloat = LandscapeChrome.isCompactDevice ? 72 : 96
+        let available = max(180, size.height - reservedChrome)
         let rows = available >= 420 ? 3 : 2
-        let tileHeight = max(96, (available - 96) / CGFloat(rows))
+        let tileHeight = max(LandscapeChrome.isCompactDevice ? 78 : 96, (available - 72) / CGFloat(rows))
         return IslandGridMetrics(tileHeight: min(tileHeight, 190), rows: rows)
     }
 

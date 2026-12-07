@@ -37,7 +37,9 @@ struct ChineseLessonStageView: View {
                     .background(RoundedRectangle(cornerRadius: 24).fill(Color.white))
             }
         }
-        .frame(width: 860)
+        // Prefer flexible width so StageContentScaler can fit short iPhone landscape;
+        // a hard 860pt width used to leave oversized ideal size and clip edges.
+        .frame(maxWidth: 860)
     }
 
     private func recognitionContent(_ lesson: ChineseLesson) -> some View {

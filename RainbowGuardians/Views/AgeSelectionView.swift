@@ -1,6 +1,10 @@
 import SwiftUI
 
 /// Landscape home screen allowing selection of age group（1-3 / 4-6 / 6-12 已开放）。
+///
+/// Layout is height-first: header + subject switcher take what they need, age cards
+/// fill the remaining space. Fixed `height * 0.48` cards used to overflow iPhone
+/// landscape and clip the bottom of every age tile.
 struct AgeSelectionView: View {
     @Binding var selectedSubject: Subject
     @ObservedObject var narrator: VoiceNarrator
@@ -11,46 +15,51 @@ struct AgeSelectionView: View {
 
     var body: some View {
         GeometryReader { geo in
+            let compact = LandscapeChrome.isCompactHeight(geo.size.height)
+            let veryCompact = LandscapeChrome.isVeryCompactHeight(geo.size.height)
+            let sideInset = max(
+                16,
+                max(geo.safeAreaInsets.leading, geo.safeAreaInsets.trailing, geo.size.width * 0.03)
+            )
+            let topInset = max(compact ? 6 : 10, geo.safeAreaInsets.top)
+            let bottomInset = max(compact ? 6 : 10, geo.safeAreaInsets.bottom)
+
             ZStack {
                 RainbowPalette.skyGradient.ignoresSafeArea()
-                rainbowBackdrop(size: geo.size)
+                rainbowBackdrop(size: geo.size, compact: compact)
 
-                VStack(spacing: geo.size.height * 0.018) {
-                    headerBanner(size: geo.size)
-                    subjectSwitcher
+                VStack(spacing: compact ? 6 : 10) {
+                    headerBanner(size: geo.size, compact: compact, veryCompact: veryCompact)
+                    subjectSwitcher(size: geo.size, compact: compact)
 
-                    Spacer(minLength: 2)
-
-                    // 4 chunky side-by-side landscape age cards
-                    HStack(spacing: max(14, geo.size.width * 0.022)) {
-                        ForEach(AgeGroup.allCases) { group in
-                            ageCard(for: group, size: geo.size)
-                        }
-                    }
-                    .padding(.horizontal, max(20, geo.size.width * 0.04))
-
-                    Spacer(minLength: 8)
+                    ageCardsRow(size: geo.size, compact: compact, veryCompact: veryCompact)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .padding(.vertical, max(12, geo.size.height * 0.03))
+                .padding(.horizontal, sideInset)
+                .padding(.top, topInset)
+                .padding(.bottom, bottomInset)
 
                 if let lockedBannerMessage {
                     VStack {
-                        Spacer()
+                        Spacer(minLength: 0)
                         HStack(spacing: 10) {
                             Image(systemName: "lock.fill")
                                 .foregroundStyle(.orange)
                             Text(lockedBannerMessage)
-                                .font(.system(size: 19, weight: .bold, design: .rounded))
+                                .font(.system(size: compact ? 15 : 19, weight: .bold, design: .rounded))
                                 .foregroundStyle(Color(red: 0.24, green: 0.20, blue: 0.36))
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.85)
                         }
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
+                        .padding(.horizontal, compact ? 16 : 24)
+                        .padding(.vertical, compact ? 8 : 12)
                         .background(
                             Capsule()
                                 .fill(Color.white.opacity(0.95))
                                 .shadow(color: .black.opacity(0.14), radius: 12, y: 4)
                         )
-                        .padding(.bottom, 16)
+                        .padding(.horizontal, sideInset)
+                        .padding(.bottom, max(8, bottomInset))
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
@@ -64,29 +73,29 @@ struct AgeSelectionView: View {
         }
     }
 
-    private func rainbowBackdrop(size: CGSize) -> some View {
+    private func rainbowBackdrop(size: CGSize, compact: Bool) -> some View {
         ZStack {
-            // Soft rainbow arch in upper sky
             ForEach(Array(RainbowPalette.rainbowSpectrum.enumerated()), id: \.offset) { idx, color in
                 Circle()
                     .trim(from: 0.52, to: 0.98)
-                    .stroke(color.opacity(0.28), style: StrokeStyle(lineWidth: 18, lineCap: .round))
+                    .stroke(color.opacity(compact ? 0.20 : 0.28), style: StrokeStyle(lineWidth: compact ? 12 : 18, lineCap: .round))
                     .frame(
-                        width: size.width * 0.86 - CGFloat(idx) * 28,
-                        height: size.width * 0.86 - CGFloat(idx) * 28
+                        width: size.width * 0.86 - CGFloat(idx) * (compact ? 18 : 28),
+                        height: size.width * 0.86 - CGFloat(idx) * (compact ? 18 : 28)
                     )
-                    .offset(y: size.height * 0.35)
+                    .offset(y: size.height * 0.38)
             }
 
-            // Fluffy decorative clouds
             HStack {
-                cloudCluster.scaleEffect(1.1)
+                cloudCluster.scaleEffect(compact ? 0.75 : 1.1)
                 Spacer()
-                cloudCluster.scaleEffect(0.95)
+                cloudCluster.scaleEffect(compact ? 0.65 : 0.95)
             }
-            .padding(.horizontal, 36)
+            .padding(.horizontal, compact ? 20 : 36)
             .offset(y: -size.height * 0.30)
+            .opacity(compact ? 0.7 : 1)
         }
+        .allowsHitTesting(false)
     }
 
     private var cloudCluster: some View {
@@ -97,12 +106,26 @@ struct AgeSelectionView: View {
         }
     }
 
-    private func headerBanner(size: CGSize) -> some View {
-        HStack(spacing: 16) {
-            GuardianCharacterView(hero: .cyanWolf, size: min(92, size.height * 0.22))
-            VStack(spacing: 4) {
+    private func headerBanner(size: CGSize, compact: Bool, veryCompact: Bool) -> some View {
+        let heroSize: CGFloat = {
+            if veryCompact { return min(52, size.height * 0.13) }
+            if compact { return min(68, size.height * 0.16) }
+            return min(92, size.height * 0.22)
+        }()
+        let titleSize: CGFloat = {
+            if veryCompact { return min(24, size.height * 0.065) }
+            if compact { return min(30, size.height * 0.075) }
+            return min(38, size.height * 0.095)
+        }()
+        let subtitleSize: CGFloat = compact ? min(14, size.height * 0.036) : min(18, size.height * 0.045)
+
+        return HStack(spacing: compact ? 10 : 16) {
+            if !veryCompact {
+                GuardianCharacterView(hero: .cyanWolf, size: heroSize)
+            }
+            VStack(spacing: compact ? 2 : 4) {
                 Text("🌈 彩虹护卫队")
-                    .font(.system(size: min(38, size.height * 0.095), weight: .heavy, design: .rounded))
+                    .font(.system(size: titleSize, weight: .heavy, design: .rounded))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [.pink, .orange, .blue],
@@ -110,54 +133,63 @@ struct AgeSelectionView: View {
                             endPoint: .trailing
                         )
                     )
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text("\(selectedSubject.homeSubtitle) · 选一个年龄城堡")
-                    .font(.system(size: min(18, size.height * 0.045), weight: .bold, design: .rounded))
+                    .font(.system(size: subtitleSize, weight: .bold, design: .rounded))
                     .foregroundStyle(Color(red: 0.30, green: 0.32, blue: 0.48))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            GuardianCharacterView(hero: .yellowChick, size: min(92, size.height * 0.22))
-
-            Spacer()
+            .frame(maxWidth: .infinity)
+            if !veryCompact {
+                GuardianCharacterView(hero: .yellowChick, size: heroSize)
+            }
 
             Button {
                 narrator.isMuted.toggle()
             } label: {
                 Image(systemName: narrator.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(size: compact ? 18 : 22, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 50, height: 50)
+                    .frame(width: compact ? 42 : 50, height: compact ? 42 : 50)
                     .background(Circle().fill(Color.blue.opacity(0.75)))
                     .shadow(color: .blue.opacity(0.28), radius: 6, y: 3)
             }
             .buttonStyle(GlossyToyButtonStyle())
         }
-        .padding(.horizontal, max(24, size.width * 0.04))
     }
 
-    private var subjectSwitcher: some View {
-        HStack(spacing: 10) {
+    private func subjectSwitcher(size: CGSize, compact: Bool) -> some View {
+        let buttonWidth = min(compact ? 180 : 220, max(150, (size.width - 80) / 2 - 8))
+        let buttonHeight: CGFloat = compact ? 46 : 58
+
+        return HStack(spacing: compact ? 8 : 10) {
             ForEach(Subject.allCases) { subject in
                 let isSelected = selectedSubject == subject
                 Button {
                     selectedSubject = subject
                     narrator.playMatchChime()
                 } label: {
-                    HStack(spacing: 9) {
+                    HStack(spacing: compact ? 6 : 9) {
                         Image(systemName: subject.systemImage)
-                            .font(.system(size: 21, weight: .heavy))
+                            .font(.system(size: compact ? 17 : 21, weight: .heavy))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(subject.title)
-                                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                                .font(.system(size: compact ? 18 : 22, weight: .heavy, design: .rounded))
                             Text(subject == .mathematics ? "数感与思维" : "拼音与汉字")
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .font(.system(size: compact ? 10 : 11, weight: .bold, design: .rounded))
                                 .opacity(0.82)
+                                .lineLimit(1)
                         }
                         if isSelected {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 18, weight: .bold))
+                                .font(.system(size: compact ? 15 : 18, weight: .bold))
                         }
                     }
                     .foregroundStyle(isSelected ? .white : Color(red: 0.30, green: 0.30, blue: 0.46))
-                    .frame(width: 220, height: 58)
+                    .padding(.horizontal, 12)
+                    .frame(width: buttonWidth, height: buttonHeight)
                     .background(
                         Capsule()
                             .fill(
@@ -179,8 +211,15 @@ struct AgeSelectionView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func ageCard(for group: AgeGroup, size: CGSize) -> some View {
-        let cardHeight = min(size.height * 0.48, 260.0)
+    private func ageCardsRow(size: CGSize, compact: Bool, veryCompact: Bool) -> some View {
+        HStack(spacing: compact ? 10 : max(14, size.width * 0.022)) {
+            ForEach(AgeGroup.allCases) { group in
+                ageCard(for: group, compact: compact, veryCompact: veryCompact)
+            }
+        }
+    }
+
+    private func ageCard(for group: AgeGroup, compact: Bool, veryCompact: Bool) -> some View {
         let isUnlocked = group.isUnlocked
         let isShaking = lockedShakeGroup == group
 
@@ -210,92 +249,104 @@ struct AgeSelectionView: View {
                 }
             }
         } label: {
-            ZStack {
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .fill(
-                        isUnlocked
-                            ? LinearGradient(
-                                colors: [Color.white, Color(red: 1.0, green: 0.95, blue: 0.98)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                            : LinearGradient(
-                                colors: [Color.white.opacity(0.88), Color(red: 0.93, green: 0.95, blue: 0.98).opacity(0.92)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 30, style: .continuous)
-                            .stroke(
-                                isUnlocked
-                                    ? AnyShapeStyle(RainbowPalette.rainbowLinearGradient)
-                                    : AnyShapeStyle(Color.white.opacity(0.7)),
-                                lineWidth: isUnlocked ? 5 : 2.5
-                            )
-                    )
-                    .shadow(
-                        color: isUnlocked ? Color.pink.opacity(0.28) : Color.black.opacity(0.08),
-                        radius: isUnlocked ? 14 : 6,
-                        y: isUnlocked ? 8 : 4
-                    )
+            GeometryReader { cardGeo in
+                let cardHeight = cardGeo.size.height
+                let heroSize = min(
+                    veryCompact ? 72 : (compact ? 96 : 132),
+                    max(48, cardHeight * (veryCompact ? 0.42 : 0.48))
+                )
+                let ageFont = min(veryCompact ? 22 : (compact ? 28 : 36), max(16, cardHeight * 0.14))
+                let subtitleFont: CGFloat = veryCompact ? 11 : (compact ? 12 : 14)
 
-                VStack(spacing: 8) {
-                    GuardianCharacterView(
-                        hero: group.featuredGuardian,
-                        size: min(132, cardHeight * 0.52)
-                    )
-                    // Locked cards stay crisp: a gentle grey wash plus a lock badge reads as
-                    // "not yet open"; a heavy white veil just looked like a broken asset.
-                    .grayscale(isUnlocked ? 0.0 : 0.78)
-                    .opacity(isUnlocked ? 1.0 : 0.88)
-
-                    Text(group.rawValue)
-                        .font(.system(size: min(36, cardHeight * 0.16), weight: .heavy, design: .rounded))
-                        .foregroundStyle(
+                ZStack {
+                    RoundedRectangle(cornerRadius: compact ? 22 : 30, style: .continuous)
+                        .fill(
                             isUnlocked
-                                ? group.featuredGuardian.capeSwiftUIColor
-                                : Color.gray.opacity(0.75)
+                                ? LinearGradient(
+                                    colors: [Color.white, Color(red: 1.0, green: 0.95, blue: 0.98)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                                : LinearGradient(
+                                    colors: [Color.white.opacity(0.88), Color(red: 0.93, green: 0.95, blue: 0.98).opacity(0.92)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: compact ? 22 : 30, style: .continuous)
+                                .stroke(
+                                    isUnlocked
+                                        ? AnyShapeStyle(RainbowPalette.rainbowLinearGradient)
+                                        : AnyShapeStyle(Color.white.opacity(0.7)),
+                                    lineWidth: isUnlocked ? (compact ? 3.5 : 5) : 2.5
+                                )
+                        )
+                        .shadow(
+                            color: isUnlocked ? Color.pink.opacity(0.28) : Color.black.opacity(0.08),
+                            radius: isUnlocked ? 14 : 6,
+                            y: isUnlocked ? 8 : 4
                         )
 
-                    HStack(spacing: 5) {
-                        if !isUnlocked {
-                            Image(systemName: "lock.fill")
-                                .font(.system(size: 13, weight: .bold))
-                        }
-                        Text(group.subtitle(for: selectedSubject))
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                    }
-                    .foregroundStyle(isUnlocked ? .pink : .secondary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule().fill(isUnlocked ? Color.pink.opacity(0.12) : Color.gray.opacity(0.12))
-                    )
-                }
-                .padding(10)
+                    VStack(spacing: veryCompact ? 3 : (compact ? 5 : 8)) {
+                        GuardianCharacterView(
+                            hero: group.featuredGuardian,
+                            size: heroSize
+                        )
+                        .grayscale(isUnlocked ? 0.0 : 0.78)
+                        .opacity(isUnlocked ? 1.0 : 0.88)
 
-                if !isUnlocked {
-                    VStack {
-                        HStack {
-                            Spacer()
-                            Image(systemName: "lock.circle.fill")
-                                .font(.system(size: 36))
-                                .foregroundStyle(.orange, .white)
-                                .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+                        Text(group.rawValue)
+                            .font(.system(size: ageFont, weight: .heavy, design: .rounded))
+                            .foregroundStyle(
+                                isUnlocked
+                                    ? group.featuredGuardian.capeSwiftUIColor
+                                    : Color.gray.opacity(0.75)
+                            )
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+
+                        HStack(spacing: 4) {
+                            if !isUnlocked {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: subtitleFont - 1, weight: .bold))
+                            }
+                            Text(group.subtitle(for: selectedSubject))
+                                .font(.system(size: subtitleFont, weight: .bold, design: .rounded))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                         }
-                        Spacer()
+                        .foregroundStyle(isUnlocked ? .pink : .secondary)
+                        .padding(.horizontal, compact ? 8 : 12)
+                        .padding(.vertical, compact ? 2 : 4)
+                        .background(
+                            Capsule().fill(isUnlocked ? Color.pink.opacity(0.12) : Color.gray.opacity(0.12))
+                        )
                     }
-                    .padding(12)
+                    .padding(compact ? 6 : 10)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    if !isUnlocked {
+                        VStack {
+                            HStack {
+                                Spacer(minLength: 0)
+                                Image(systemName: "lock.circle.fill")
+                                    .font(.system(size: compact ? 26 : 36))
+                                    .foregroundStyle(.orange, .white)
+                                    .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(compact ? 8 : 12)
+                    }
                 }
+                .offset(x: isShaking ? -8 : 0)
+                .animation(
+                    isShaking ? .easeInOut(duration: 0.08).repeatCount(4, autoreverses: true) : .default,
+                    value: isShaking
+                )
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: cardHeight)
-            .offset(x: isShaking ? -8 : 0)
-            .animation(
-                isShaking ? .easeInOut(duration: 0.08).repeatCount(4, autoreverses: true) : .default,
-                value: isShaking
-            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(GlossyToyButtonStyle())
     }

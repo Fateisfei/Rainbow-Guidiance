@@ -38,15 +38,15 @@ struct GameStageView: View {
         ZStack {
             RainbowPalette.skyGradient.ignoresSafeArea()
 
-            VStack(spacing: 10) {
+            VStack(spacing: LandscapeChrome.isCompactDevice ? 6 : 10) {
                 stageTopBar
 
                 StageContentScaler {
                     stageContent
                         .id(stageSessionId)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 12)
+                .padding(.horizontal, LandscapeChrome.isCompactDevice ? 12 : 24)
+                .padding(.bottom, LandscapeChrome.isCompactDevice ? 6 : 12)
             }
 
             if isCompleted {
@@ -71,87 +71,106 @@ struct GameStageView: View {
     }
 
     private var stageTopBar: some View {
-        HStack(spacing: 14) {
-            // Toddler-safe back button: hold 1.2s to return to map
-            ZStack {
-                Circle()
-                    .fill(Color.white.opacity(0.92))
-                    .frame(width: 52, height: 52)
-                Circle()
-                    .trim(from: 0, to: exitHoldProgress)
-                    .stroke(Color.orange, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                    .frame(width: 52, height: 52)
-                    .rotationEffect(.degrees(-90))
-                Image(systemName: "house.fill")
-                    .font(.system(size: 22))
-                    .foregroundStyle(.blue)
-            }
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !isHoldingExit else { return }
-                        isHoldingExit = true
-                        withAnimation(.linear(duration: 1.1)) {
-                            exitHoldProgress = 1.0
-                        }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
-                            if isHoldingExit {
-                                narrator.stopSpeaking()
-                                onExitToMap()
+        GeometryReader { geo in
+            let compact = LandscapeChrome.isCompactDevice || geo.size.width < 760
+            let exitSize: CGFloat = compact ? 44 : 52
+            let heroSize: CGFloat = compact ? 72 : 104
+
+            HStack(spacing: compact ? 8 : 14) {
+                // Toddler-safe back button: hold 1.2s to return to map
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.92))
+                        .frame(width: exitSize, height: exitSize)
+                    Circle()
+                        .trim(from: 0, to: exitHoldProgress)
+                        .stroke(Color.orange, style: StrokeStyle(lineWidth: compact ? 4 : 5, lineCap: .round))
+                        .frame(width: exitSize, height: exitSize)
+                        .rotationEffect(.degrees(-90))
+                    Image(systemName: "house.fill")
+                        .font(.system(size: compact ? 18 : 22))
+                        .foregroundStyle(.blue)
+                }
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { _ in
+                            guard !isHoldingExit else { return }
+                            isHoldingExit = true
+                            withAnimation(.linear(duration: 1.1)) {
+                                exitHoldProgress = 1.0
+                            }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
+                                if isHoldingExit {
+                                    narrator.stopSpeaking()
+                                    onExitToMap()
+                                }
                             }
                         }
+                        .onEnded { _ in
+                            isHoldingExit = false
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                exitHoldProgress = 0
+                            }
+                        }
+                )
+                .accessibilityLabel("长按返回地图")
+
+                HStack(spacing: 6) {
+                    Text("第 \(LevelRoadmap.ordinal(of: currentLevel, subject: subject)) / \(progressManager.totalLevels) 关")
+                        .font(.system(size: compact ? 15 : 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(red: 0.24, green: 0.22, blue: 0.36))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    if currentLevel.roundCount > 1 {
+                        Text("第 \(roundIndex + 1) 题 / \(currentLevel.roundCount)")
+                            .font(.system(size: compact ? 12 : 16, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, compact ? 7 : 10)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(currentLevel.guardian.capeSwiftUIColor))
                     }
-                    .onEnded { _ in
-                        isHoldingExit = false
-                        withAnimation(.easeOut(duration: 0.2)) {
-                            exitHoldProgress = 0
+                    if !compact {
+                        Text("· \(stageContextTitle)")
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(currentLevel.island.swiftUIColor)
+                            .lineLimit(1)
+                    }
+                }
+                .padding(.horizontal, compact ? 10 : 16)
+                .padding(.vertical, compact ? 6 : 8)
+                .background(Capsule().fill(Color.white.opacity(0.88)))
+
+                Spacer(minLength: 4)
+
+                if !compact {
+                    GuardianCharacterView(hero: currentLevel.guardian, size: heroSize)
+                }
+
+                Button {
+                    replayPrompt()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "speaker.wave.2.fill")
+                        if !compact {
+                            Text("再听一遍")
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
                         }
                     }
-            )
-            .accessibilityLabel("长按返回地图")
-
-            HStack(spacing: 8) {
-                Text("第 \(LevelRoadmap.ordinal(of: currentLevel, subject: subject)) / \(progressManager.totalLevels) 关")
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(red: 0.24, green: 0.22, blue: 0.36))
-                if currentLevel.roundCount > 1 {
-                    Text("第 \(roundIndex + 1) 题 / \(currentLevel.roundCount)")
-                        .font(.system(size: 16, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(currentLevel.guardian.capeSwiftUIColor))
+                    .font(.system(size: compact ? 16 : 16, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, compact ? 12 : 16)
+                    .padding(.vertical, compact ? 10 : 12)
+                    .background(Capsule().fill(currentLevel.guardian.capeSwiftUIColor))
+                    .shadow(color: currentLevel.guardian.capeSwiftUIColor.opacity(0.35), radius: 6, y: 3)
                 }
-                Text("· \(stageContextTitle)")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundStyle(currentLevel.island.swiftUIColor)
+                .buttonStyle(GlossyToyButtonStyle())
+                .accessibilityLabel("再听一遍")
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(Capsule().fill(Color.white.opacity(0.88)))
-
-            Spacer()
-
-            GuardianCharacterView(hero: currentLevel.guardian, size: 104)
-
-            Button {
-                replayPrompt()
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "speaker.wave.2.fill")
-                    Text("再听一遍")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .background(Capsule().fill(currentLevel.guardian.capeSwiftUIColor))
-                .shadow(color: currentLevel.guardian.capeSwiftUIColor.opacity(0.35), radius: 6, y: 3)
-            }
-            .buttonStyle(GlossyToyButtonStyle())
+            .padding(.horizontal, compact ? 12 : 22)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 10)
+        .frame(height: 88)
+        .padding(.top, 4)
     }
 
     @ViewBuilder
@@ -301,7 +320,9 @@ private struct StageContentScaler<Content: View>: View {
             available.width * 0.97 / naturalSize.width,
             available.height * 0.97 / naturalSize.height
         )
-        return min(1.6, max(0.62, fit))
+        // Allow deeper shrink on short iPhone landscape so stage chrome is not clipped.
+        let floor: CGFloat = LandscapeChrome.isCompactHeight(available.height) ? 0.52 : 0.62
+        return min(1.6, max(floor, fit))
     }
 }
 
