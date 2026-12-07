@@ -1,0 +1,80 @@
+[
+  {
+    "key": "epic",
+    "title": "[Roadmap] Rainbow Guardians 打磨路线图",
+    "labels": ["enhancement"],
+    "body": "基于[整体设计评审](https://cursor.com/canvas/store-d49e4595-39e7-4e50-a460-0556159ad21f/f2733c40-7566-4a7f-b785-e2fe2f79c587)拆出的分波路线图。\n\n目标：先稳住「关卡是什么」和「内容怎么进仓库」的契约，再扩引擎与学科。\n\n## 总评要点\n作为儿童启蒙原型，1–3 岁交互与难度设计已经很强；继续扩展时最大风险不是缺功能，而是 `LevelDefinition` / 魔法 ID / 多轨内容管道三处耦合。\n\n## 落地顺序\n\n### 第一波 · 降扩展成本（P0）\n1. StagePayload 化 LevelDefinition\n2. Roadmap 顺序 API 替换 `id+1`\n3. 1–3 / 语文接入统一 codegen\n\n### 第二波 · 抬体验上限（P1）\n4. 6–12 选点补原生引擎\n5. 统一可商用语音方案\n6. StageSession 抽象与共享反馈\n\n### 第三波 · 产品化（P2）\n7. 存档 schema / 家长门禁 / 掌握度\n8. 视觉资产从 emoji 过渡到主题插画\n9. 无障碍与动态字体\n\n### 并行关注\n- App 状态与导航集中化\n- 语义模型复用（岛屿/角色不再强套全龄）\n- 产品与合规（商用音色、版权、学段口吻）\n\n## 已有进展\n- #3 已在推进 StagePayload + roadmap 邻关 API（对应第一波 1–2）\n\n## 使用方式\n本 issue 作总览；具体工作拆在子 issue 里，按波次推进。\n\n+++ Agent notes\nSource canvas: Rainbow Guardians 整体设计评审\n+++"
+  },
+  {
+    "key": "w1-payload",
+    "title": "[Wave 1][P0] StagePayload 化 LevelDefinition",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：`LevelDefinition` 是扁平大结构，形状、点数、加减、方位、钟表、立体、quiz、语文字段全挂在同一 struct 上；非钟表关也带着默认 3:00，`copy()` / `init` 参数列表随引擎线性膨胀。\n\n## 目标\n```swift\nenum StagePayload {\n  case tapCount(...)\n  case quiz(...)\n  case chinese(...)\n  // ...\n}\n```\n`Level` 只保留 id / 元数据 / payload；按模板关联值枚举（或分类型 payload），消除无关默认值与 copy 透传负担。\n\n## 验收\n- [ ] 每种 `StageTemplate` 只携带自己的玩法字段\n- [ ] `LevelCatalog.copy` / `variant` 按 payload 分支更新\n- [ ] 单测覆盖 payload 一致性\n- [ ] 模拟器验证 1–3 / 4–6 / 语文各进一关\n\n## 关联\n- Roadmap 总览（父 issue）\n- 已有 PR：#3（部分落地）\n- 评审：关卡数据模型 · 高优先级"
+  },
+  {
+    "key": "w1-roadmap",
+    "title": "[Wave 1][P0] 关卡身份与 Roadmap 顺序 API（告别魔法数字区间）",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：用魔法数字区间区分学段（1–30 / 101–131 / 201–308 / 1001+）；`GameStageView` 用 `currentLevel.id + 1` 进下一关。区间一满或插入关卡就会脆。\n\n## 目标\n- 引入 typed LevelID，或 `(Subject, AgeGroup, ordinal)`\n- ID 不承载学段语义\n- `roadmap.next(after:)` / `previous(of:)` 驱动导航与地图序号\n\n## 验收\n- [ ] 下一关/上一关不再依赖 `id ± 1`\n- [ ] 学段查询不再依赖数字区间启发式\n- [ ] 插入/重排关卡不影响已通关进度语义（或有明确迁移说明）\n- [ ] 单测覆盖邻关顺序\n\n## 关联\n- 已有 PR：#3（`LevelRoadmap.nextLevel` / `previousLevel`）\n- 评审：关卡身份 / 导航 · 高优先级"
+  },
+  {
+    "key": "w1-codegen",
+    "title": "[Wave 1][P0] 统一内容生产线：1–3 / 语文接入 JSON→codegen",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：1–3 手写、4–6 ToddlerSpec、6–12 JSON 生成、语文再一套硬编码。只有 6–12 走了 `Tools/CurriculumData → CurriculumData.swift`；其它轨道仍是巨型 Swift 字面量，编辑体验与校验规则无法共享。\n\n## 目标\n统一 JSON/YAML → codegen；各轨道只差 schema，不差管道。运行时只读生成结果；生成时做 schema 校验。\n\n## 建议拆步\n1. 抽出共用 codegen 脚手架（校验、生成、落盘）\n2. 幼儿关（1–3）迁入 JSON + schema\n3. 语文关迁入 JSON + schema\n4. 4–6 ToddlerSpec 对齐同一管道\n\n## 验收\n- [ ] 1–3、语文内容源为 JSON/YAML，不再手写巨型 Swift 字面量\n- [ ] 生成脚本有 schema 校验与失败即退出\n- [ ] Core catalog 单测仍绿；抽样关卡可玩\n\n## 关联\n- 评审：内容生产线 · 高优先级\n- 依赖：Wave 1 payload 稳定后再大规模迁内容更安全"
+  },
+  {
+    "key": "w2-engines",
+    "title": "[Wave 2][P1] 抬高 6–12 交互上限：为高频知识点补原生引擎",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：108 关几乎全是文字四选一。低龄线有十帧盘、拖拽方位、表盘、立体简笔；高龄线主要是朗读 + quiz。课程覆盖看起来完整，但「玩中学」深度断层明显。\n\n## 目标\n选 3–5 个高频知识点先做原生引擎；quiz 保留给抽象综合题，作兜底而非主形态。\n\n## 候选知识点（实施前再拍板）\n- 分数（分割/涂色/比较）\n- 面积与周长\n- 统计图（读图/填图）\n- 其他教材高频、适合手势操作的点\n\n## 验收\n- [ ] 至少 3 个原生 `StageTemplate` 落地并可进 roadmap\n- [ ] 对应关卡从纯 quiz 迁移（或部分迁移）\n- [ ] 错题反馈仍遵循「不惩罚、可 nudge」\n\n## 关联\n- 评审：6–12 交互深度 · 高优先级\n- 建议在 Wave 1 契约稳定后开工"
+  },
+  {
+    "key": "w2-voice",
+    "title": "[Wave 2][P1] 统一可商用语音方案（消除幼儿线与新内容音质断层）",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：预渲染女声包只覆盖幼儿线；新内容回落 TTS，音质与角色口吻断层大。现有音色偏非商用，正式上架前需换可商用方案。\n\n## 目标\n- 按题面动态合成可商用音色，或扩展 clip 生成流水线\n- 统一各学段音质与入口（`SpokenPrompt` 仍为单一入口）\n- 学段口吻可配置（避免「小公主」全龄统一）\n\n## 验收\n- [ ] 明确商用音色供应商与授权边界\n- [ ] 6–12 / 语文与幼儿线音质策略一致或有意识分层\n- [ ] 新关卡无需手搓整包即可出声\n\n## 关联\n- 评审：语音体验断层 · 中；产品与合规 · 中"
+  },
+  {
+    "key": "w2-session",
+    "title": "[Wave 2][P1] StageSession 抽象与共享反馈组件",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：各 Stage 重复 mistake / nudge / complete；都吃完整 `LevelDefinition`。VoiceNarrator / BGM 单例 + App 内路由也让流程测试难做。\n\n## 目标\n- `StageSession` 协议 + 按模板的窄输入类型\n- 共享反馈组件\n- 抽出可注入音频端口，让 Core 可测范围从 Models 扩到关卡会话逻辑\n\n## 验收\n- [ ] 至少 2–3 个 Stage 迁到共享会话协议\n- [ ] mistake/nudge/complete 反馈组件复用\n- [ ] 会话逻辑单测不依赖真实 TTS/BGM 单例\n\n## 关联\n- 评审：Stage 层抽象 · 中；状态与可测性 · 中"
+  },
+  {
+    "key": "w3-progress",
+    "title": "[Wave 3][P2] 存档 schema 版本化、家长门禁与掌握度报告",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：`UserDefaults` 扁平 key；家长预览仅长按开关。现有星级与解锁够玩，但缺薄弱知识点视图、家长门禁、跨设备同步与存档迁移策略。\n\n## 目标\n- 版本化 progress schema + 迁移策略\n- 家长 PIN / 门禁\n- 简单掌握度 / 薄弱点报告\n- 可选 iCloud 同步（可后置）\n\n## 验收\n- [ ] schema 变更有版本号与迁移路径单测\n- [ ] 家长区有 PIN（或等价门禁）\n- [ ] 至少一页「薄弱知识点」只读视图\n\n## 关联\n- 评审：存档与家长侧 · 中"
+  },
+  {
+    "key": "w3-art",
+    "title": "[Wave 3][P2] 视觉资产：从 emoji 过渡到主题插画",
+    "labels": ["enhancement"],
+    "body": "## 背景\n评审第三波建议：视觉资产从 emoji 过渡到主题插画，提升产品完成度与品牌感。\n\n## 目标\n- 为岛屿 / 守护者 / 关键反馈建立插画资产规范\n- 先替换最高频界面（地图、通关、守护者选择）\n- 保持零文字友好与动效层级\n\n## 验收\n- [ ] 资产目录与命名约定落地\n- [ ] 至少一条完整学段路径视觉一致（非 emoji 拼贴）\n\n## 关联\n- 评审建议落地顺序 · 第三波 #8"
+  },
+  {
+    "key": "w3-a11y",
+    "title": "[Wave 3][P2] 无障碍与动态字体",
+    "labels": ["enhancement", "accessibility"],
+    "body": "## 背景\n评审第三波建议补齐无障碍与动态字体，服务真实设备上的可读性与操作可达性。\n\n## 目标\n- Dynamic Type 在关卡题面 / 选项 / 家长报告中可用\n- VoiceOver 标签覆盖主流程关键控件\n- 触控目标与对比度满足基本指南\n\n## 验收\n- [ ] 主流程（选关 → 答题 → 通关）VoiceOver 可走通\n- [ ] 最大动态字体下关键布局不崩\n\n## 关联\n- 评审建议落地顺序 · 第三波 #9"
+  },
+  {
+    "key": "parallel-nav",
+    "title": "[Parallel][P1] 集中 AppStore / Coordinator，收敛手写路由",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：App 内手写 `AppRoute` + 嵌套 `ProgressManager` 字典；服务注入偏全局单例，流程测试难做。\n\n## 目标\n- 集中 `AppStore` / Coordinator\n- `NavigationStack` 或显式路由表\n- 可注入依赖，减少全局单例\n\n## 验收\n- [ ] 路由表或 Coordinator 成为唯一导航真相\n- [ ] 关键流程可在测试中驱动（不启完整 App 亦可）\n\n## 关联\n- 评审：应用状态与导航 · 中"
+  },
+  {
+    "key": "parallel-theme",
+    "title": "[Parallel][P2] 语义模型复用：岛屿/角色按学段解耦",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：`IslandTheme` / `GuardianHero` 被强套到教材关与语文关，语义违和。\n\n## 目标\n- 岛屿主题仅属 1–3\n- 其他轨道用单元/册主题与独立角色皮肤\n\n## 验收\n- [ ] 6–12 / 语文地图不再强依赖岛屿隐喻\n- [ ] 角色皮肤可按学科/学段配置\n\n## 关联\n- 评审：语义模型复用 · 低"
+  },
+  {
+    "key": "parallel-compliance",
+    "title": "[Parallel][P1] 产品与合规：商用音色、内容版权、学段口吻",
+    "labels": ["enhancement"],
+    "body": "## 背景\n现状：非商用音色；教材衍生内容；「小公主」口吻全龄统一。上架前需核对授权与版权边界。\n\n## 目标\n- 商用音色与授权核对清单\n- 学段口吻可配置\n- 上架前确认内容版权边界（教材衍生范围）\n\n## 验收\n- [ ] 写出上架前合规 checklist 并勾选责任人\n- [ ] 口吻配置至少支持按 AgeGroup 切换\n- [ ] 内容来源/授权备注进入内容管道元数据\n\n## 关联\n- 评审：产品与合规 · 中；与语音方案 issue 协同"
+  }
+]

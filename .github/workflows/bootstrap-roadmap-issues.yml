@@ -1,0 +1,199 @@
+name: Bootstrap roadmap issues
+
+on:
+  push:
+    branches:
+      - cursor/bootstrap-roadmap-issues-3161
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  create-issues:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create roadmap issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 <<'PY'
+          import json
+          import os
+          import subprocess
+          import urllib.parse
+
+          repo = os.environ["GH_REPO"]
+          path = "Tools/bootstrap-roadmap-issues/issues.json"
+          with open(path, encoding="utf-8") as f:
+              drafts = json.load(f)
+
+          def gh(*args: str) -> str:
+              result = subprocess.run(
+                  ["gh", *args],
+                  check=True,
+                  capture_output=True,
+                  text=True,
+              )
+              return result.stdout.strip()
+
+          def existing_titles() -> set[str]:
+              out = gh(
+                  "issue",
+                  "list",
+                  "--repo",
+                  repo,
+                  "--state",
+                  "all",
+                  "--limit",
+                  "200",
+                  "--json",
+                  "number,title",
+              )
+              return {item["title"] for item in json.loads(out)}
+
+          titles = existing_titles()
+          created: dict[str, int] = {}
+          epic_number = None
+
+          for draft in drafts:
+              title = draft["title"]
+              if title in titles:
+                  print(f"skip existing: {title}")
+                  # Resolve number for linking
+                  q = urllib.parse.quote(title)
+                  found = gh(
+                      "issue",
+                      "list",
+                      "--repo",
+                      repo,
+                      "--state",
+                      "all",
+                      "--search",
+                      f'is:issue in:title "{title}"',
+                      "--json",
+                      "number,title",
+                      "--limit",
+                      "5",
+                  )
+                  for item in json.loads(found):
+                      if item["title"] == title:
+                          created[draft["key"]] = item["number"]
+                          if draft["key"] == "epic":
+                              epic_number = item["number"]
+                          break
+                  continue
+
+              args = [
+                  "issue",
+                  "create",
+                  "--repo",
+                  repo,
+                  "--title",
+                  title,
+                  "--body",
+                  draft["body"],
+              ]
+              for label in draft.get("labels", []):
+                  args.extend(["--label", label])
+
+              url = gh(*args)
+              number = int(url.rstrip("/").split("/")[-1])
+              created[draft["key"]] = number
+              titles.add(title)
+              print(f"created #{number}: {title}")
+              if draft["key"] == "epic":
+                  epic_number = number
+
+          # Attach children as sub-issues of the epic when possible
+          if epic_number is not None:
+              for key, number in created.items():
+                  if key == "epic":
+                      continue
+                  # Resolve node/database id for sub-issue API
+                  meta = json.loads(
+                      gh(
+                          "api",
+                          f"repos/{repo}/issues/{number}",
+                          "--jq",
+                          "{id,number}",
+                      )
+                  )
+                  try:
+                      gh(
+                          "api",
+                          "--method",
+                          "POST",
+                          f"repos/{repo}/issues/{epic_number}/sub_issues",
+                          "-f",
+                          f"sub_issue_id={meta['id']}",
+                      )
+                      print(f"linked #{number} under epic #{epic_number}")
+                  except subprocess.CalledProcessError as exc:
+                      print(
+                          f"sub-issue link skipped for #{number}: "
+                          f"{exc.stderr or exc.stdout}"
+                      )
+
+              # Refresh epic body checklist with concrete issue links
+              checklist = []
+              order = [
+                  ("w1-payload", "Wave 1 · StagePayload"),
+                  ("w1-roadmap", "Wave 1 · Roadmap API"),
+                  ("w1-codegen", "Wave 1 · 统一 codegen"),
+                  ("w2-engines", "Wave 2 · 6–12 原生引擎"),
+                  ("w2-voice", "Wave 2 · 可商用语音"),
+                  ("w2-session", "Wave 2 · StageSession"),
+                  ("w3-progress", "Wave 3 · 存档/家长/掌握度"),
+                  ("w3-art", "Wave 3 · 主题插画"),
+                  ("w3-a11y", "Wave 3 · 无障碍"),
+                  ("parallel-nav", "Parallel · App 导航"),
+                  ("parallel-theme", "Parallel · 主题解耦"),
+                  ("parallel-compliance", "Parallel · 合规"),
+              ]
+              for key, label in order:
+                  n = created.get(key)
+                  if n:
+                      checklist.append(f"- [ ] #{n} {label}")
+
+              if checklist:
+                  current = gh(
+                      "issue",
+                      "view",
+                      str(epic_number),
+                      "--repo",
+                      repo,
+                      "--json",
+                      "body",
+                      "--jq",
+                      ".body",
+                  )
+                  marker = "## 子 Issue 清单"
+                  addition = marker + "\n" + "\n".join(checklist) + "\n"
+                  if marker in current:
+                      before, _, rest = current.partition(marker)
+                      # drop old checklist section until next heading or end
+                      parts = rest.split("\n## ", 1)
+                      tail = ("\n## " + parts[1]) if len(parts) == 2 else ""
+                      new_body = before.rstrip() + "\n\n" + addition + tail
+                  else:
+                      new_body = current.rstrip() + "\n\n" + addition
+                  gh(
+                      "issue",
+                      "edit",
+                      str(epic_number),
+                      "--repo",
+                      repo,
+                      "--body",
+                      new_body,
+                  )
+                  print(f"updated epic #{epic_number} checklist")
+
+          print("done", json.dumps(created, ensure_ascii=False))
+          PY
