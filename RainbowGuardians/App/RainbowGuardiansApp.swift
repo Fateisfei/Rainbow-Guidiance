@@ -50,10 +50,12 @@ struct RainbowGuardiansApp: App {
 
     @State private var selectedBand: AgeGroup = .oneToThree
     @State private var route: AppRoute = .ageSelection
+    private let toyCollection = ToyCollection()
 
     private enum AppRoute {
         case ageSelection
         case levelMap
+        case toyShelf
         case playing(LevelDefinition)
     }
 
@@ -66,10 +68,26 @@ struct RainbowGuardiansApp: App {
             Group {
                 switch route {
                 case .ageSelection:
-                    AgeSelectionView(selectedSubject: $selectedSubject, narrator: narrator) { band in
+                    AgeSelectionView(
+                        selectedSubject: $selectedSubject,
+                        narrator: narrator,
+                        toyCollection: toyCollection,
+                        onOpenCollection: {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                route = .toyShelf
+                            }
+                        }
+                    ) { band in
                         selectedBand = band
                         withAnimation(.easeInOut(duration: 0.3)) {
                             route = .levelMap
+                        }
+                    }
+
+                case .toyShelf:
+                    ToyShelfView(collection: toyCollection, narrator: narrator) {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            route = .ageSelection
                         }
                     }
 
@@ -97,6 +115,7 @@ struct RainbowGuardiansApp: App {
                         subject: selectedSubject,
                         initialLevel: level,
                         progressManager: activeManager,
+                        toyCollection: toyCollection,
                         narrator: narrator,
                         onExitToMap: {
                             withAnimation(.easeInOut(duration: 0.3)) {
