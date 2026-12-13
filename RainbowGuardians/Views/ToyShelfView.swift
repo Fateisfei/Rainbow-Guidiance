@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 玩具收藏柜。全部玩具都在架子上：没获得的是黑色剪影，获得的可以点，点了会抖动并闪亮。
+/// 玩具收藏柜。14 张资源图都在架子上：没获得的是黑色剪影，获得的可以点，点了会抖动并闪亮。
 struct ToyShelfView: View {
     let collection: ToyCollection
     @ObservedObject var narrator: VoiceNarrator
@@ -9,13 +9,17 @@ struct ToyShelfView: View {
     var body: some View {
         GeometryReader { geo in
             let compact = LandscapeChrome.isCompactHeight(geo.size.height)
-            let sideInset = max(16, geo.size.width * 0.03)
-            let columnCount = geo.size.width < 720 ? 4 : 6
-            let artSide = min(
-                compact ? 86 : 128,
-                (geo.size.width - sideInset * 2 - 12 * CGFloat(columnCount - 1)) / CGFloat(columnCount) - 6
+            let sideInset = max(12, geo.size.width * 0.025)
+            let columnCount = geo.size.width < 680 ? 5 : 7
+            let spacing: CGFloat = compact ? 8 : 12
+            let cellWidth = (
+                geo.size.width - sideInset * 2 - spacing * CGFloat(columnCount - 1)
+            ) / CGFloat(columnCount)
+            let artHeight = min(cellWidth * 1.28, max(84, (geo.size.height - 78) / 2.15))
+            let columns = Array(
+                repeating: GridItem(.flexible(), spacing: spacing),
+                count: columnCount
             )
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: columnCount)
 
             ZStack {
                 RainbowPalette.skyGradient.ignoresSafeArea()
@@ -25,12 +29,12 @@ struct ToyShelfView: View {
                         .padding(.horizontal, sideInset)
 
                     ScrollView(.vertical, showsIndicators: false) {
-                        LazyVGrid(columns: columns, spacing: compact ? 10 : 16) {
+                        LazyVGrid(columns: columns, spacing: compact ? 8 : 14) {
                             ForEach(collection.toys) { toy in
                                 ToyPedestal(
                                     toy: toy,
                                     owned: collection.isOwned(toy.id),
-                                    artSide: artSide,
+                                    artHeight: artHeight,
                                     narrator: narrator
                                 )
                             }
@@ -88,7 +92,7 @@ struct ToyShelfView: View {
 private struct ToyPedestal: View {
     let toy: ToyDefinition
     let owned: Bool
-    let artSide: CGFloat
+    let artHeight: CGFloat
     @ObservedObject var narrator: VoiceNarrator
 
     @State private var generation = 0
@@ -117,10 +121,10 @@ private struct ToyPedestal: View {
     private var face: some View {
         VStack(spacing: 4) {
             ZStack {
-                RoundedRectangle(cornerRadius: artSide * 0.22, style: .continuous)
+                RoundedRectangle(cornerRadius: artHeight * 0.16, style: .continuous)
                     .fill(owned ? Color.white : Color(white: 0.94))
                     .overlay(
-                        RoundedRectangle(cornerRadius: artSide * 0.22, style: .continuous)
+                        RoundedRectangle(cornerRadius: artHeight * 0.16, style: .continuous)
                             .stroke(
                                 owned
                                     ? AnyShapeStyle(RainbowPalette.rainbowLinearGradient)
@@ -130,25 +134,24 @@ private struct ToyPedestal: View {
                     )
                     .shadow(color: owned ? Color.pink.opacity(0.16) : Color.black.opacity(0.04), radius: 6, y: 3)
 
-                ToyArtwork(kind: toy.kind)
-                    .colorMultiply(owned ? .white : .black)
-                    .padding(artSide * 0.1)
+                ToyArtwork(toy: toy, silhouette: !owned)
+                    .padding(artHeight * 0.06)
                     .scaleEffect(pop)
                     .rotationEffect(.degrees(angle))
                     .shadow(color: burst ? Color.yellow.opacity(0.95) : .clear, radius: burst ? 16 : 0)
 
                 if showSparkles {
-                    ToySparkleBurst(burst: burst, side: artSide)
+                    ToySparkleBurst(burst: burst, side: artHeight)
                 }
             }
-            .frame(width: artSide, height: artSide)
+            .frame(height: artHeight)
 
             Text(owned ? toy.name : " ")
-                .font(.system(size: max(12, artSide * 0.16), weight: .heavy, design: .rounded))
+                .font(.system(size: max(11, artHeight * 0.12), weight: .heavy, design: .rounded))
                 .foregroundStyle(Color(red: 0.28, green: 0.22, blue: 0.40))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(height: max(16, artSide * 0.18))
+                .minimumScaleFactor(0.6)
+                .frame(height: max(14, artHeight * 0.14))
         }
     }
 
@@ -165,11 +168,10 @@ private struct ToyPedestal: View {
             angle = 0
             pop = 1
         }
-        // 先落一帧静止的星星，再在下一拍炸开，避免和重置挤在同一次刷新里直接淡掉。
         DispatchQueue.main.async {
             guard ticket == generation else { return }
             withAnimation(.spring(response: 0.22, dampingFraction: 0.42)) {
-                pop = 1.14
+                pop = 1.12
             }
             withAnimation(.easeOut(duration: 0.48)) {
                 burst = true
@@ -208,13 +210,13 @@ private struct ToySparkleBurst: View {
             ForEach(0..<8, id: \.self) { index in
                 let angle = Double(index) / 8 * 2 * Double.pi
                 Image(systemName: index.isMultiple(of: 2) ? "sparkle" : "star.fill")
-                    .font(.system(size: index.isMultiple(of: 3) ? side * 0.18 : side * 0.13, weight: .bold))
+                    .font(.system(size: index.isMultiple(of: 3) ? side * 0.16 : side * 0.11, weight: .bold))
                     .foregroundStyle(RainbowPalette.rainbowSpectrum[index % RainbowPalette.rainbowSpectrum.count])
                     .scaleEffect(burst ? 1.2 : 0.25)
                     .opacity(burst ? 0 : 1)
                     .offset(
-                        x: CGFloat(cos(angle)) * (burst ? side * 0.48 : 0),
-                        y: CGFloat(sin(angle)) * (burst ? side * 0.48 : 0)
+                        x: CGFloat(cos(angle)) * (burst ? side * 0.42 : 0),
+                        y: CGFloat(sin(angle)) * (burst ? side * 0.42 : 0)
                     )
             }
         }
@@ -222,377 +224,18 @@ private struct ToySparkleBurst: View {
     }
 }
 
-/// 彩色玩具画。未获得时由外层 `colorMultiply(.black)` 收成剪影，轮廓靠伸出的零件来认。
+/// 资源目录里的透明底玩具图。剪影把同一张图的不透明部分收成黑色。
 struct ToyArtwork: View {
-    let kind: ToyKind
+    let toy: ToyDefinition
+    var silhouette: Bool = false
 
     var body: some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
-            glyph(side: side)
-                .frame(width: side, height: side)
-                .position(x: geo.size.width / 2, y: geo.size.height / 2)
-        }
-        .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private func glyph(side: CGFloat) -> some View {
-        switch kind {
-        case .rainbowBall:
-            rainbowBall(side)
-        case .buildingBlock:
-            buildingBlock(side)
-        case .teddy:
-            teddy(side)
-        case .kite:
-            kite(side)
-        case .toyCar:
-            toyCar(side)
-        case .balloon:
-            balloon(side)
-        case .spinningTop:
-            spinningTop(side)
-        case .drum:
-            drum(side)
-        case .rocket:
-            rocket(side)
-        case .starWand:
-            starWand(side)
-        case .rubberDuck:
-            rubberDuck(side)
-        case .pinwheel:
-            pinwheel(side)
-        }
-    }
-
-    private func rainbowBall(_ s: CGFloat) -> some View {
-        let bands: [Color] = [
-            Color(red: 0.98, green: 0.38, blue: 0.48),
-            Color(red: 1.00, green: 0.62, blue: 0.24),
-            Color(red: 1.00, green: 0.84, blue: 0.28),
-            Color(red: 0.42, green: 0.80, blue: 0.48),
-            Color(red: 0.32, green: 0.66, blue: 0.96)
-        ]
-        return ZStack {
-            Circle()
-                .fill(bands[0])
-                .frame(width: s * 0.70, height: s * 0.70)
-            VStack(spacing: 0) {
-                ForEach(Array(bands.enumerated()), id: \.offset) { _, band in
-                    band.frame(height: s * 0.14)
-                }
-            }
-            .frame(width: s * 0.70, height: s * 0.70)
-            .clipShape(Circle())
-            Circle()
-                .fill(Color.white)
-                .frame(width: s * 0.16, height: s * 0.10)
-                .offset(x: -s * 0.14, y: -s * 0.14)
-            HStack(spacing: s * 0.01) {
-                Circle().fill(Color(red: 0.90, green: 0.22, blue: 0.42)).frame(width: s * 0.16, height: s * 0.16)
-                Circle().fill(Color(red: 0.90, green: 0.22, blue: 0.42)).frame(width: s * 0.16, height: s * 0.16)
-            }
-            .offset(y: -s * 0.40)
-            Circle()
-                .fill(Color(red: 0.72, green: 0.12, blue: 0.32))
-                .frame(width: s * 0.08, height: s * 0.08)
-                .offset(y: -s * 0.40)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func buildingBlock(_ s: CGFloat) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: s * 0.08, style: .continuous)
-                .fill(Color(red: 0.98, green: 0.55, blue: 0.18))
-                .frame(width: s * 0.62, height: s * 0.46)
-                .offset(y: s * 0.12)
-            RoundedRectangle(cornerRadius: s * 0.06, style: .continuous)
-                .fill(Color(red: 1.00, green: 0.78, blue: 0.32))
-                .frame(width: s * 0.62, height: s * 0.16)
-                .offset(y: -s * 0.12)
-            Circle()
-                .fill(Color(red: 0.92, green: 0.38, blue: 0.16))
-                .frame(width: s * 0.20, height: s * 0.20)
-                .offset(y: -s * 0.30)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func teddy(_ s: CGFloat) -> some View {
-        let fur = Color(red: 0.62, green: 0.40, blue: 0.24)
-        let belly = Color(red: 0.93, green: 0.76, blue: 0.58)
-        return ZStack {
-            Circle().fill(fur).frame(width: s * 0.26, height: s * 0.26).offset(x: -s * 0.24, y: -s * 0.30)
-            Circle().fill(fur).frame(width: s * 0.26, height: s * 0.26).offset(x: s * 0.24, y: -s * 0.30)
-            Ellipse().fill(fur).frame(width: s * 0.58, height: s * 0.46).offset(y: s * 0.20)
-            Circle().fill(fur).frame(width: s * 0.46, height: s * 0.46).offset(y: -s * 0.08)
-            Ellipse().fill(belly).frame(width: s * 0.22, height: s * 0.16).offset(y: s * 0.04)
-            Circle().fill(Color(red: 0.18, green: 0.10, blue: 0.08)).frame(width: s * 0.07, height: s * 0.07).offset(x: -s * 0.09, y: -s * 0.12)
-            Circle().fill(Color(red: 0.18, green: 0.10, blue: 0.08)).frame(width: s * 0.07, height: s * 0.07).offset(x: s * 0.09, y: -s * 0.12)
-            Ellipse().fill(Color(red: 0.36, green: 0.18, blue: 0.14)).frame(width: s * 0.10, height: s * 0.07).offset(y: s * 0.02)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func kite(_ s: CGFloat) -> some View {
-        ZStack {
-            DiamondShape()
-                .fill(Color(red: 0.36, green: 0.72, blue: 0.98))
-                .frame(width: s * 0.50, height: s * 0.58)
-                .offset(y: -s * 0.10)
-            DiamondShape()
-                .fill(Color(red: 1.00, green: 0.78, blue: 0.28))
-                .frame(width: s * 0.18, height: s * 0.22)
-                .offset(y: -s * 0.10)
-            DiamondShape()
-                .fill(Color(red: 0.96, green: 0.42, blue: 0.48))
-                .frame(width: s * 0.14, height: s * 0.16)
-                .offset(x: s * 0.18, y: s * 0.26)
-            DiamondShape()
-                .fill(Color(red: 0.98, green: 0.62, blue: 0.24))
-                .frame(width: s * 0.12, height: s * 0.14)
-                .offset(x: s * 0.30, y: s * 0.40)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func toyCar(_ s: CGFloat) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: s * 0.12, style: .continuous)
-                .fill(Color(red: 0.95, green: 0.32, blue: 0.34))
-                .frame(width: s * 0.78, height: s * 0.30)
-                .offset(y: s * 0.02)
-            RoundedRectangle(cornerRadius: s * 0.10, style: .continuous)
-                .fill(Color(red: 0.38, green: 0.72, blue: 0.96))
-                .frame(width: s * 0.36, height: s * 0.22)
-                .offset(y: -s * 0.20)
-            Circle().fill(Color(red: 0.18, green: 0.16, blue: 0.20)).frame(width: s * 0.22, height: s * 0.22).offset(x: -s * 0.22, y: s * 0.18)
-            Circle().fill(Color(red: 0.18, green: 0.16, blue: 0.20)).frame(width: s * 0.22, height: s * 0.22).offset(x: s * 0.22, y: s * 0.18)
-            Circle().fill(Color(red: 0.95, green: 0.82, blue: 0.30)).frame(width: s * 0.10, height: s * 0.10).offset(x: -s * 0.22, y: s * 0.18)
-            Circle().fill(Color(red: 0.95, green: 0.82, blue: 0.30)).frame(width: s * 0.10, height: s * 0.10).offset(x: s * 0.22, y: s * 0.18)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func balloon(_ s: CGFloat) -> some View {
-        ZStack {
-            Ellipse()
-                .fill(Color(red: 0.98, green: 0.38, blue: 0.62))
-                .frame(width: s * 0.52, height: s * 0.62)
-                .offset(y: -s * 0.12)
-            TriangleShape(pointingUp: false)
-                .fill(Color(red: 0.86, green: 0.22, blue: 0.46))
-                .frame(width: s * 0.12, height: s * 0.10)
-                .offset(y: s * 0.20)
-            Capsule()
-                .fill(Color(red: 0.28, green: 0.26, blue: 0.36))
-                .frame(width: s * 0.035, height: s * 0.28)
-                .offset(y: s * 0.38)
-            Ellipse()
-                .fill(Color.white)
-                .frame(width: s * 0.12, height: s * 0.08)
-                .offset(x: -s * 0.10, y: -s * 0.24)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func spinningTop(_ s: CGFloat) -> some View {
-        ZStack {
-            Ellipse()
-                .fill(Color(red: 0.45, green: 0.40, blue: 0.92))
-                .frame(width: s * 0.62, height: s * 0.18)
-                .offset(y: -s * 0.02)
-            TriangleShape(pointingUp: false)
-                .fill(Color(red: 0.98, green: 0.55, blue: 0.22))
-                .frame(width: s * 0.36, height: s * 0.40)
-                .offset(y: s * 0.16)
-            Circle()
-                .fill(Color(red: 0.98, green: 0.36, blue: 0.48))
-                .frame(width: s * 0.16, height: s * 0.16)
-                .offset(y: -s * 0.16)
-            Capsule()
-                .fill(Color(red: 0.28, green: 0.24, blue: 0.40))
-                .frame(width: s * 0.045, height: s * 0.16)
-                .offset(y: s * 0.40)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func drum(_ s: CGFloat) -> some View {
-        ZStack {
-            Capsule()
-                .fill(Color(red: 0.55, green: 0.32, blue: 0.16))
-                .frame(width: s * 0.07, height: s * 0.46)
-                .rotationEffect(.degrees(-38))
-                .offset(x: s * 0.20, y: -s * 0.16)
-            Capsule()
-                .fill(Color(red: 0.55, green: 0.32, blue: 0.16))
-                .frame(width: s * 0.07, height: s * 0.46)
-                .rotationEffect(.degrees(38))
-                .offset(x: -s * 0.20, y: -s * 0.16)
-            RoundedRectangle(cornerRadius: s * 0.08, style: .continuous)
-                .fill(Color(red: 0.92, green: 0.28, blue: 0.32))
-                .frame(width: s * 0.62, height: s * 0.36)
-                .offset(y: s * 0.12)
-            Ellipse()
-                .fill(Color(red: 0.98, green: 0.82, blue: 0.42))
-                .frame(width: s * 0.62, height: s * 0.20)
-                .offset(y: -s * 0.04)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func rocket(_ s: CGFloat) -> some View {
-        ZStack {
-            TriangleShape(pointingUp: false)
-                .fill(Color(red: 0.98, green: 0.55, blue: 0.18))
-                .frame(width: s * 0.22, height: s * 0.18)
-                .offset(y: s * 0.40)
-            TriangleShape()
-                .fill(Color(red: 0.36, green: 0.62, blue: 0.96))
-                .frame(width: s * 0.22, height: s * 0.20)
-                .offset(x: -s * 0.20, y: s * 0.16)
-            TriangleShape()
-                .fill(Color(red: 0.36, green: 0.62, blue: 0.96))
-                .frame(width: s * 0.22, height: s * 0.20)
-                .offset(x: s * 0.20, y: s * 0.16)
-            Capsule()
-                .fill(Color(red: 0.96, green: 0.96, blue: 0.98))
-                .frame(width: s * 0.32, height: s * 0.62)
-                .offset(y: -s * 0.02)
-            TriangleShape()
-                .fill(Color(red: 0.95, green: 0.32, blue: 0.36))
-                .frame(width: s * 0.32, height: s * 0.22)
-                .offset(y: -s * 0.36)
-            Circle()
-                .fill(Color(red: 0.32, green: 0.70, blue: 0.96))
-                .frame(width: s * 0.14, height: s * 0.14)
-                .offset(y: -s * 0.02)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func starWand(_ s: CGFloat) -> some View {
-        ZStack {
-            Capsule()
-                .fill(Color(red: 0.95, green: 0.78, blue: 0.42))
-                .frame(width: s * 0.08, height: s * 0.55)
-                .offset(y: s * 0.16)
-            StarShape()
-                .fill(Color(red: 1.00, green: 0.82, blue: 0.22))
-                .frame(width: s * 0.48, height: s * 0.48)
-                .offset(y: -s * 0.22)
-            Circle()
-                .fill(Color(red: 0.98, green: 0.46, blue: 0.55))
-                .frame(width: s * 0.12, height: s * 0.12)
-                .offset(y: s * 0.02)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func rubberDuck(_ s: CGFloat) -> some View {
-        let yellow = Color(red: 1.00, green: 0.82, blue: 0.22)
-        return ZStack {
-            Ellipse().fill(yellow).frame(width: s * 0.62, height: s * 0.42).offset(y: s * 0.12)
-            Circle().fill(yellow).frame(width: s * 0.36, height: s * 0.36).offset(x: s * 0.16, y: -s * 0.16)
-            Ellipse()
-                .fill(Color(red: 0.98, green: 0.55, blue: 0.16))
-                .frame(width: s * 0.20, height: s * 0.12)
-                .offset(x: s * 0.36, y: -s * 0.12)
-            Ellipse()
-                .fill(Color(red: 0.98, green: 0.62, blue: 0.20))
-                .frame(width: s * 0.22, height: s * 0.14)
-                .rotationEffect(.degrees(-20))
-                .offset(x: -s * 0.06, y: s * 0.08)
-            Circle()
-                .fill(Color(red: 0.18, green: 0.12, blue: 0.10))
-                .frame(width: s * 0.06, height: s * 0.06)
-                .offset(x: s * 0.22, y: -s * 0.22)
-        }
-        .frame(width: s, height: s)
-    }
-
-    private func pinwheel(_ s: CGFloat) -> some View {
-        let blades: [Color] = [
-            Color(red: 0.95, green: 0.32, blue: 0.40),
-            Color(red: 0.32, green: 0.66, blue: 0.96),
-            Color(red: 1.00, green: 0.78, blue: 0.24),
-            Color(red: 0.40, green: 0.78, blue: 0.46)
-        ]
-        return ZStack {
-            Capsule()
-                .fill(Color(red: 0.45, green: 0.30, blue: 0.18))
-                .frame(width: s * 0.06, height: s * 0.36)
-                .offset(y: s * 0.32)
-            ForEach(0..<4, id: \.self) { index in
-                TriangleShape()
-                    .fill(blades[index])
-                    .frame(width: s * 0.26, height: s * 0.32)
-                    .offset(y: -s * 0.16)
-                    .rotationEffect(.degrees(Double(index) * 90))
-            }
-            Circle()
-                .fill(Color.white)
-                .frame(width: s * 0.14, height: s * 0.14)
-        }
-        .frame(width: s, height: s)
-    }
-}
-
-private struct DiamondShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-private struct TriangleShape: Shape {
-    var pointingUp: Bool = true
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        if pointingUp {
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        } else {
-            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        }
-        path.closeSubpath()
-        return path
-    }
-}
-
-private struct StarShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let points = 5
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let outer = min(rect.width, rect.height) / 2
-        let inner = outer * 0.42
-        var path = Path()
-        for index in 0..<(points * 2) {
-            let radius = index.isMultiple(of: 2) ? outer : inner
-            let angle = (Double(index) * .pi / Double(points)) - .pi / 2
-            let point = CGPoint(
-                x: center.x + CGFloat(cos(angle)) * radius,
-                y: center.y + CGFloat(sin(angle)) * radius
-            )
-            if index == 0 {
-                path.move(to: point)
-            } else {
-                path.addLine(to: point)
-            }
-        }
-        path.closeSubpath()
-        return path
+        Image(toy.asset)
+            .resizable()
+            .interpolation(.high)
+            .antialiased(true)
+            .scaledToFit()
+            .colorMultiply(silhouette ? .black : .white)
+            .accessibilityHidden(true)
     }
 }

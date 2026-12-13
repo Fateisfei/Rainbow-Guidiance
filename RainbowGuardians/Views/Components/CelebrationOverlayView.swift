@@ -98,8 +98,8 @@ struct CelebrationOverlayView: View {
 
             if let unlockedToy {
                 HStack(spacing: 10) {
-                    ToyArtwork(kind: unlockedToy.kind)
-                        .frame(width: compact ? 44 : 56, height: compact ? 44 : 56)
+                    ToyArtwork(toy: unlockedToy)
+                        .frame(width: compact ? 36 : 46, height: compact ? 56 : 72)
                         .background(Circle().fill(Color(red: 1.0, green: 0.96, blue: 0.98)))
                     Text("新玩具入手：\(unlockedToy.name)")
                         .font(.system(size: compact ? 15 : 18, weight: .heavy, design: .rounded))
