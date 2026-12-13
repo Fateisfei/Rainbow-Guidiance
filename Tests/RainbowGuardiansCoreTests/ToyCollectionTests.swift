@@ -288,6 +288,87 @@ struct ToyCollectionTests {
         #expect(collection.ownedToyIDs == ["T001", "T002"])
     }
 
+    @Test("目录里没有可抽的玩具时，不把这座大关标成已发过")
+    func emptyCatalogLeavesTheGrantForLater() {
+        let storage = InMemoryProgressStorage()
+        let progress = mathProgress(.oneToThree, storage: storage)
+        let island = LevelRoadmap.groups(for: .oneToThree)[0]
+        starAll(island, progress: progress)
+
+        for toys in [[ToyDefinition](), [zeroWeightToy]] {
+            let missed = ToyCollection(storage: storage, toys: toys).unlockToyForFullStarMajorStage(
+                subject: .mathematics,
+                ageGroup: .oneToThree,
+                levelID: island.levels[0].id,
+                progress: progress,
+                randomIndex: { _ in
+                    Issue.record("没有可抽玩具时不应该抽签")
+                    return 0
+                }
+            )
+            #expect(missed == nil)
+        }
+
+        let restored = shelfCollection(storage)
+        let toy = restored.unlockToyForFullStarMajorStage(
+            subject: .mathematics,
+            ageGroup: .oneToThree,
+            levelID: island.levels[0].id,
+            progress: progress,
+            randomIndex: { _ in 0 }
+        )
+        #expect(toy?.id == "T001")
+        #expect(restored.ownedToyIDs == ["T001"])
+    }
+
+    @Test("收藏集齐后再满星，这座大关记为发过，以后加新玩具也不补发")
+    func fullShelfConsumesTheGrant() {
+        let storage = InMemoryProgressStorage()
+        let progress = mathProgress(.oneToThree, storage: storage)
+        let groups = LevelRoadmap.groups(for: .oneToThree)
+        let first = groups[0]
+        let second = groups[1]
+        let only = ToyDefinition(id: "only", name: "唯一", series: "测试", asset: "only", shape: "")
+        let extra = ToyDefinition(id: "extra", name: "新增", series: "测试", asset: "extra", shape: "")
+        starAll(first, progress: progress)
+        starAll(second, progress: progress)
+
+        let collection = ToyCollection(storage: storage, toys: [only])
+        let granted = collection.unlockToyForFullStarMajorStage(
+            subject: .mathematics,
+            ageGroup: .oneToThree,
+            levelID: first.levels[0].id,
+            progress: progress,
+            randomIndex: { _ in 0 }
+        )
+        #expect(granted?.id == "only")
+
+        var drew = false
+        let none = collection.unlockToyForFullStarMajorStage(
+            subject: .mathematics,
+            ageGroup: .oneToThree,
+            levelID: second.levels[0].id,
+            progress: progress,
+            randomIndex: { _ in
+                drew = true
+                return 0
+            }
+        )
+        #expect(none == nil)
+        #expect(drew == false)
+
+        let expanded = ToyCollection(storage: storage, toys: [only, extra])
+        let stillNone = expanded.unlockToyForFullStarMajorStage(
+            subject: .mathematics,
+            ageGroup: .oneToThree,
+            levelID: second.levels[0].id,
+            progress: progress,
+            randomIndex: { _ in 0 }
+        )
+        #expect(stillNone == nil)
+        #expect(expanded.ownedToyIDs == ["only"])
+    }
+
     @Test("玩具集齐后再满星一座大关，不会重复解锁")
     func fullShelfGrantsNothingMore() {
         let storage = InMemoryProgressStorage()
@@ -354,6 +435,10 @@ struct ToyCollectionTests {
         )
         #expect(toy == nil)
         #expect(collection.ownedToyIDs.isEmpty)
+    }
+
+    private var zeroWeightToy: ToyDefinition {
+        ToyDefinition(id: "blank", name: "空白", series: "测试", asset: "blank", shape: "", dropWeight: 0)
     }
 
     private func unlockFirstToy(randomIndex: @escaping (Int) -> Int) -> ToyDefinition? {

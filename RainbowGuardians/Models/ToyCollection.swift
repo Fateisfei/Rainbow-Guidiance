@@ -113,7 +113,9 @@ public final class ToyCollection {
     ///
     /// - Parameter randomIndex: 入参是尚未收集玩具的权重合计，返回 `0..<合计` 里的一个刻度。
     ///   越界刻度会被夹到合法范围。权重都是 1 时，这就是等权下标。
-    ///   大关还没满星、这组已经发过奖、或没有可抽的玩具时不会调用它。
+    ///   大关还没满星、这组已经发过奖、或没有权重大于 0 的未收集玩具时不会调用它。
+    ///   目录里一件可抽的玩具都没有时，不把这组标成已发过，资源补上后同一座大关还能发。
+    ///   可抽的玩具都已经收集齐时，把这组标成已发过。抽到玩具后，同时记下已获得和已发奖。
     /// - Returns: 新放进收藏的玩具；这次没有新玩具时为 nil。
     public func unlockToyForFullStarMajorStage(
         subject: Subject,
@@ -130,11 +132,16 @@ public final class ToyCollection {
 
         let claimKey = Keys.claimed(subject: subject, groupID: group.id)
         if storage.bool(forKey: claimKey) { return nil }
-        storage.set(true, forKey: claimKey)
 
-        let remaining = toys.filter { !isOwned($0.id) && $0.dropWeight > 0 }
+        let drawable = toys.filter { $0.dropWeight > 0 }
+        let remaining = drawable.filter { !isOwned($0.id) }
         let totalWeight = remaining.reduce(0) { $0 + $1.dropWeight }
-        guard totalWeight > 0 else { return nil }
+        guard totalWeight > 0 else {
+            if !drawable.isEmpty {
+                storage.set(true, forKey: claimKey)
+            }
+            return nil
+        }
         let unit = min(max(0, randomIndex(totalWeight)), totalWeight - 1)
         var cursor = 0
         let toy = remaining.first { candidate in
@@ -142,6 +149,7 @@ public final class ToyCollection {
             return unit < cursor
         } ?? remaining[remaining.count - 1]
         storage.set(true, forKey: Keys.owned(toy.id))
+        storage.set(true, forKey: claimKey)
         return toy
     }
 }
