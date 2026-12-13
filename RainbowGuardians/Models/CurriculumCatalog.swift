@@ -439,74 +439,8 @@ public enum LevelRoadmap {
 
     // MARK: 4-6 岁
 
-    /// 一个幼儿关卡的参数：所属单元、模板、目标数量 / 操作数、方位指令。
-    private struct ToddlerSpec {
-        let unitID: String
-        let template: StageTemplate
-        let prompt: String
-        var itemKind: VisualItemKind = .star
-        var targetCount: Int = 1
-        var left: Int = 0
-        var right: Int = 0
-        var options: [Int] = []
-        var extras: Int = 0
-        var relation: SpatialRelation? = nil
-        var anchor: SpatialAnchor = .tree
-        var clockTime: ClockReading? = nil
-        var clockChoices: [ClockReading] = []
-        var solidTarget: SolidShapeKind = .cube
-        var solidChoices: [SolidShapeKind] = []
-    }
-
-    /// 一年级上册 8 个单元 × 31 关（教材顺序：准备课 → 位置 → 5 以内 → 立体图形 → 6-10 → 11-20 → 钟表 → 进位加）。
-    private static let toddlerSpecs: [ToddlerSpec] = [
-        // 第 1 单元 准备课（4 关）：点数 3-6，逐关加干扰物
-        .init(unitID: "g1v1u1", template: .tapCount, prompt: "数一数，屏幕上有几颗星星？", itemKind: .star, targetCount: 3, extras: 1),
-        .init(unitID: "g1v1u1", template: .tapCount, prompt: "数一数，一共有几个苹果？", itemKind: .apple, targetCount: 4, extras: 2),
-        .init(unitID: "g1v1u1", template: .tapCount, prompt: "数一数，一共有几个气球？", itemKind: .balloon, targetCount: 5, extras: 2),
-        .init(unitID: "g1v1u1", template: .tapCount, prompt: "数一数，一共有几块饼干？", itemKind: .cookie, targetCount: 6, extras: 3),
-
-        // 第 2 单元 位置（4 关）：上 / 下 / 左 / 右
-        .init(unitID: "g1v1u2", template: .spatialPlace, prompt: "把小超人放到大树的上面！", relation: .above, anchor: .tree),
-        .init(unitID: "g1v1u2", template: .spatialPlace, prompt: "小超人想躲到小椅子的下面，帮帮他！", relation: .below, anchor: .table),
-        .init(unitID: "g1v1u2", template: .spatialPlace, prompt: "把彩虹球放到收纳箱的左边！", relation: .left, anchor: .box),
-        .init(unitID: "g1v1u2", template: .spatialPlace, prompt: "最后请把小超人放到书架的右边！", relation: .right, anchor: .shelf),
-
-        // 第 3 单元 5 以内数的认识和加减法（4 关）
-        .init(unitID: "g1v1u3", template: .visualAdd, prompt: "一颗宝石加一颗宝石，一共几颗？", itemKind: .gem, targetCount: 2, left: 1, right: 1, options: [2, 1, 3]),
-        .init(unitID: "g1v1u3", template: .visualAdd, prompt: "两颗糖再加两颗，一共几颗？", itemKind: .candy, targetCount: 4, left: 2, right: 2, options: [4, 3, 5]),
-        .init(unitID: "g1v1u3", template: .visualSubtract, prompt: "五个苹果吃掉两个，还剩几个？", itemKind: .apple, targetCount: 3, left: 5, right: 2, options: [3, 2, 4]),
-        .init(unitID: "g1v1u3", template: .visualSubtract, prompt: "四颗草莓拿走一颗，还剩几颗？", itemKind: .strawberry, targetCount: 3, left: 4, right: 1, options: [3, 2, 5]),
-
-        // 第 4 单元 认识图形（一）立体图形（4 关）：正方体 / 长方体 / 圆柱 / 球 各认一次
-        .init(unitID: "g1v1u4", template: .solidShape, prompt: "找一找，哪个和上面是同一种图形？", solidTarget: .cube, solidChoices: [.sphere, .cube, .cuboid]),
-        .init(unitID: "g1v1u4", template: .solidShape, prompt: "哪个是长方体？", solidTarget: .cuboid, solidChoices: [.cuboid, .cylinder, .cube]),
-        .init(unitID: "g1v1u4", template: .solidShape, prompt: "哪个是圆柱？它上下两个面一样大。", solidTarget: .cylinder, solidChoices: [.sphere, .cylinder, .cuboid]),
-        .init(unitID: "g1v1u4", template: .solidShape, prompt: "哪个是球？它圆圆的，到处滚。", solidTarget: .sphere, solidChoices: [.cylinder, .sphere, .cube]),
-
-        // 第 5 单元 6-10 的认识和加减法（3 关）
-        .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几只蝴蝶？", itemKind: .butterfly, targetCount: 7, extras: 1),
-        .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几片小叶子？", itemKind: .leaf, targetCount: 8, extras: 1),
-        .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几个泡泡？", itemKind: .bubble, targetCount: 9, extras: 2),
-        .init(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，宝石一共有几颗？", itemKind: .gem, targetCount: 10, extras: 2),
-
-        // 第 6 单元 11-20 的认识（4 关）
-        .init(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几颗糖？", itemKind: .candy, targetCount: 11),
-        .init(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几块饼干？", itemKind: .cookie, targetCount: 13),
-        .init(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几个气球？", itemKind: .balloon, targetCount: 15),
-        .init(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几块积木？", itemKind: .block, targetCount: 16),
-
-        // 第 7 单元 认识钟表（4 关）：整点 3 / 6 / 9，然后半点 3 点半
-        .init(unitID: "g1v1u7", template: .clockRead, prompt: "看看钟表，现在是几点？", clockTime: ClockReading(hour: 3, minute: 0), clockChoices: [ClockReading(hour: 3, minute: 0), ClockReading(hour: 4, minute: 0), ClockReading(hour: 2, minute: 0)]),
-        .init(unitID: "g1v1u7", template: .clockRead, prompt: "时针指到 6，分针指到 12，现在是几点？", clockTime: ClockReading(hour: 6, minute: 0), clockChoices: [ClockReading(hour: 6, minute: 0), ClockReading(hour: 7, minute: 0), ClockReading(hour: 5, minute: 0)]),
-        .init(unitID: "g1v1u7", template: .clockRead, prompt: "看看钟表，现在是几点？", clockTime: ClockReading(hour: 9, minute: 0), clockChoices: [ClockReading(hour: 9, minute: 0), ClockReading(hour: 10, minute: 0), ClockReading(hour: 8, minute: 0)]),
-        .init(unitID: "g1v1u7", template: .clockRead, prompt: "分针走到 6 啦，现在是几点半？", clockTime: ClockReading(hour: 3, minute: 30), clockChoices: [ClockReading(hour: 3, minute: 30), ClockReading(hour: 3, minute: 0), ClockReading(hour: 4, minute: 30)]),
-
-        // 第 8 单元 20 以内的进位加法（3 关）
-        .init(unitID: "g1v1u8", template: .visualAdd, prompt: "九颗宝石加两颗，一共几颗？", itemKind: .gem, targetCount: 11, left: 9, right: 2, options: [11, 10, 12]),
-        .init(unitID: "g1v1u8", template: .visualAdd, prompt: "八个苹果加五个，一共几个？", itemKind: .apple, targetCount: 13, left: 8, right: 5, options: [13, 12, 14]),
-        .init(unitID: "g1v1u8", template: .visualAdd, prompt: "八块饼干加九块，一共几块？", itemKind: .cookie, targetCount: 17, left: 8, right: 9, options: [17, 16, 18]),
-    ]
+    /// 一年级上册 8 个单元 × 31 关（由 `Tools/CurriculumData/toddler_specs.json` 生成）。
+    private static let toddlerSpecs: [CurriculumData.ToddlerSpec] = CurriculumData.toddlerSpecs
 
     private static let toddlerLevels: [LevelDefinition] = {
         toddlerSpecs.enumerated().map { offset, spec in

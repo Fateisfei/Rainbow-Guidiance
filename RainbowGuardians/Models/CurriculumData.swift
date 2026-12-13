@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - 教材单元与题目数据（由人教版 1-6 年级教材目录整理，勿手工改结构）
+// MARK: - 统一课程数据（由 Tools/CurriculumData/gen_curriculum.py 生成，勿手工改结构）
 
 public enum CurriculumData {
 
@@ -1114,5 +1114,525 @@ public enum CurriculumData {
         QuizQuestion(id: "g6v2u7-q1", unitID: "g6v2u7", stem: "4 支笔放进 3 个抽屉，至少有一个抽屉放几支？", options: ["2 支", "1 支", "4 支"], answerIndex: 0, visualNote: "自动分配后指出重复抽屉", difficulty: 5),
         QuizQuestion(id: "g6v2u7-q2", unitID: "g6v2u7", stem: "13 个人中，至少有几人生日在同一个月？", options: ["2 人", "3 人", "1 人"], answerIndex: 0, visualNote: "12 个月份格分配演示", difficulty: 5),
         QuizQuestion(id: "g6v2u7-q3", unitID: "g6v2u7", stem: "鸽巢原理说的是：东西比抽屉多时，一定有一个抽屉放？", options: ["2 个及以上", "1 个", "0 个"], answerIndex: 0, visualNote: "抽屉原理示意动画", difficulty: 5),
+    ]
+
+    /// 1–3 岁数学启蒙 30 关（由 Tools/CurriculumData/early_levels.json 生成）。
+    public static let earlyMathLevels: [LevelDefinition] = [
+        LevelDefinition(
+            id: 1,
+            island: .shapeMagicCamp,
+            guardian: .redFlame,
+            template: .shapeMatch,
+            itemKind: .gem,
+            voicePrompt: "把圆圆的红宝石，轻轻放进圆形小框框里哦！",
+            targetShapes: [.circle],
+            distractorShapes: [],
+            targetCount: 1
+        ),
+        LevelDefinition(
+            id: 2,
+            island: .shapeMagicCamp,
+            guardian: .orangeMonkey,
+            template: .shapeMatch,
+            itemKind: .gem,
+            voicePrompt: "找一找圆形和正方形，送它们回到魔法家园吧！",
+            targetShapes: [.circle, .square],
+            distractorShapes: [.heart],
+            targetCount: 2
+        ),
+        LevelDefinition(
+            id: 3,
+            island: .shapeMagicCamp,
+            guardian: .yellowChick,
+            template: .shapeMatch,
+            itemKind: .gem,
+            voicePrompt: "尖尖的三角形在哪里呢？我们把三个形状都轻轻放好吧！",
+            targetShapes: [.circle, .square, .triangle],
+            distractorShapes: [.star],
+            targetCount: 3
+        ),
+        LevelDefinition(
+            id: 4,
+            island: .shapeMagicCamp,
+            guardian: .yellowChick,
+            template: .tapCount,
+            itemKind: .star,
+            voicePrompt: SpokenPrompt.counting(item: .star),
+            targetCount: 2,
+            trayExtraKinds: [.gem],
+            trayExtraCount: 2
+        ),
+        LevelDefinition(
+            id: 5,
+            island: .shapeMagicCamp,
+            guardian: .pinkBunny,
+            template: .shapeMatch,
+            itemKind: .gem,
+            voicePrompt: "认一认闪亮的星形和爱心，把它们放进魔法小框框吧！",
+            targetShapes: [.star, .heart, .triangle],
+            distractorShapes: [.circle, .diamond],
+            targetCount: 3
+        ),
+        LevelDefinition(
+            id: 6,
+            island: .shapeMagicCamp,
+            guardian: .greenLamb,
+            template: .tapCount,
+            itemKind: .apple,
+            voicePrompt: SpokenPrompt.counting(item: .apple),
+            targetCount: 3,
+            trayExtraKinds: [.leaf],
+            trayExtraCount: 2
+        ),
+        LevelDefinition(
+            id: 7,
+            island: .rainbowCountPark,
+            guardian: .orangeMonkey,
+            template: .tapCount,
+            itemKind: .candy,
+            voicePrompt: SpokenPrompt.counting(item: .candy),
+            targetCount: 4,
+            trayExtraKinds: [.gem, .star],
+            trayExtraCount: 3
+        ),
+        LevelDefinition(
+            id: 8,
+            island: .rainbowCountPark,
+            guardian: .cyanWolf,
+            template: .tapCount,
+            itemKind: .butterfly,
+            voicePrompt: SpokenPrompt.counting(item: .butterfly),
+            targetCount: 5,
+            trayExtraKinds: [.leaf],
+            trayExtraCount: 3
+        ),
+        LevelDefinition(
+            id: 9,
+            island: .rainbowCountPark,
+            guardian: .bluePony,
+            template: .shapeMatch,
+            itemKind: .block,
+            voicePrompt: "认识长方形和菱形啦！把四个魔法图形送回家吧！",
+            targetShapes: [.rectangle, .diamond, .circle, .star],
+            distractorShapes: [.square, .triangle],
+            targetCount: 4
+        ),
+        LevelDefinition(
+            id: 10,
+            island: .rainbowCountPark,
+            guardian: .redFlame,
+            template: .tapCount,
+            itemKind: .strawberry,
+            voicePrompt: SpokenPrompt.counting(item: .strawberry),
+            targetCount: 6,
+            trayExtraKinds: [.apple],
+            trayExtraCount: 3
+        ),
+        LevelDefinition(
+            id: 11,
+            island: .rainbowCountPark,
+            guardian: .greenLamb,
+            template: .tapCount,
+            itemKind: .leaf,
+            voicePrompt: SpokenPrompt.counting(item: .leaf),
+            targetCount: 8,
+            trayExtraKinds: [.butterfly],
+            trayExtraCount: 4
+        ),
+        LevelDefinition(
+            id: 12,
+            island: .rainbowCountPark,
+            guardian: .pinkBunny,
+            template: .tapCount,
+            itemKind: .gem,
+            voicePrompt: SpokenPrompt.counting(item: .gem),
+            targetCount: 10,
+            trayExtraKinds: [.candy, .star],
+            trayExtraCount: 4
+        ),
+        LevelDefinition(
+            id: 13,
+            island: .superAddStation,
+            guardian: .redFlame,
+            template: .visualAdd,
+            itemKind: .apple,
+            voicePrompt: SpokenPrompt.addition(item: .apple, left: 1, right: 1),
+            leftOperand: 1,
+            rightOperand: 1,
+            answerOptions: [1, 2, 3],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 14,
+            island: .superAddStation,
+            guardian: .yellowChick,
+            template: .visualAdd,
+            itemKind: .star,
+            voicePrompt: SpokenPrompt.addition(item: .star, left: 2, right: 1),
+            leftOperand: 2,
+            rightOperand: 1,
+            answerOptions: [1, 3, 4],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 15,
+            island: .superAddStation,
+            guardian: .orangeMonkey,
+            template: .visualAdd,
+            itemKind: .block,
+            voicePrompt: SpokenPrompt.addition(item: .block, left: 2, right: 2),
+            leftOperand: 2,
+            rightOperand: 2,
+            answerOptions: [3, 4, 5],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 16,
+            island: .superAddStation,
+            guardian: .cyanWolf,
+            template: .visualAdd,
+            itemKind: .duck,
+            voicePrompt: SpokenPrompt.addition(item: .duck, left: 3, right: 2),
+            leftOperand: 3,
+            rightOperand: 2,
+            answerOptions: [4, 5, 7],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 17,
+            island: .superAddStation,
+            guardian: .greenLamb,
+            template: .visualAdd,
+            itemKind: .candy,
+            voicePrompt: SpokenPrompt.addition(item: .candy, left: 4, right: 3),
+            leftOperand: 4,
+            rightOperand: 3,
+            answerOptions: [5, 7, 8],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 18,
+            island: .superAddStation,
+            guardian: .bluePony,
+            template: .visualAdd,
+            itemKind: .gem,
+            voicePrompt: SpokenPrompt.addition(item: .gem, left: 5, right: 4),
+            leftOperand: 5,
+            rightOperand: 4,
+            answerOptions: [7, 9, 11],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 19,
+            island: .monsterSubValley,
+            guardian: .cyanWolf,
+            template: .visualSubtract,
+            itemKind: .balloon,
+            voicePrompt: SpokenPrompt.subtraction(item: .balloon, left: 3, right: 1),
+            leftOperand: 3,
+            rightOperand: 1,
+            answerOptions: [1, 2, 3],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 20,
+            island: .monsterSubValley,
+            guardian: .orangeMonkey,
+            template: .visualSubtract,
+            itemKind: .cookie,
+            voicePrompt: SpokenPrompt.subtraction(item: .cookie, left: 5, right: 2),
+            leftOperand: 5,
+            rightOperand: 2,
+            answerOptions: [2, 3, 5],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 21,
+            island: .monsterSubValley,
+            guardian: .yellowChick,
+            template: .visualSubtract,
+            itemKind: .butterfly,
+            voicePrompt: SpokenPrompt.subtraction(item: .butterfly, left: 7, right: 3),
+            leftOperand: 7,
+            rightOperand: 3,
+            answerOptions: [2, 4, 5],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 22,
+            island: .monsterSubValley,
+            guardian: .redFlame,
+            template: .visualSubtract,
+            itemKind: .strawberry,
+            voicePrompt: SpokenPrompt.subtraction(item: .strawberry, left: 9, right: 4),
+            leftOperand: 9,
+            rightOperand: 4,
+            answerOptions: [4, 5, 7],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 23,
+            island: .monsterSubValley,
+            guardian: .bluePony,
+            template: .visualAdd,
+            itemKind: .star,
+            voicePrompt: SpokenPrompt.addition(item: .star, left: 10, right: 2),
+            leftOperand: 10,
+            rightOperand: 2,
+            answerOptions: [10, 12, 14],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 24,
+            island: .monsterSubValley,
+            guardian: .greenLamb,
+            template: .tapCount,
+            itemKind: .apple,
+            voicePrompt: SpokenPrompt.counting(item: .apple),
+            targetCount: 15,
+            trayExtraKinds: [.star, .gem],
+            trayExtraCount: 5
+        ),
+        LevelDefinition(
+            id: 25,
+            island: .rainbowCastle20,
+            guardian: .pinkBunny,
+            template: .visualAdd,
+            itemKind: .gem,
+            voicePrompt: SpokenPrompt.addition(item: .gem, left: 10, right: 6),
+            leftOperand: 10,
+            rightOperand: 6,
+            answerOptions: [14, 16, 18],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 26,
+            island: .rainbowCastle20,
+            guardian: .yellowChick,
+            template: .patternBuild,
+            itemKind: .gem,
+            voicePrompt: "按规律补全彩虹桥，再把魔法光珠都点一点，数一数有几颗！",
+            patternSequence: [.circle, .square, .circle, .square, .circle],
+            missingPatternIndex: 4,
+            targetCount: 17,
+            trayExtraKinds: [.star],
+            trayExtraCount: 3
+        ),
+        LevelDefinition(
+            id: 27,
+            island: .rainbowCastle20,
+            guardian: .cyanWolf,
+            template: .visualAdd,
+            itemKind: .star,
+            voicePrompt: SpokenPrompt.addition(item: .star, left: 9, right: 9),
+            leftOperand: 9,
+            rightOperand: 9,
+            answerOptions: [16, 18, 20],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 28,
+            island: .rainbowCastle20,
+            guardian: .bluePony,
+            template: .visualSubtract,
+            itemKind: .bubble,
+            voicePrompt: SpokenPrompt.subtraction(item: .bubble, left: 19, right: 4),
+            leftOperand: 19,
+            rightOperand: 4,
+            answerOptions: [13, 15, 17],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+        LevelDefinition(
+            id: 29,
+            island: .rainbowCastle20,
+            guardian: .greenLamb,
+            template: .tapCount,
+            itemKind: .gem,
+            voicePrompt: SpokenPrompt.counting(item: .gem),
+            targetCount: 20,
+            trayExtraKinds: [.candy, .star],
+            trayExtraCount: 4
+        ),
+        LevelDefinition(
+            id: 30,
+            island: .rainbowCastle20,
+            guardian: .pinkBunny,
+            template: .visualAdd,
+            itemKind: .gem,
+            voicePrompt: SpokenPrompt.addition(item: .gem, left: 10, right: 10),
+            celebrationVoice: "哇！你通关了全部三十关，成为最闪亮的彩虹护卫队小英雄啦！",
+            leftOperand: 10,
+            rightOperand: 10,
+            answerOptions: [18, 19, 20],
+            roundCount: 3,
+            showsOptionNumberBadge: false
+        ),
+    ]
+
+    /// 4–6 岁（一年级上册）关卡配置（由 Tools/CurriculumData/toddler_specs.json 生成）。
+    public struct ToddlerSpec: Sendable {
+        public let unitID: String
+        public let template: StageTemplate
+        public let prompt: String
+        public let itemKind: VisualItemKind
+        public let targetCount: Int
+        public let left: Int
+        public let right: Int
+        public let options: [Int]
+        public let extras: Int
+        public let relation: SpatialRelation?
+        public let anchor: SpatialAnchor
+        public let clockTime: ClockReading?
+        public let clockChoices: [ClockReading]
+        public let solidTarget: SolidShapeKind
+        public let solidChoices: [SolidShapeKind]
+
+        public init(
+            unitID: String,
+            template: StageTemplate,
+            prompt: String,
+            itemKind: VisualItemKind = .star,
+            targetCount: Int = 1,
+            left: Int = 0,
+            right: Int = 0,
+            options: [Int] = [],
+            extras: Int = 0,
+            relation: SpatialRelation? = nil,
+            anchor: SpatialAnchor = .tree,
+            clockTime: ClockReading? = nil,
+            clockChoices: [ClockReading] = [],
+            solidTarget: SolidShapeKind = .cube,
+            solidChoices: [SolidShapeKind] = []
+        ) {
+            self.unitID = unitID
+            self.template = template
+            self.prompt = prompt
+            self.itemKind = itemKind
+            self.targetCount = targetCount
+            self.left = left
+            self.right = right
+            self.options = options
+            self.extras = extras
+            self.relation = relation
+            self.anchor = anchor
+            self.clockTime = clockTime
+            self.clockChoices = clockChoices
+            self.solidTarget = solidTarget
+            self.solidChoices = solidChoices
+        }
+    }
+
+    /// 一年级上册 8 个单元 × 31 关。
+    public static let toddlerSpecs: [ToddlerSpec] = [
+        ToddlerSpec(unitID: "g1v1u1", template: .tapCount, prompt: "数一数，屏幕上有几颗星星？", itemKind: .star, targetCount: 3, extras: 1),
+        ToddlerSpec(unitID: "g1v1u1", template: .tapCount, prompt: "数一数，一共有几个苹果？", itemKind: .apple, targetCount: 4, extras: 2),
+        ToddlerSpec(unitID: "g1v1u1", template: .tapCount, prompt: "数一数，一共有几个气球？", itemKind: .balloon, targetCount: 5, extras: 2),
+        ToddlerSpec(unitID: "g1v1u1", template: .tapCount, prompt: "数一数，一共有几块饼干？", itemKind: .cookie, targetCount: 6, extras: 3),
+        ToddlerSpec(unitID: "g1v1u2", template: .spatialPlace, prompt: "把小超人放到大树的上面！", relation: .above, anchor: .tree),
+        ToddlerSpec(unitID: "g1v1u2", template: .spatialPlace, prompt: "小超人想躲到小椅子的下面，帮帮他！", relation: .below, anchor: .table),
+        ToddlerSpec(unitID: "g1v1u2", template: .spatialPlace, prompt: "把彩虹球放到收纳箱的左边！", relation: .left, anchor: .box),
+        ToddlerSpec(unitID: "g1v1u2", template: .spatialPlace, prompt: "最后请把小超人放到书架的右边！", relation: .right, anchor: .shelf),
+        ToddlerSpec(unitID: "g1v1u3", template: .visualAdd, prompt: "一颗宝石加一颗宝石，一共几颗？", itemKind: .gem, targetCount: 2, left: 1, right: 1, options: [2, 1, 3]),
+        ToddlerSpec(unitID: "g1v1u3", template: .visualAdd, prompt: "两颗糖再加两颗，一共几颗？", itemKind: .candy, targetCount: 4, left: 2, right: 2, options: [4, 3, 5]),
+        ToddlerSpec(unitID: "g1v1u3", template: .visualSubtract, prompt: "五个苹果吃掉两个，还剩几个？", itemKind: .apple, targetCount: 3, left: 5, right: 2, options: [3, 2, 4]),
+        ToddlerSpec(unitID: "g1v1u3", template: .visualSubtract, prompt: "四颗草莓拿走一颗，还剩几颗？", itemKind: .strawberry, targetCount: 3, left: 4, right: 1, options: [3, 2, 5]),
+        ToddlerSpec(unitID: "g1v1u4", template: .solidShape, prompt: "找一找，哪个和上面是同一种图形？", solidTarget: .cube, solidChoices: [.sphere, .cube, .cuboid]),
+        ToddlerSpec(unitID: "g1v1u4", template: .solidShape, prompt: "哪个是长方体？", solidTarget: .cuboid, solidChoices: [.cuboid, .cylinder, .cube]),
+        ToddlerSpec(unitID: "g1v1u4", template: .solidShape, prompt: "哪个是圆柱？它上下两个面一样大。", solidTarget: .cylinder, solidChoices: [.sphere, .cylinder, .cuboid]),
+        ToddlerSpec(unitID: "g1v1u4", template: .solidShape, prompt: "哪个是球？它圆圆的，到处滚。", solidTarget: .sphere, solidChoices: [.cylinder, .sphere, .cube]),
+        ToddlerSpec(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几只蝴蝶？", itemKind: .butterfly, targetCount: 7, extras: 1),
+        ToddlerSpec(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几片小叶子？", itemKind: .leaf, targetCount: 8, extras: 1),
+        ToddlerSpec(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，一共有几个泡泡？", itemKind: .bubble, targetCount: 9, extras: 2),
+        ToddlerSpec(unitID: "g1v1u5", template: .tapCount, prompt: "数一数，宝石一共有几颗？", itemKind: .gem, targetCount: 10, extras: 2),
+        ToddlerSpec(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几颗糖？", itemKind: .candy, targetCount: 11),
+        ToddlerSpec(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几块饼干？", itemKind: .cookie, targetCount: 13),
+        ToddlerSpec(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几个气球？", itemKind: .balloon, targetCount: 15),
+        ToddlerSpec(unitID: "g1v1u6", template: .tapCount, prompt: "数一数，一共有几块积木？", itemKind: .block, targetCount: 16),
+        ToddlerSpec(unitID: "g1v1u7", template: .clockRead, prompt: "看看钟表，现在是几点？", clockTime: ClockReading(hour: 3, minute: 0), clockChoices: [ClockReading(hour: 3, minute: 0), ClockReading(hour: 4, minute: 0), ClockReading(hour: 2, minute: 0)]),
+        ToddlerSpec(unitID: "g1v1u7", template: .clockRead, prompt: "时针指到 6，分针指到 12，现在是几点？", clockTime: ClockReading(hour: 6, minute: 0), clockChoices: [ClockReading(hour: 6, minute: 0), ClockReading(hour: 7, minute: 0), ClockReading(hour: 5, minute: 0)]),
+        ToddlerSpec(unitID: "g1v1u7", template: .clockRead, prompt: "看看钟表，现在是几点？", clockTime: ClockReading(hour: 9, minute: 0), clockChoices: [ClockReading(hour: 9, minute: 0), ClockReading(hour: 10, minute: 0), ClockReading(hour: 8, minute: 0)]),
+        ToddlerSpec(unitID: "g1v1u7", template: .clockRead, prompt: "分针走到 6 啦，现在是几点半？", clockTime: ClockReading(hour: 3, minute: 30), clockChoices: [ClockReading(hour: 3, minute: 30), ClockReading(hour: 3, minute: 0), ClockReading(hour: 4, minute: 30)]),
+        ToddlerSpec(unitID: "g1v1u8", template: .visualAdd, prompt: "九颗宝石加两颗，一共几颗？", itemKind: .gem, targetCount: 11, left: 9, right: 2, options: [11, 10, 12]),
+        ToddlerSpec(unitID: "g1v1u8", template: .visualAdd, prompt: "八个苹果加五个，一共几个？", itemKind: .apple, targetCount: 13, left: 8, right: 5, options: [13, 12, 14]),
+        ToddlerSpec(unitID: "g1v1u8", template: .visualAdd, prompt: "八块饼干加九块，一共几块？", itemKind: .cookie, targetCount: 17, left: 8, right: 9, options: [17, 16, 18]),
+    ]
+
+    /// 语文启蒙分学段课程数据（由 Tools/CurriculumData/chinese_lessons.json 生成）。
+    public static let chineseLessons: [AgeGroup: [ChineseLesson]] = [
+        .oneToThree: [
+            ChineseLesson(kind: .pinyin, target: "a", spokenTarget: "啊", options: ["a", "o", "e"], answerIndex: 0, exampleWord: "阿姨", exampleEmoji: "👩"),
+            ChineseLesson(kind: .pinyin, target: "o", spokenTarget: "喔", options: ["o", "a", "u"], answerIndex: 0, exampleWord: "公鸡", exampleEmoji: "🐓"),
+            ChineseLesson(kind: .pinyin, target: "e", spokenTarget: "鹅", options: ["e", "i", "a"], answerIndex: 0, exampleWord: "白鹅", exampleEmoji: "🦢"),
+            ChineseLesson(kind: .pinyin, target: "i", spokenTarget: "衣", options: ["i", "u", "e"], answerIndex: 0, exampleWord: "衣服", exampleEmoji: "👕"),
+            ChineseLesson(kind: .pinyin, target: "u", spokenTarget: "乌", options: ["u", "ü", "o"], answerIndex: 0, exampleWord: "乌龟", exampleEmoji: "🐢"),
+            ChineseLesson(kind: .pinyin, target: "ü", spokenTarget: "迂", options: ["ü", "u", "i"], answerIndex: 0, exampleWord: "小鱼", exampleEmoji: "🐟"),
+            ChineseLesson(kind: .character, target: "日", options: ["日", "月", "口"], answerIndex: 0, exampleWord: "太阳", exampleEmoji: "☀️"),
+            ChineseLesson(kind: .character, target: "月", options: ["月", "日", "目"], answerIndex: 0, exampleWord: "月亮", exampleEmoji: "🌙"),
+            ChineseLesson(kind: .character, target: "山", options: ["山", "水", "火"], answerIndex: 0, exampleWord: "高山", exampleEmoji: "⛰️"),
+            ChineseLesson(kind: .character, target: "水", options: ["水", "木", "小"], answerIndex: 0, exampleWord: "河水", exampleEmoji: "💧"),
+            ChineseLesson(kind: .character, target: "火", options: ["火", "大", "人"], answerIndex: 0, exampleWord: "火苗", exampleEmoji: "🔥"),
+            ChineseLesson(kind: .character, target: "木", options: ["木", "禾", "本"], answerIndex: 0, exampleWord: "树木", exampleEmoji: "🌳"),
+            ChineseLesson(kind: .writing, target: "一", exampleWord: "一个", exampleEmoji: "1️⃣", writingTip: "从左向右，写一横。"),
+            ChineseLesson(kind: .writing, target: "二", exampleWord: "两个", exampleEmoji: "2️⃣", writingTip: "先写上横，再写下横。"),
+            ChineseLesson(kind: .writing, target: "三", exampleWord: "三个", exampleEmoji: "3️⃣", writingTip: "从上到下，写三横。"),
+            ChineseLesson(kind: .writing, target: "人", exampleWord: "一个人", exampleEmoji: "🧍", writingTip: "先写撇，再写捺。"),
+            ChineseLesson(kind: .writing, target: "口", exampleWord: "小口", exampleEmoji: "👄", writingTip: "先写竖，再写横折，最后封口。"),
+            ChineseLesson(kind: .writing, target: "日", exampleWord: "日光", exampleEmoji: "☀️", writingTip: "先写外框，再写中间一横。"),
+        ],
+        .fourToSix: [
+            ChineseLesson(kind: .pinyin, target: "b", spokenTarget: "播", options: ["b", "p", "m"], answerIndex: 0, exampleWord: "爸爸", exampleEmoji: "👨"),
+            ChineseLesson(kind: .pinyin, target: "p", spokenTarget: "坡", options: ["p", "b", "t"], answerIndex: 0, exampleWord: "山坡", exampleEmoji: "⛰️"),
+            ChineseLesson(kind: .pinyin, target: "m", spokenTarget: "摸", options: ["m", "f", "n"], answerIndex: 0, exampleWord: "妈妈", exampleEmoji: "👩"),
+            ChineseLesson(kind: .pinyin, target: "f", spokenTarget: "佛", options: ["f", "p", "b"], answerIndex: 0, exampleWord: "风车", exampleEmoji: "🌬️"),
+            ChineseLesson(kind: .pinyin, target: "d", spokenTarget: "得", options: ["d", "t", "b"], answerIndex: 0, exampleWord: "大象", exampleEmoji: "🐘"),
+            ChineseLesson(kind: .pinyin, target: "t", spokenTarget: "特", options: ["t", "d", "p"], answerIndex: 0, exampleWord: "太阳", exampleEmoji: "☀️"),
+            ChineseLesson(kind: .character, target: "天", options: ["天", "大", "夫"], answerIndex: 0, exampleWord: "天空", exampleEmoji: "🌤️"),
+            ChineseLesson(kind: .character, target: "地", options: ["地", "他", "池"], answerIndex: 0, exampleWord: "大地", exampleEmoji: "🌍"),
+            ChineseLesson(kind: .character, target: "云", options: ["云", "去", "会"], answerIndex: 0, exampleWord: "白云", exampleEmoji: "☁️"),
+            ChineseLesson(kind: .character, target: "雨", options: ["雨", "雪", "雷"], answerIndex: 0, exampleWord: "下雨", exampleEmoji: "🌧️"),
+            ChineseLesson(kind: .character, target: "田", options: ["田", "口", "日"], answerIndex: 0, exampleWord: "田地", exampleEmoji: "🌾"),
+            ChineseLesson(kind: .character, target: "禾", options: ["禾", "木", "本"], answerIndex: 0, exampleWord: "禾苗", exampleEmoji: "🌱"),
+            ChineseLesson(kind: .writing, target: "上", exampleWord: "向上", exampleEmoji: "⬆️", writingTip: "先写竖，再写短横，最后写长横。"),
+            ChineseLesson(kind: .writing, target: "下", exampleWord: "向下", exampleEmoji: "⬇️", writingTip: "先写横，再写竖，最后写点。"),
+            ChineseLesson(kind: .writing, target: "大", exampleWord: "大象", exampleEmoji: "🐘", writingTip: "先写横，再写撇和捺。"),
+            ChineseLesson(kind: .writing, target: "小", exampleWord: "小鸟", exampleEmoji: "🐦", writingTip: "先写竖钩，再写左右两点。"),
+            ChineseLesson(kind: .writing, target: "土", exampleWord: "土地", exampleEmoji: "🟫", writingTip: "先写短横，再写竖，最后写长横。"),
+            ChineseLesson(kind: .writing, target: "王", exampleWord: "国王", exampleEmoji: "🤴", writingTip: "先写两横，再写竖，最后写长横。"),
+        ],
+        .sixToTwelve: [
+            ChineseLesson(kind: .pinyin, target: "z", spokenTarget: "资", options: ["z", "zh", "c"], answerIndex: 0, exampleWord: "自己", exampleEmoji: "🧒"),
+            ChineseLesson(kind: .pinyin, target: "c", spokenTarget: "雌", options: ["c", "ch", "s"], answerIndex: 0, exampleWord: "草地", exampleEmoji: "🌱"),
+            ChineseLesson(kind: .pinyin, target: "s", spokenTarget: "思", options: ["s", "sh", "z"], answerIndex: 0, exampleWord: "思考", exampleEmoji: "💭"),
+            ChineseLesson(kind: .pinyin, target: "zh", spokenTarget: "知", options: ["zh", "z", "ch"], answerIndex: 0, exampleWord: "知道", exampleEmoji: "💡"),
+            ChineseLesson(kind: .pinyin, target: "ch", spokenTarget: "吃", options: ["ch", "c", "sh"], answerIndex: 0, exampleWord: "吃饭", exampleEmoji: "🍚"),
+            ChineseLesson(kind: .pinyin, target: "sh", spokenTarget: "诗", options: ["sh", "s", "zh"], answerIndex: 0, exampleWord: "书本", exampleEmoji: "📚"),
+            ChineseLesson(kind: .character, target: "休", options: ["休", "体", "林"], answerIndex: 0, exampleWord: "休息", exampleEmoji: "🛋️"),
+            ChineseLesson(kind: .character, target: "明", options: ["明", "朋", "晴"], answerIndex: 0, exampleWord: "明亮", exampleEmoji: "✨"),
+            ChineseLesson(kind: .character, target: "林", options: ["林", "森", "休"], answerIndex: 0, exampleWord: "树林", exampleEmoji: "🌲"),
+            ChineseLesson(kind: .character, target: "森", options: ["森", "林", "众"], answerIndex: 0, exampleWord: "森林", exampleEmoji: "🌳"),
+            ChineseLesson(kind: .character, target: "从", options: ["从", "众", "人"], answerIndex: 0, exampleWord: "跟从", exampleEmoji: "👣"),
+            ChineseLesson(kind: .character, target: "众", options: ["众", "从", "合"], answerIndex: 0, exampleWord: "众人", exampleEmoji: "👨‍👩‍👧"),
+            ChineseLesson(kind: .writing, target: "中", exampleWord: "中间", exampleEmoji: "🎯", writingTip: "先写口，再用一竖穿过中间。"),
+            ChineseLesson(kind: .writing, target: "心", exampleWord: "开心", exampleEmoji: "❤️", writingTip: "注意卧钩和三个点的位置。"),
+            ChineseLesson(kind: .writing, target: "云", exampleWord: "云朵", exampleEmoji: "☁️", writingTip: "先写两横，再写撇折和点。"),
+            ChineseLesson(kind: .writing, target: "天", exampleWord: "天空", exampleEmoji: "🌤️", writingTip: "先写两横，再写撇和捺。"),
+            ChineseLesson(kind: .writing, target: "木", exampleWord: "树木", exampleEmoji: "🌳", writingTip: "先写横和竖，再写撇和捺。"),
+            ChineseLesson(kind: .writing, target: "禾", exampleWord: "禾苗", exampleEmoji: "🌾", writingTip: "先写撇，再按木字的笔顺书写。"),
+        ],
+        .twelvePlus: [],
     ]
 }

@@ -7,16 +7,21 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| `g1.json` / `g2.json` / `g34.json` / `g56.json` | 单元清单，一行一个单元，10 列：学段建议、年级、册、册内序号、单元名、核心知识点、认知难度 1-5、难度层级、典型题型、关卡化建议 |
-| `q1.json` … `q6.json` | 题目库，一行一道题，7 元组：年级、册(1/2)、册内单元序号、题干、选项、正确答案下标、可视化描述 |
-| `gen_curriculum.py` | 把上面两类 JSON 合成 Swift 源文件 |
+| `g1.json` / `g2.json` / `g34.json` / `g56.json` | 6–12 岁数学单元清单，一行一个单元，10 列：学段建议、年级、册、册内序号、单元名、核心知识点、认知难度 1-5、难度层级、典型题型、关卡化建议 |
+| `q1.json` … `q6.json` | 6–12 岁数学题目库，一行一道题，7/8 元组：年级、册(1/2)、册内单元序号、题干、选项、正确答案下标、可视化描述、可选配图 |
+| `early_levels.json` | 1–3 岁数学启蒙 30 关配置 |
+| `toddler_specs.json` | 4–6 岁（一年级上册）31 关原生玩法配置 |
+| `chinese_lessons.json` | 语文学科（1–3 / 4–6 / 6–12）分学段课程数据 |
+| `codegen_core.py` / `track_validators.py` / `gen_curriculum.py` | 统一 schema 校验与 Swift 代码生成脚本 |
 
-合计 108 个单元、348 道题（一年级上册 8 个单元各 6 题，供 6-12 岁抽题；其余单元各 3 题）。
+合计：1–3 岁数学 30 关、4–6 岁数学 31 关、6–12 岁数学 108 单元 / 348 道题、语文 54 关。
 
-## 重新生成
+## 重新生成与校验
 
 ```bash
 python3 Tools/CurriculumData/gen_curriculum.py RainbowGuardians/Models/CurriculumData.swift
+python3 Tools/CurriculumData/gen_curriculum.py --check RainbowGuardians/Models/CurriculumData.swift
+python3 -m unittest discover -s Tools/CurriculumData -p "test_*.py" -v
 ```
 
 脚本有几条固定规则，改数据时必须遵守，否则会被 `CurriculumCatalogTests` 拦下：
