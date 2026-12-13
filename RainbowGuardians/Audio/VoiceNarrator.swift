@@ -3,13 +3,15 @@ import Foundation
 
 /// Zero-text audio companion: speaks gentle Mandarin prompts and plays soft synthesized chimes.
 @MainActor
-final class VoiceNarrator: ObservableObject {
+final class VoiceNarrator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     static let shared = VoiceNarrator()
 
     private let synthesizer = AVSpeechSynthesizer()
     private let audioEngine = AVAudioEngine()
     private let playerNode = AVAudioPlayerNode()
     private var isAudioEngineReady = false
+    private var pinyinFinalUtteranceID: ObjectIdentifier?
+    private var isPinyinNarrationActive = false
 
     /// Warmest available Mandarin voice, preferred once at launch.
     private lazy var preferredVoice: AVSpeechSynthesisVoice? = {
@@ -23,7 +25,9 @@ final class VoiceNarrator: ObservableObject {
 
     @Published var isMuted: Bool = false
 
-    private init() {
+    private override init() {
+        super.init()
+        synthesizer.delegate = self
         configureAudioSession()
         setupAudioEngine()
     }
@@ -53,19 +57,91 @@ final class VoiceNarrator: ObservableObject {
     func speak(_ text: String, interrupt: Bool = true) {
         guard !isMuted, !text.isEmpty else { return }
         if interrupt { stopSpeaking() }
+        synthesizer.speak(makeUtterance(text))
+    }
+
+    /// 拼音题的说明与目标发音分成独立语句，避免一个很短的音节被前后提示语遮盖。
+    /// 初次进关包含答题说明；题卡上的“播放发音”只重播目标两遍。
+    func speakPinyin(_ spokenTarget: String, includeInstructions: Bool = false) {
+        let target = spokenTarget.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !isMuted, !target.isEmpty else { return }
+
+        stopSpeaking()
+        isPinyinNarrationActive = true
+        BackgroundMusicPlayer.shared.setDucked(true)
+
+        var utterances: [AVSpeechUtterance] = []
+        if includeInstructions {
+            let intro = makeUtterance("仔细听。")
+            intro.postUtteranceDelay = 0.40
+            utterances.append(intro)
+        }
+
+        let firstTarget = makeUtterance(target, rate: 0.34, pitch: 1.08, volume: 1.0)
+        firstTarget.postUtteranceDelay = 0.40
+        utterances.append(firstTarget)
+
+        let secondTarget = makeUtterance(target, rate: 0.34, pitch: 1.08, volume: 1.0)
+        secondTarget.postUtteranceDelay = includeInstructions ? 0.40 : 0
+        utterances.append(secondTarget)
+
+        if includeInstructions {
+            utterances.append(makeUtterance("选出你听到的拼音。"))
+        }
+
+        pinyinFinalUtteranceID = utterances.last.map(ObjectIdentifier.init)
+        utterances.forEach(synthesizer.speak)
+    }
+
+    private func makeUtterance(
+        _ text: String,
+        rate: Float = 0.40,
+        pitch: Float = 1.28,
+        volume: Float = 0.95
+    ) -> AVSpeechUtterance {
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = preferredVoice ?? AVSpeechSynthesisVoice(language: "zh-CN")
-        utterance.rate = 0.40
-        utterance.pitchMultiplier = 1.28
-        utterance.volume = 0.95
-        synthesizer.speak(utterance)
+        utterance.rate = rate
+        utterance.pitchMultiplier = pitch
+        utterance.volume = volume
+        return utterance
     }
 
     func stopSpeaking() {
+        isPinyinNarrationActive = false
+        pinyinFinalUtteranceID = nil
+        BackgroundMusicPlayer.shared.setDucked(false)
         clipPlayer.stop()
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
+    }
+
+    nonisolated func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer,
+        didFinish utterance: AVSpeechUtterance
+    ) {
+        let utteranceID = ObjectIdentifier(utterance)
+        Task { @MainActor in
+            finishPinyinNarration(ifFinished: utteranceID)
+        }
+    }
+
+    nonisolated func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer,
+        didCancel utterance: AVSpeechUtterance
+    ) {
+        let utteranceID = ObjectIdentifier(utterance)
+        Task { @MainActor in
+            finishPinyinNarration(ifFinished: utteranceID)
+        }
+    }
+
+    private func finishPinyinNarration(ifFinished utteranceID: ObjectIdentifier) {
+        guard isPinyinNarrationActive, utteranceID == pinyinFinalUtteranceID else { return }
+        isPinyinNarrationActive = false
+        pinyinFinalUtteranceID = nil
+        BackgroundMusicPlayer.shared.setDucked(false)
     }
 
     // MARK: - Bundled clip playback (Xiao Ya female voice)
@@ -80,6 +156,7 @@ final class VoiceNarrator: ObservableObject {
 
     private func playClips(_ keys: [String]) {
         guard !isMuted else { return }
+        stopSpeaking()
         clipPlayer.play(keys)
     }
 
@@ -119,6 +196,12 @@ final class VoiceNarrator: ObservableObject {
     /// A rewritten or dynamic line falls back to system speech, so an older
     /// level clip is not replayed and a missing file does not leave silence.
     func speakLevelPrompt(levelId: Int, text: String? = nil) {
+        if let lesson = LevelRoadmap.level(id: levelId, subject: .chinese)?.chineseLesson,
+           lesson.kind == .pinyin {
+            speakPinyin(lesson.spokenTarget, includeInstructions: true)
+            return
+        }
+
         let line = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !line.isEmpty {
             speakResolved(line)
@@ -130,7 +213,6 @@ final class VoiceNarrator: ObservableObject {
 
     private func speakResolved(_ line: String) {
         if let key = clipPlayer.clipKey(matching: line) {
-            stopSpeaking()
             playClips([key])
         } else {
             speak(line)

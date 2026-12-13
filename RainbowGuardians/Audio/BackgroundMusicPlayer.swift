@@ -10,6 +10,8 @@ final class BackgroundMusicPlayer: NSObject, ObservableObject, AVAudioPlayerDele
 
     /// BGM sits well under the spoken prompts so the narration stays clear.
     private let backgroundVolume: Float = 0.30
+    private let duckedVolume: Float = 0.05
+    private var isDucked = false
 
     /// Bundled tracks in playback order: opening theme, then ending theme.
     private let trackNames = ["bgm_theme", "bgm_ending"]
@@ -45,7 +47,7 @@ final class BackgroundMusicPlayer: NSObject, ObservableObject, AVAudioPlayerDele
         do {
             let player = try AVAudioPlayer(contentsOf: url)
             player.numberOfLoops = 0 // advance to the next track on completion
-            player.volume = backgroundVolume
+            player.volume = isDucked ? duckedVolume : backgroundVolume
             player.delegate = self
             player.prepareToPlay()
             self.player = player
@@ -75,6 +77,13 @@ final class BackgroundMusicPlayer: NSObject, ObservableObject, AVAudioPlayerDele
         player?.stop()
         player?.currentTime = 0
         play()
+    }
+
+    /// Lowers the music only while a pinyin prompt is speaking, then smoothly restores it.
+    func setDucked(_ ducked: Bool) {
+        guard isDucked != ducked else { return }
+        isDucked = ducked
+        player?.setVolume(ducked ? duckedVolume : backgroundVolume, fadeDuration: 0.15)
     }
 
     /// Mirrors the narrator's shared mute switch: silence BGM when muted, resume otherwise.

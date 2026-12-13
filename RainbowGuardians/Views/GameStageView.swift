@@ -5,6 +5,7 @@ struct GameStageView: View {
     let subject: Subject
     let initialLevel: LevelDefinition
     let progressManager: ProgressManager
+    let toyCollection: ToyCollection
     @ObservedObject var narrator: VoiceNarrator
     let onExitToMap: () -> Void
 
@@ -17,17 +18,20 @@ struct GameStageView: View {
     @State private var roundIndex = 0
     @State private var mistakes = 0
     @State private var earnedStars = 3
+    @State private var unlockedToy: ToyDefinition?
 
     init(
         subject: Subject,
         initialLevel: LevelDefinition,
         progressManager: ProgressManager,
+        toyCollection: ToyCollection = ToyCollection(),
         narrator: VoiceNarrator,
         onExitToMap: @escaping () -> Void
     ) {
         self.subject = subject
         self.initialLevel = initialLevel
         self.progressManager = progressManager
+        self.toyCollection = toyCollection
         self.narrator = narrator
         self.onExitToMap = onExitToMap
         _currentLevel = State(initialValue: LevelCatalog.variant(of: initialLevel, round: 0))
@@ -56,6 +60,7 @@ struct GameStageView: View {
                     isFinalLevel: LevelRoadmap.ordinal(of: currentLevel, subject: subject) == progressManager.totalLevels,
                     hasNextLevel: LevelRoadmap.nextLevel(after: currentLevel, subject: subject) != nil,
                     totalLevels: progressManager.totalLevels,
+                    unlockedToy: unlockedToy,
                     onNextLevel: advanceToNextLevel,
                     onBackToMap: onExitToMap
                 )
@@ -247,6 +252,16 @@ struct GameStageView: View {
         let starsEarned = mistakes == 0 ? 3 : (mistakes <= 2 ? 2 : 1)
         earnedStars = starsEarned
         progressManager.completeLevel(currentLevel.id, starsEarned: starsEarned)
+        if starsEarned == 3, let band = LevelRoadmap.band(of: baseLevel.id, subject: subject) {
+            unlockedToy = toyCollection.unlockToyForFullStarMajorStage(
+                subject: subject,
+                ageGroup: band,
+                levelID: baseLevel.id,
+                progress: progressManager
+            )
+        } else {
+            unlockedToy = nil
+        }
         narrator.playCelebrationFanfare()
         narrator.speakCelebration(
             isFinal: LevelRoadmap.ordinal(of: currentLevel, subject: subject) == progressManager.totalLevels
@@ -262,6 +277,7 @@ struct GameStageView: View {
             return
         }
         isCompleted = false
+        unlockedToy = nil
         baseLevel = next
         // Every visit to a level opens a fresh question of the same difficulty.
         currentLevel = LevelCatalog.variant(of: next, round: 0)
