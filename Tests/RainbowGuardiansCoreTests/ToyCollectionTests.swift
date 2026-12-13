@@ -456,7 +456,7 @@ struct ToyCollectionTests {
         )
     }
 
-    private func mathProgress(_ band: AgeGroup, storage: InMemoryProgressStorage) -> ProgressManager {
+    private func mathProgress(_ band: AgeGroup, storage: InMemoryProgressStorage) -> RainbowGuardiansCore.ProgressManager {
         ProgressManager(
             storage: storage,
             totalLevels: LevelRoadmap.totalLevels(for: band),
@@ -465,7 +465,7 @@ struct ToyCollectionTests {
         )
     }
 
-    private func starAll(_ group: LevelGroup, progress: ProgressManager, stars: Int = 3) {
+    private func starAll(_ group: LevelGroup, progress: RainbowGuardiansCore.ProgressManager, stars: Int = 3) {
         for level in group.levels {
             progress.completeLevel(level.id, starsEarned: stars)
         }
