@@ -1,5 +1,22 @@
 import SwiftUI
 
+extension GuardianHero {
+    /// 旧关卡仍使用原有 hero 标识；界面统一展示新四角色设计系统的名字。
+    var designDisplayName: String {
+        switch self {
+        case .pinkBunny: return "彩虹公主"
+        case .greenLamb: return "白云公主"
+        case .cyanWolf, .bluePony: return "寒露公主"
+        case .redFlame, .orangeMonkey, .yellowChick: return "晨曦公主"
+        }
+    }
+
+    /// 旧题库里的通用称呼只在展示和朗读时替换，不改写教材数据或存档。
+    func aligningCharacterName(in text: String) -> String {
+        text.replacingOccurrences(of: "小超人", with: designDisplayName)
+    }
+}
+
 /// Renders the 3D vinyl-collectible chibi artwork for each Rainbow Guardian,
 /// with a gentle floating idle motion and a celebration bounce.
 struct GuardianCharacterView: View {
@@ -49,6 +66,6 @@ struct GuardianCharacterView: View {
                 }
             }
         }
-        .accessibilityLabel(hero.displayName)
+        .accessibilityLabel(hero.designDisplayName)
     }
 }

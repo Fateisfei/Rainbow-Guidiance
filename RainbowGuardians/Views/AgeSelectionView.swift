@@ -121,7 +121,7 @@ struct AgeSelectionView: View {
     private func headerBanner(layout: AgeSelectionLayout) -> some View {
         HStack(spacing: pt(layout.isPhone ? 10 : 16)) {
             if layout.showsHeaderHeroes {
-                GuardianCharacterView(hero: .cyanWolf, size: pt(layout.headerHeroSize))
+                GuardianCharacterView(hero: .pinkBunny, size: pt(layout.headerHeroSize))
             }
             VStack(spacing: pt(layout.titleSpacing)) {
                 Text("🌈 彩虹护卫队")
@@ -143,7 +143,7 @@ struct AgeSelectionView: View {
             }
             .frame(maxWidth: .infinity)
             if layout.showsHeaderHeroes {
-                GuardianCharacterView(hero: .yellowChick, size: pt(layout.headerHeroSize))
+                GuardianCharacterView(hero: .orangeMonkey, size: pt(layout.headerHeroSize))
             }
 
             Button {
@@ -152,14 +152,14 @@ struct AgeSelectionView: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "gift.fill")
-                    if !veryCompact {
+                    if !layout.isVeryShort {
                         Text("收藏")
                     }
                 }
-                .font(.system(size: compact ? 15 : 17, weight: .bold, design: .rounded))
+                .font(.system(size: layout.isPhone ? 15 : 17, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-                .padding(.horizontal, veryCompact ? 0 : (compact ? 10 : 14))
-                .frame(minWidth: compact ? 42 : 50, minHeight: compact ? 42 : 50)
+                .padding(.horizontal, layout.isVeryShort ? 0 : (layout.isPhone ? 10 : 14))
+                .frame(minWidth: layout.isPhone ? 42 : 50, minHeight: layout.isPhone ? 42 : 50)
                 .background(Capsule().fill(Color.pink.opacity(0.86)))
                 .overlay(alignment: .topTrailing) {
                     if toyCollection.ownedCount > 0 {
@@ -261,6 +261,16 @@ struct AgeSelectionView: View {
         .frame(height: pt(layout.cardRowHeight))
     }
 
+    /// 四个年龄入口各展示一位公主。字色跟这张卡上的立绘走，避免 6–12 和 12+ 立绘、斗篷色来自两个角色。
+    private func featuredGuardian(for group: AgeGroup) -> GuardianHero {
+        switch group {
+        case .oneToThree: return .pinkBunny
+        case .fourToSix: return .cyanWolf
+        case .sixToTwelve: return .greenLamb
+        case .twelvePlus: return .orangeMonkey
+        }
+    }
+
     private func ageCard(for group: AgeGroup, layout: AgeSelectionLayout) -> some View {
         let isUnlocked = group.isUnlocked
         let isShaking = lockedShakeGroup == group
@@ -325,7 +335,7 @@ struct AgeSelectionView: View {
                 VStack(spacing: pt(layout.cardContentSpacing)) {
                     if layout.cardHeroSize >= 1 {
                         GuardianCharacterView(
-                            hero: group.featuredGuardian,
+                            hero: featuredGuardian(for: group),
                             size: pt(layout.cardHeroSize)
                         )
                         .grayscale(isUnlocked ? 0.0 : 0.78)
@@ -336,7 +346,7 @@ struct AgeSelectionView: View {
                         .font(.system(size: pt(layout.cardAgeFont), weight: .heavy, design: .rounded))
                         .foregroundStyle(
                             isUnlocked
-                                ? group.featuredGuardian.capeSwiftUIColor
+                                ? featuredGuardian(for: group).capeSwiftUIColor
                                 : Color.gray.opacity(0.75)
                         )
                         .lineLimit(1)
