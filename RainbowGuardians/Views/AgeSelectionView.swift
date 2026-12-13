@@ -8,6 +8,8 @@ import SwiftUI
 struct AgeSelectionView: View {
     @Binding var selectedSubject: Subject
     @ObservedObject var narrator: VoiceNarrator
+    let toyCollection: ToyCollection
+    let onOpenCollection: () -> Void
     let onSelectAge: (AgeGroup) -> Void
 
     @State private var lockedShakeGroup: AgeGroup?
@@ -145,6 +147,36 @@ struct AgeSelectionView: View {
             if !veryCompact {
                 GuardianCharacterView(hero: .yellowChick, size: heroSize)
             }
+
+            Button {
+                narrator.playMatchChime()
+                onOpenCollection()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "gift.fill")
+                    if !veryCompact {
+                        Text("收藏")
+                    }
+                }
+                .font(.system(size: compact ? 15 : 17, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .padding(.horizontal, veryCompact ? 0 : (compact ? 10 : 14))
+                .frame(minWidth: compact ? 42 : 50, minHeight: compact ? 42 : 50)
+                .background(Capsule().fill(Color.pink.opacity(0.86)))
+                .overlay(alignment: .topTrailing) {
+                    if toyCollection.ownedCount > 0 {
+                        Text("\(toyCollection.ownedCount)")
+                            .font(.system(size: 11, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(Color.orange))
+                            .offset(x: 6, y: -6)
+                    }
+                }
+            }
+            .buttonStyle(GlossyToyButtonStyle())
+            .accessibilityLabel("玩具收藏，已获得 \(toyCollection.ownedCount) 个")
 
             Button {
                 narrator.isMuted.toggle()

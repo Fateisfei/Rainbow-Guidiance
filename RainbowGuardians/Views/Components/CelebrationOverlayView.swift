@@ -13,6 +13,8 @@ struct CelebrationOverlayView: View {
     let hasNextLevel: Bool
     /// 所在学段的总关数，用于通关文案。
     let totalLevels: Int
+    /// 这次满星通过一整座大关时新拿到的玩具。
+    var unlockedToy: ToyDefinition? = nil
     let onNextLevel: () -> Void
     let onBackToMap: () -> Void
 
@@ -22,7 +24,7 @@ struct CelebrationOverlayView: View {
         GeometryReader { geo in
             let compact = LandscapeChrome.isCompactHeight(geo.size.height)
             let scale = LandscapeChrome.fitScale(
-                contentHeight: compact ? 420 : 520,
+                contentHeight: (compact ? 420 : 520) + (unlockedToy == nil ? 0 : (compact ? 58 : 72)),
                 in: geo.size.height,
                 floor: 0.68
             )
@@ -93,6 +95,19 @@ struct CelebrationOverlayView: View {
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .minimumScaleFactor(0.85)
+
+            if let unlockedToy {
+                HStack(spacing: 10) {
+                    ToyArtwork(toy: unlockedToy)
+                        .frame(width: compact ? 36 : 46, height: compact ? 56 : 72)
+                        .background(Circle().fill(Color(red: 1.0, green: 0.96, blue: 0.98)))
+                    Text("新玩具入手：\(unlockedToy.name)")
+                        .font(.system(size: compact ? 15 : 18, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(red: 0.72, green: 0.28, blue: 0.48))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
 
             HStack(spacing: compact ? 14 : 24) {
                 Button(action: onBackToMap) {
