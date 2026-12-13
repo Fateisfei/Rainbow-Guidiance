@@ -1,0 +1,549 @@
+{
+  "oneToThree": [
+    {
+      "kind": "pinyin",
+      "target": "a",
+      "spokenTarget": "啊",
+      "options": [
+        "a",
+        "o",
+        "e"
+      ],
+      "exampleWord": "阿姨",
+      "exampleEmoji": "👩"
+    },
+    {
+      "kind": "pinyin",
+      "target": "o",
+      "spokenTarget": "喔",
+      "options": [
+        "o",
+        "a",
+        "u"
+      ],
+      "exampleWord": "公鸡",
+      "exampleEmoji": "🐓"
+    },
+    {
+      "kind": "pinyin",
+      "target": "e",
+      "spokenTarget": "鹅",
+      "options": [
+        "e",
+        "i",
+        "a"
+      ],
+      "exampleWord": "白鹅",
+      "exampleEmoji": "🦢"
+    },
+    {
+      "kind": "pinyin",
+      "target": "i",
+      "spokenTarget": "衣",
+      "options": [
+        "i",
+        "u",
+        "e"
+      ],
+      "exampleWord": "衣服",
+      "exampleEmoji": "👕"
+    },
+    {
+      "kind": "pinyin",
+      "target": "u",
+      "spokenTarget": "乌",
+      "options": [
+        "u",
+        "ü",
+        "o"
+      ],
+      "exampleWord": "乌龟",
+      "exampleEmoji": "🐢"
+    },
+    {
+      "kind": "pinyin",
+      "target": "ü",
+      "spokenTarget": "迂",
+      "options": [
+        "ü",
+        "u",
+        "i"
+      ],
+      "exampleWord": "小鱼",
+      "exampleEmoji": "🐟"
+    },
+    {
+      "kind": "character",
+      "target": "日",
+      "options": [
+        "日",
+        "月",
+        "口"
+      ],
+      "exampleWord": "太阳",
+      "exampleEmoji": "☀️"
+    },
+    {
+      "kind": "character",
+      "target": "月",
+      "options": [
+        "月",
+        "日",
+        "目"
+      ],
+      "exampleWord": "月亮",
+      "exampleEmoji": "🌙"
+    },
+    {
+      "kind": "character",
+      "target": "山",
+      "options": [
+        "山",
+        "水",
+        "火"
+      ],
+      "exampleWord": "高山",
+      "exampleEmoji": "⛰️"
+    },
+    {
+      "kind": "character",
+      "target": "水",
+      "options": [
+        "水",
+        "木",
+        "小"
+      ],
+      "exampleWord": "河水",
+      "exampleEmoji": "💧"
+    },
+    {
+      "kind": "character",
+      "target": "火",
+      "options": [
+        "火",
+        "大",
+        "人"
+      ],
+      "exampleWord": "火苗",
+      "exampleEmoji": "🔥"
+    },
+    {
+      "kind": "character",
+      "target": "木",
+      "options": [
+        "木",
+        "禾",
+        "本"
+      ],
+      "exampleWord": "树木",
+      "exampleEmoji": "🌳"
+    },
+    {
+      "kind": "writing",
+      "target": "一",
+      "exampleWord": "一个",
+      "exampleEmoji": "1️⃣",
+      "writingTip": "从左向右，写一横。"
+    },
+    {
+      "kind": "writing",
+      "target": "二",
+      "exampleWord": "两个",
+      "exampleEmoji": "2️⃣",
+      "writingTip": "先写上横，再写下横。"
+    },
+    {
+      "kind": "writing",
+      "target": "三",
+      "exampleWord": "三个",
+      "exampleEmoji": "3️⃣",
+      "writingTip": "从上到下，写三横。"
+    },
+    {
+      "kind": "writing",
+      "target": "人",
+      "exampleWord": "一个人",
+      "exampleEmoji": "🧍",
+      "writingTip": "先写撇，再写捺。"
+    },
+    {
+      "kind": "writing",
+      "target": "口",
+      "exampleWord": "小口",
+      "exampleEmoji": "👄",
+      "writingTip": "先写竖，再写横折，最后封口。"
+    },
+    {
+      "kind": "writing",
+      "target": "日",
+      "exampleWord": "日光",
+      "exampleEmoji": "☀️",
+      "writingTip": "先写外框，再写中间一横。"
+    }
+  ],
+  "fourToSix": [
+    {
+      "kind": "pinyin",
+      "target": "b",
+      "spokenTarget": "播",
+      "options": [
+        "b",
+        "p",
+        "m"
+      ],
+      "exampleWord": "爸爸",
+      "exampleEmoji": "👨"
+    },
+    {
+      "kind": "pinyin",
+      "target": "p",
+      "spokenTarget": "坡",
+      "options": [
+        "p",
+        "b",
+        "t"
+      ],
+      "exampleWord": "山坡",
+      "exampleEmoji": "⛰️"
+    },
+    {
+      "kind": "pinyin",
+      "target": "m",
+      "spokenTarget": "摸",
+      "options": [
+        "m",
+        "f",
+        "n"
+      ],
+      "exampleWord": "妈妈",
+      "exampleEmoji": "👩"
+    },
+    {
+      "kind": "pinyin",
+      "target": "f",
+      "spokenTarget": "佛",
+      "options": [
+        "f",
+        "p",
+        "b"
+      ],
+      "exampleWord": "风车",
+      "exampleEmoji": "🌬️"
+    },
+    {
+      "kind": "pinyin",
+      "target": "d",
+      "spokenTarget": "得",
+      "options": [
+        "d",
+        "t",
+        "b"
+      ],
+      "exampleWord": "大象",
+      "exampleEmoji": "🐘"
+    },
+    {
+      "kind": "pinyin",
+      "target": "t",
+      "spokenTarget": "特",
+      "options": [
+        "t",
+        "d",
+        "p"
+      ],
+      "exampleWord": "太阳",
+      "exampleEmoji": "☀️"
+    },
+    {
+      "kind": "character",
+      "target": "天",
+      "options": [
+        "天",
+        "大",
+        "夫"
+      ],
+      "exampleWord": "天空",
+      "exampleEmoji": "🌤️"
+    },
+    {
+      "kind": "character",
+      "target": "地",
+      "options": [
+        "地",
+        "他",
+        "池"
+      ],
+      "exampleWord": "大地",
+      "exampleEmoji": "🌍"
+    },
+    {
+      "kind": "character",
+      "target": "云",
+      "options": [
+        "云",
+        "去",
+        "会"
+      ],
+      "exampleWord": "白云",
+      "exampleEmoji": "☁️"
+    },
+    {
+      "kind": "character",
+      "target": "雨",
+      "options": [
+        "雨",
+        "雪",
+        "雷"
+      ],
+      "exampleWord": "下雨",
+      "exampleEmoji": "🌧️"
+    },
+    {
+      "kind": "character",
+      "target": "田",
+      "options": [
+        "田",
+        "口",
+        "日"
+      ],
+      "exampleWord": "田地",
+      "exampleEmoji": "🌾"
+    },
+    {
+      "kind": "character",
+      "target": "禾",
+      "options": [
+        "禾",
+        "木",
+        "本"
+      ],
+      "exampleWord": "禾苗",
+      "exampleEmoji": "🌱"
+    },
+    {
+      "kind": "writing",
+      "target": "上",
+      "exampleWord": "向上",
+      "exampleEmoji": "⬆️",
+      "writingTip": "先写竖，再写短横，最后写长横。"
+    },
+    {
+      "kind": "writing",
+      "target": "下",
+      "exampleWord": "向下",
+      "exampleEmoji": "⬇️",
+      "writingTip": "先写横，再写竖，最后写点。"
+    },
+    {
+      "kind": "writing",
+      "target": "大",
+      "exampleWord": "大象",
+      "exampleEmoji": "🐘",
+      "writingTip": "先写横，再写撇和捺。"
+    },
+    {
+      "kind": "writing",
+      "target": "小",
+      "exampleWord": "小鸟",
+      "exampleEmoji": "🐦",
+      "writingTip": "先写竖钩，再写左右两点。"
+    },
+    {
+      "kind": "writing",
+      "target": "土",
+      "exampleWord": "土地",
+      "exampleEmoji": "🟫",
+      "writingTip": "先写短横，再写竖，最后写长横。"
+    },
+    {
+      "kind": "writing",
+      "target": "王",
+      "exampleWord": "国王",
+      "exampleEmoji": "🤴",
+      "writingTip": "先写两横，再写竖，最后写长横。"
+    }
+  ],
+  "sixToTwelve": [
+    {
+      "kind": "pinyin",
+      "target": "z",
+      "spokenTarget": "资",
+      "options": [
+        "z",
+        "zh",
+        "c"
+      ],
+      "exampleWord": "自己",
+      "exampleEmoji": "🧒"
+    },
+    {
+      "kind": "pinyin",
+      "target": "c",
+      "spokenTarget": "雌",
+      "options": [
+        "c",
+        "ch",
+        "s"
+      ],
+      "exampleWord": "草地",
+      "exampleEmoji": "🌱"
+    },
+    {
+      "kind": "pinyin",
+      "target": "s",
+      "spokenTarget": "思",
+      "options": [
+        "s",
+        "sh",
+        "z"
+      ],
+      "exampleWord": "思考",
+      "exampleEmoji": "💭"
+    },
+    {
+      "kind": "pinyin",
+      "target": "zh",
+      "spokenTarget": "知",
+      "options": [
+        "zh",
+        "z",
+        "ch"
+      ],
+      "exampleWord": "知道",
+      "exampleEmoji": "💡"
+    },
+    {
+      "kind": "pinyin",
+      "target": "ch",
+      "spokenTarget": "吃",
+      "options": [
+        "ch",
+        "c",
+        "sh"
+      ],
+      "exampleWord": "吃饭",
+      "exampleEmoji": "🍚"
+    },
+    {
+      "kind": "pinyin",
+      "target": "sh",
+      "spokenTarget": "诗",
+      "options": [
+        "sh",
+        "s",
+        "zh"
+      ],
+      "exampleWord": "书本",
+      "exampleEmoji": "📚"
+    },
+    {
+      "kind": "character",
+      "target": "休",
+      "options": [
+        "休",
+        "体",
+        "林"
+      ],
+      "exampleWord": "休息",
+      "exampleEmoji": "🛋️"
+    },
+    {
+      "kind": "character",
+      "target": "明",
+      "options": [
+        "明",
+        "朋",
+        "晴"
+      ],
+      "exampleWord": "明亮",
+      "exampleEmoji": "✨"
+    },
+    {
+      "kind": "character",
+      "target": "林",
+      "options": [
+        "林",
+        "森",
+        "休"
+      ],
+      "exampleWord": "树林",
+      "exampleEmoji": "🌲"
+    },
+    {
+      "kind": "character",
+      "target": "森",
+      "options": [
+        "森",
+        "林",
+        "众"
+      ],
+      "exampleWord": "森林",
+      "exampleEmoji": "🌳"
+    },
+    {
+      "kind": "character",
+      "target": "从",
+      "options": [
+        "从",
+        "众",
+        "人"
+      ],
+      "exampleWord": "跟从",
+      "exampleEmoji": "👣"
+    },
+    {
+      "kind": "character",
+      "target": "众",
+      "options": [
+        "众",
+        "从",
+        "合"
+      ],
+      "exampleWord": "众人",
+      "exampleEmoji": "👨‍👩‍👧"
+    },
+    {
+      "kind": "writing",
+      "target": "中",
+      "exampleWord": "中间",
+      "exampleEmoji": "🎯",
+      "writingTip": "先写口，再用一竖穿过中间。"
+    },
+    {
+      "kind": "writing",
+      "target": "心",
+      "exampleWord": "开心",
+      "exampleEmoji": "❤️",
+      "writingTip": "注意卧钩和三个点的位置。"
+    },
+    {
+      "kind": "writing",
+      "target": "云",
+      "exampleWord": "云朵",
+      "exampleEmoji": "☁️",
+      "writingTip": "先写两横，再写撇折和点。"
+    },
+    {
+      "kind": "writing",
+      "target": "天",
+      "exampleWord": "天空",
+      "exampleEmoji": "🌤️",
+      "writingTip": "先写两横，再写撇和捺。"
+    },
+    {
+      "kind": "writing",
+      "target": "木",
+      "exampleWord": "树木",
+      "exampleEmoji": "🌳",
+      "writingTip": "先写横和竖，再写撇和捺。"
+    },
+    {
+      "kind": "writing",
+      "target": "禾",
+      "exampleWord": "禾苗",
+      "exampleEmoji": "🌾",
+      "writingTip": "先写撇，再按木字的笔顺书写。"
+    }
+  ],
+  "twelvePlus": []
+}
