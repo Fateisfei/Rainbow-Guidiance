@@ -49,9 +49,10 @@ struct RainbowGuardiansApp: App {
     @State private var selectedSubject: Subject = .mathematics
 
     @State private var selectedBand: AgeGroup = .oneToThree
-    @State private var route: AppRoute = .ageSelection
+    @State private var route: AppRoute = .cover
 
     private enum AppRoute {
+        case cover
         case ageSelection
         case levelMap
         case playing(LevelDefinition)
@@ -65,6 +66,13 @@ struct RainbowGuardiansApp: App {
         WindowGroup {
             Group {
                 switch route {
+                case .cover:
+                    AppCoverView {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            route = .ageSelection
+                        }
+                    }
+
                 case .ageSelection:
                     AgeSelectionView(selectedSubject: $selectedSubject, narrator: narrator) { band in
                         selectedBand = band
@@ -139,4 +147,66 @@ struct RainbowGuardiansApp: App {
         route = .playing(level)
     }
     #endif
+}
+
+/// Launch cover that preserves the complete square artwork in the landscape app.
+private struct AppCoverView: View {
+    let onStart: () -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            let compact = LandscapeChrome.isCompactHeight(geo.size.height)
+            let sideInset = max(
+                16,
+                max(geo.safeAreaInsets.leading, geo.safeAreaInsets.trailing) + 12
+            )
+            let availableWidth = geo.size.width - sideInset * 2
+            let coverSize = min(geo.size.height * (compact ? 0.94 : 0.92), availableWidth * 0.66)
+
+            ZStack {
+                RainbowPalette.skyGradient.ignoresSafeArea()
+
+                HStack(spacing: compact ? 14 : 28) {
+                    Image("app_learning_cover")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: coverSize, height: coverSize)
+                        .clipShape(RoundedRectangle(cornerRadius: compact ? 18 : 28, style: .continuous))
+                        .shadow(color: .purple.opacity(0.22), radius: 18, y: 8)
+                        .accessibilityLabel("彩虹护卫队，学数学，学语文")
+
+                    VStack(spacing: compact ? 16 : 24) {
+                        HStack(spacing: compact ? 14 : 20) {
+                            Image(systemName: "plus")
+                                .foregroundStyle(.blue)
+                            Image(systemName: "book.fill")
+                                .foregroundStyle(.pink)
+                        }
+                        .font(.system(size: compact ? 26 : 36, weight: .bold))
+
+                        Button(action: onStart) {
+                            HStack(spacing: 8) {
+                                Text("开始学习")
+                                Image(systemName: "arrow.right.circle.fill")
+                            }
+                            .font(.system(size: compact ? 19 : 25, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, compact ? 18 : 26)
+                            .frame(minHeight: compact ? 52 : 64)
+                            .background(
+                                Capsule()
+                                    .fill(Color.pink.opacity(0.9))
+                                    .shadow(color: .pink.opacity(0.28), radius: 9, y: 4)
+                            )
+                        }
+                        .buttonStyle(GlossyToyButtonStyle())
+                        .accessibilityLabel("开始学习，进入年龄选择")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .padding(.horizontal, sideInset)
+                .padding(.vertical, max(8, geo.safeAreaInsets.top))
+            }
+        }
+    }
 }
