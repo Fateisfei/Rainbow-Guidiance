@@ -121,7 +121,7 @@ struct AgeSelectionView: View {
 
         return HStack(spacing: compact ? 10 : 16) {
             if !veryCompact {
-                GuardianCharacterView(hero: .cyanWolf, size: heroSize)
+                GuardianCharacterView(hero: .pinkBunny, size: heroSize)
             }
             VStack(spacing: compact ? 2 : 4) {
                 Text("🌈 彩虹护卫队")
@@ -143,7 +143,7 @@ struct AgeSelectionView: View {
             }
             .frame(maxWidth: .infinity)
             if !veryCompact {
-                GuardianCharacterView(hero: .yellowChick, size: heroSize)
+                GuardianCharacterView(hero: .orangeMonkey, size: heroSize)
             }
 
             Button {
@@ -219,6 +219,16 @@ struct AgeSelectionView: View {
         }
     }
 
+    /// 四个年龄入口完整展示新四角色，颜色契约仍沿用原有关卡模型。
+    private func featuredGuardian(for group: AgeGroup) -> GuardianHero {
+        switch group {
+        case .oneToThree: return .pinkBunny
+        case .fourToSix: return .cyanWolf
+        case .sixToTwelve: return .greenLamb
+        case .twelvePlus: return .orangeMonkey
+        }
+    }
+
     private func ageCard(for group: AgeGroup, compact: Bool, veryCompact: Bool) -> some View {
         let isUnlocked = group.isUnlocked
         let isShaking = lockedShakeGroup == group
@@ -290,7 +300,7 @@ struct AgeSelectionView: View {
 
                     VStack(spacing: veryCompact ? 3 : (compact ? 5 : 8)) {
                         GuardianCharacterView(
-                            hero: group.featuredGuardian,
+                            hero: featuredGuardian(for: group),
                             size: heroSize
                         )
                         .grayscale(isUnlocked ? 0.0 : 0.78)

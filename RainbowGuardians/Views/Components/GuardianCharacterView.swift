@@ -12,6 +12,16 @@ struct GuardianCharacterView: View {
 
     private var frameSide: CGFloat { size * 1.15 }
 
+    /// 旧关卡仍使用原有 hero 标识；界面统一展示新四角色设计系统的名字。
+    private var characterDisplayName: String {
+        switch hero {
+        case .pinkBunny: return "彩虹公主"
+        case .greenLamb: return "白云公主"
+        case .cyanWolf, .bluePony: return "寒露公主"
+        case .redFlame, .orangeMonkey, .yellowChick: return "晨曦公主"
+        }
+    }
+
     var body: some View {
         ZStack {
             // Soft glow so the artwork separates from pastel card / sky backgrounds
@@ -49,6 +59,6 @@ struct GuardianCharacterView: View {
                 }
             }
         }
-        .accessibilityLabel(hero.displayName)
+        .accessibilityLabel(characterDisplayName)
     }
 }
