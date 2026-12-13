@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		1B0A7F9A412A561AAD105681 /* GuardianCharacterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6983AB7BC845142DF358835 /* GuardianCharacterView.swift */; };
 		204659F03AD262824437F71A /* AgeGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B530D8F7A07E6044E3A198F /* AgeGroup.swift */; };
+		AA0000000000000000000107 /* AgeSelectionLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000007 /* AgeSelectionLayout.swift */; };
 		236F9616A1FC4690210B08B2 /* GuardianHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D207865FAD988DD56C1E310 /* GuardianHero.swift */; };
 		3102DB0C55976EA59D11BC3B /* VoiceNarrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AD91F3326351DAE0BDF2A9 /* VoiceNarrator.swift */; };
 		33E2340354AFAB9CD6E7306B /* VisualSubtractStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 620447BCD8BE8D931A0D5AD2 /* VisualSubtractStageView.swift */; };
@@ -88,6 +89,7 @@
 		76235EA6F660BDC656B61A08 /* CelebrationOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CelebrationOverlayView.swift; path = RainbowGuardians/Views/Components/CelebrationOverlayView.swift; sourceTree = "<group>"; };
 		894C2C3CA8B2E48D10E8C891 /* RainbowGuardians.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RainbowGuardians.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B530D8F7A07E6044E3A198F /* AgeGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgeGroup.swift; path = RainbowGuardians/Models/AgeGroup.swift; sourceTree = "<group>"; };
+		AA0000000000000000000007 /* AgeSelectionLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgeSelectionLayout.swift; path = RainbowGuardians/Models/AgeSelectionLayout.swift; sourceTree = "<group>"; };
 		9D207865FAD988DD56C1E310 /* GuardianHero.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GuardianHero.swift; path = RainbowGuardians/Models/GuardianHero.swift; sourceTree = "<group>"; };
 		A6983AB7BC845142DF358835 /* GuardianCharacterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GuardianCharacterView.swift; path = RainbowGuardians/Views/Components/GuardianCharacterView.swift; sourceTree = "<group>"; };
 		AD7DCF4D35B22C99771B510E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = RainbowGuardians/App/Info.plist; sourceTree = "<group>"; };
@@ -121,6 +123,7 @@
 				681A23C55F6A3C206147F490 /* RainbowGuardiansApp.swift */,
 				39AD91F3326351DAE0BDF2A9 /* VoiceNarrator.swift */,
 				9B530D8F7A07E6044E3A198F /* AgeGroup.swift */,
+				AA0000000000000000000007 /* AgeSelectionLayout.swift */,
 				9D207865FAD988DD56C1E310 /* GuardianHero.swift */,
 				009B65BCC43426B8E4EB7F92 /* LevelCatalog.swift */,
 				F6323EFA0666B3663E54548F /* CurriculumCatalog.swift */,
@@ -263,6 +266,7 @@
 				483285BB259F479D8C689F14 /* VoiceClipPlayer.swift in Sources */,
 				CA838F5658AE4A919D3C611E /* BackgroundMusicPlayer.swift in Sources */,
 				204659F03AD262824437F71A /* AgeGroup.swift in Sources */,
+				AA0000000000000000000107 /* AgeSelectionLayout.swift in Sources */,
 				236F9616A1FC4690210B08B2 /* GuardianHero.swift in Sources */,
 				35A69639BDA6CF0955F91E99 /* LevelCatalog.swift in Sources */,
 				B18F8435F6A6393815715AE9 /* CurriculumCatalog.swift in Sources */,

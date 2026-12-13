@@ -67,9 +67,14 @@ struct GlossyToyButtonStyle: ButtonStyle {
 
 /// Shared breakpoints for landscape iPhone (short height) vs iPad.
 enum LandscapeChrome {
-    /// iPhone landscape heights typically sit around 350–430pt; iPad is much taller.
-    static func isCompactHeight(_ height: CGFloat) -> Bool { height < 430 }
-    static func isVeryCompactHeight(_ height: CGFloat) -> Bool { height < 380 }
+    /// iPhone landscape heights top out around 440pt. iPad mini is 744.
+    /// The cutoff lives in `DeviceChrome` so Plus / Pro Max are not treated as iPad.
+    static func isCompactHeight(_ height: CGFloat) -> Bool {
+        DeviceChrome.isCompactHeight(Double(height))
+    }
+    static func isVeryCompactHeight(_ height: CGFloat) -> Bool {
+        DeviceChrome.isVeryCompactHeight(Double(height))
+    }
 
     /// Short edge of the device screen (portrait height ≈ landscape height).
     static var deviceShortSide: CGFloat {

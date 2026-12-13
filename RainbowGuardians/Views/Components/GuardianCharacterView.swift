@@ -10,7 +10,7 @@ struct GuardianCharacterView: View {
     @State private var floatUp = false
     @State private var wiggle = false
 
-    private var frameSide: CGFloat { size * 1.15 }
+    private var frameSide: CGFloat { size * CGFloat(GuardianArtwork.frameScale) }
 
     var body: some View {
         ZStack {
