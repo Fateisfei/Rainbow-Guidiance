@@ -69,7 +69,11 @@ struct ChineseLessonStageView: View {
                         .foregroundStyle(Color(red: 0.22, green: 0.20, blue: 0.34))
 
                     Button {
-                        narrator.speak(lesson.prompt)
+                        if lesson.kind == .pinyin {
+                            narrator.speakPinyin(lesson.spokenTarget)
+                        } else {
+                            narrator.speak(lesson.prompt)
+                        }
                     } label: {
                         Label(lesson.kind == .pinyin ? "播放发音" : "再听题目", systemImage: "speaker.wave.2.fill")
                             .font(.system(size: 18, weight: .heavy, design: .rounded))
