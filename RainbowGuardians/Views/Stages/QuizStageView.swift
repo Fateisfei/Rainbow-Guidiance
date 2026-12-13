@@ -28,6 +28,10 @@ struct QuizStageView: View {
         self.onComplete = onComplete
     }
 
+    private func displayText(_ text: String) -> String {
+        level.guardian.aligningCharacterName(in: text)
+    }
+
     private var question: QuizQuestion? {
         guard !level.questions.isEmpty else { return nil }
         let index = min(max(0, roundIndex), level.questions.count - 1)
@@ -44,7 +48,7 @@ struct QuizStageView: View {
         }
         .onAppear {
             if let question {
-                narrator.speak(question.stem)
+                narrator.speak(displayText(question.stem))
             }
         }
     }
@@ -80,7 +84,7 @@ struct QuizStageView: View {
             optionsGrid(question)
 
             if question.visual == nil, !question.visualNote.isEmpty {
-                Text(question.visualNote)
+                Text(displayText(question.visualNote))
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(Color(red: 0.42, green: 0.40, blue: 0.52))
                     .multilineTextAlignment(.center)
@@ -95,7 +99,7 @@ struct QuizStageView: View {
             Text("❓")
                 .font(.system(size: 34))
 
-            Text(question.stem)
+            Text(displayText(question.stem))
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
                 .foregroundStyle(Color(red: 0.20, green: 0.18, blue: 0.32))
                 .lineSpacing(6)
@@ -154,7 +158,7 @@ struct QuizStageView: View {
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(level.guardian.capeSwiftUIColor))
 
-                Text(option)
+                Text(displayText(option))
                     .font(.system(size: 24, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(red: 0.22, green: 0.22, blue: 0.36))
                     .lineLimit(2)
@@ -184,7 +188,7 @@ struct QuizStageView: View {
             )
         }
         .buttonStyle(GlossyToyButtonStyle())
-        .accessibilityLabel("选项 \(option)")
+        .accessibilityLabel("选项 \(displayText(option))")
     }
 
     private var missingQuestionPlaceholder: some View {

@@ -30,7 +30,7 @@ struct SpatialPlaceStageView: View {
         VStack(spacing: 10) {
             instructionChip
             scene
-            Text("拖动小超人，或者直接点一下虚线框")
+            Text("拖动\(level.guardian.designDisplayName)，或者直接点一下虚线框")
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color(red: 0.40, green: 0.38, blue: 0.52))
         }
@@ -41,7 +41,7 @@ struct SpatialPlaceStageView: View {
         HStack(spacing: 10) {
             Image(systemName: relation.arrowSymbol)
                 .font(.system(size: 18, weight: .bold))
-            Text("把小超人放到\(relation.promptPhrase(for: anchor))")
+            Text("把\(level.guardian.designDisplayName)放到\(relation.promptPhrase(for: anchor))")
                 .font(.system(size: 21, weight: .heavy, design: .rounded))
         }
         .foregroundStyle(Color(red: 0.20, green: 0.18, blue: 0.32))
@@ -183,7 +183,7 @@ struct SpatialPlaceStageView: View {
     private var heroPiece: some View {
         VStack(spacing: 2) {
             GuardianCharacterView(hero: level.guardian, size: 64)
-            Text("小超人")
+            Text(level.guardian.designDisplayName)
                 .font(.system(size: 12, weight: .heavy, design: .rounded))
                 .foregroundStyle(Color(red: 0.28, green: 0.26, blue: 0.40))
         }
@@ -217,7 +217,7 @@ struct SpatialPlaceStageView: View {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
                             dragOffset = .zero
                         }
-                        narrator.speak("再靠近虚线框一点点，把小超人放进去。")
+                        narrator.speak("再靠近虚线框一点点，把\(level.guardian.designDisplayName)放进去。")
                     }
                 }
         )

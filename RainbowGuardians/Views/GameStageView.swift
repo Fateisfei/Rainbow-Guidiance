@@ -278,14 +278,14 @@ struct GameStageView: View {
     /// 朗读器只在语音包里有逐字相同的片段时才播片段，否则用系统语音，
     /// 避免题面换了以后仍播出旧片段。
     private func promptText(for level: LevelDefinition) -> String {
-        SpokenPrompt.prompt(for: level)
+        level.guardian.aligningCharacterName(in: SpokenPrompt.prompt(for: level))
     }
 
 
     private func replayPrompt() {
         if currentLevel.template == .quiz,
            currentLevel.questions.indices.contains(roundIndex) {
-            narrator.speak(currentLevel.questions[roundIndex].stem)
+            narrator.speak(currentLevel.guardian.aligningCharacterName(in: currentLevel.questions[roundIndex].stem))
         } else {
             narrator.speakLevelPrompt(levelId: currentLevel.id, text: promptText(for: currentLevel))
         }
