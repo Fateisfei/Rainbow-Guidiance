@@ -3,9 +3,9 @@ import SwiftUI
 /// Landscape home screen allowing selection of age group（1-3 / 4-6 / 6-12 已开放）。
 ///
 /// `AgeSelectionLayout` splits the safe-area canvas so the header, subject switcher,
-/// and every age card stay fully on screen. iPhone landscape used to spend the short
-/// edge on iPad-sized chrome, and the cards' inner `GeometryReader` then drew each
-/// tile as tall as the whole screen, clipping the bottom half.
+/// and every age card stay fully on screen. The rainbow arches are wider than an
+/// iPhone is tall; they stay in the background so they cannot stretch the stack
+/// and shove the cards off the bottom.
 struct AgeSelectionView: View {
     @Binding var selectedSubject: Subject
     @ObservedObject var narrator: VoiceNarrator
@@ -23,10 +23,7 @@ struct AgeSelectionView: View {
                 height: Double(geo.size.height)
             )
 
-            ZStack {
-                RainbowPalette.skyGradient.ignoresSafeArea()
-                rainbowBackdrop(size: geo.size, layout: layout)
-
+            ZStack(alignment: .top) {
                 VStack(spacing: pt(layout.sectionSpacing)) {
                     headerBanner(layout: layout)
                     subjectSwitcher(layout: layout)
@@ -35,7 +32,7 @@ struct AgeSelectionView: View {
                 .padding(.horizontal, pt(layout.sideInset))
                 .padding(.top, pt(layout.topInset))
                 .padding(.bottom, pt(layout.bottomInset))
-                .frame(width: geo.size.width, height: geo.size.height)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
 
                 if let lockedBannerMessage {
                     VStack {
@@ -61,6 +58,15 @@ struct AgeSelectionView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .background {
+                ZStack {
+                    RainbowPalette.skyGradient
+                    rainbowBackdrop(size: geo.size, layout: layout)
+                }
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
             }
         }
         .onAppear {
@@ -94,6 +100,11 @@ struct AgeSelectionView: View {
             .offset(y: -size.height * 0.30)
             .opacity(compact ? 0.7 : 1)
         }
+        // Circles are sized from the long edge, so their layout box is taller than an
+        // iPhone landscape screen. Clip to the canvas or the ZStack grows and centers
+        // the age cards, leaving a gap above them and cutting off their bottoms.
+        .frame(width: size.width, height: size.height)
+        .clipped()
         .allowsHitTesting(false)
     }
 
