@@ -1,0 +1,119 @@
+{
+  "catalogVersion": 1,
+  "project": "Rainbow Guardians",
+  "defaultDropRule": "每完成一个大关卡，从14款中按dropWeight等权随机获得1款。",
+  "items": [
+    {
+      "id": "T001",
+      "name": "星愿兔杖",
+      "series": "星愿魔法组",
+      "asset": "toy_starwish_bunny_wand",
+      "shape": "长柄魔法杖；长兔耳、透明球星舱、皇冠、蝶翼与爱心宝石。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T002",
+      "name": "蝶心宝盒",
+      "series": "星愿魔法组",
+      "asset": "toy_butterfly_heart_case",
+      "shape": "圆形宝盒；粉金条纹兔耳、大蝴蝶结、蝶翼与爱心晶面。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T003",
+      "name": "皇冠心翼盒",
+      "series": "星愿魔法组",
+      "asset": "toy_crown_heart_wing_case",
+      "shape": "爱心形盒体；小皇冠、金色卷草、蝴蝶侧翼与粉色晶面。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T004",
+      "name": "暖阳羊杖",
+      "series": "四色守护杖",
+      "asset": "toy_sunny_lamb_wand",
+      "shape": "橙色长柄；星星皇冠、心形侧翼、透明球舱与小羊。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T005",
+      "name": "绿芽精灵杖",
+      "series": "四色守护杖",
+      "asset": "toy_sprout_spirit_wand",
+      "shape": "绿色长柄；叶芽皇冠、透明球舱、叶片蝴蝶结与小精灵。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T006",
+      "name": "粉樱兔杖",
+      "series": "四色守护杖",
+      "asset": "toy_sakura_bunny_wand",
+      "shape": "粉色长柄；长兔耳、水晶皇冠、透明球舱与蝶翼蝴蝶结。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T007",
+      "name": "蓝羽猫杖",
+      "series": "四色守护杖",
+      "asset": "toy_blue_feather_cat_wand",
+      "shape": "蓝色长柄；猫耳皇冠、透明球舱、羽状侧翼与水滴宝石尾饰。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T008",
+      "name": "桃心兔",
+      "series": "光之契约印章",
+      "asset": "toy_heart_bunny_stamp",
+      "shape": "粉色大耳兔；蝴蝶结、爱心耳内、双手捧心与印章底座。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T009",
+      "name": "蓝星猫",
+      "series": "光之契约印章",
+      "asset": "toy_blue_star_cat_stamp",
+      "shape": "蓝灰小猫；蓝色额饰、大眼睛、颈部服饰与印章底座。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T010",
+      "name": "蜜糖啾",
+      "series": "光之契约印章",
+      "asset": "toy_honey_chick_stamp",
+      "shape": "暖黄色小鸡；橙色波点蝴蝶结、圆脑袋、小尖嘴与胸前爱心。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T011",
+      "name": "卷星羊",
+      "series": "光之契约印章",
+      "asset": "toy_curly_star_lamb_stamp",
+      "shape": "奶白小羊；橙色卷毛、星星耳饰与胸前星形扣。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T012",
+      "name": "甜橙猴",
+      "series": "光之契约印章",
+      "asset": "toy_orange_monkey_stamp",
+      "shape": "橙色小猴；波点蝴蝶结、圆耳、爱心肚皮与印章底座。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T013",
+      "name": "紫梦独角兽",
+      "series": "光之契约印章",
+      "asset": "toy_purple_dream_unicorn_stamp",
+      "shape": "紫色独角兽；青绿鬃毛、独角、大眼睛与胸前纹章。",
+      "dropWeight": 1
+    },
+    {
+      "id": "T014",
+      "name": "青芽龙",
+      "series": "光之契约印章",
+      "asset": "toy_sprout_dragon_stamp",
+      "shape": "青白小龙；绿芽头冠、蓝色小角、叶形耳与圆形挂饰。",
+      "dropWeight": 1
+    }
+  ]
+}
